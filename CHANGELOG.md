@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- `u-master-detail-layout` (`detail`) and `u-sidebar-layout` (`overlay`) no longer throw `SyntaxError ... must start with '--'`
+  on Chrome and Edge 90–124, which refuse a plain custom-state name. The state is published through the new
+  `setCustomState` helper of `@iyulab/components` (`--detail` / `--overlay` on those engines), and the sheets read both forms,
+  so the overlay covers the route content and the print layout follows the detail pane there as it does elsewhere. Needs
+  `@iyulab/components` 3.3.0 or later; behaviour on Chrome and Edge 125+, Firefox and Safari is unchanged.
+
 ## [0.64.1] - 2026-11-18
 
 ### Changed

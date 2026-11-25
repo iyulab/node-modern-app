@@ -33,6 +33,7 @@ import { filterSidebarItems } from './filterSidebarItems.js';
 import { styles } from './SidebarLayout.styles.js';
 import { delegate } from '@iyulab/components/dist/utilities/listenInShadow.js';
 import { enumeratedValues } from "@iyulab/components/dist/utilities/enumerated.js";
+import { setCustomState } from "@iyulab/components/dist/utilities/customState.js";
 
 /** 개발 모드 1회성 경고 — components 의 공유 규약. */
 const devWarn = createDevWarner('@iyulab/modern-app');
@@ -259,7 +260,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     this.observeMainSize();
     this.observeMobileHeader();
     if (changed.has('hasOverlay')) {
-      this.internals?.states?.[this.hasOverlay ? 'add' : 'delete']('overlay');
+      setCustomState(this.internals, 'overlay', this.hasOverlay);
       if (this.hasOverlay) {
         OverlayManager.openLayer(this, this.handleOverlayEscape);
         void this.focusOverlay();

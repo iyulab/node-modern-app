@@ -369,7 +369,7 @@ export const styles = css`
    *   이지 셸 자신의 chrome 이 아니다. 진행 막대는 .main-content 밖(.main 직속)이라 이
    *   경계에 걸리지 않고, 오버레이가 열린 채로 일어나는 라우트 전환을 계속 보고한다.
    */
-  :host(:state(overlay)) .main-content {
+  :host(:is(:state(overlay), :--overlay)) .main-content {
     /* 쌓임 맥락은 상자가 있어야 생긴다 — 오버레이가 열린 동안만 상자를 둔다(본문은 inert 이고
        오버레이 아래에 있다). height: 100% 라 채우는 화면은 그대로이고, 흐름 화면의 끝 거터만 그동안
        빠진다. */
@@ -457,10 +457,10 @@ export const styles = css`
       padding: 0;
       overflow: visible;
     }
-    :host(:state(overlay)) .main-content {
+    :host(:is(:state(overlay), :--overlay)) .main-content {
       display: none;
     }
-    :host(:state(overlay)) .overlay {
+    :host(:is(:state(overlay), :--overlay)) .overlay {
       position: static;
       padding: 0;
       overflow: visible;

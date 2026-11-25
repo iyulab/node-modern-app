@@ -137,6 +137,8 @@ export const styles = css`
    *   flex 항목은 항상 독립 서식 문맥이다. 화면에 보인 두 열을 그대로 찍는 것이 계약이다.
    * ⚠:state() 를 모르는 엔진에서는 그 선택자만 무효가 되도록 **규칙을 나눴다** — 선택자 목록에
    *   섞으면 목록 전체가 버려져 오버레이 규칙까지 사라진다.
+   *   부정형은 :is() 로 묶지 않고 접두 형(--detail, 125 미만 Chromium)을 따로 쓴다 — 상태가 아예 없는 엔진에서 :not(:is(…)) 는
+   *   «항상 일치» 가 되어 두 단 배치를 평평하게 만들지만, 규칙이 버려지는 쪽은 종전 모양을 지킨다.
    */
   @media print {
     :host([overlay]) {
@@ -147,11 +149,18 @@ export const styles = css`
       display: block;
       height: auto;
     }
+    :host(:not(:--detail)) {
+      display: block;
+      height: auto;
+    }
     :host([overlay]) .master,
     :host([overlay]) .detail {
       overflow: visible;
     }
     :host(:not(:state(detail))) .master {
+      overflow: visible;
+    }
+    :host(:not(:--detail)) .master {
       overflow: visible;
     }
     .detail-close,

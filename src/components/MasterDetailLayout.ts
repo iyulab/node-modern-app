@@ -9,6 +9,7 @@ import { getLocaleStrings } from '../internals/locale.js';
 import { styles } from './MasterDetailLayout.styles.js';
 import { delegate } from '@iyulab/components/dist/utilities/listenInShadow.js';
 import { enumeratedValues } from '@iyulab/components/dist/utilities/enumerated.js';
+import { setCustomState } from '@iyulab/components/dist/utilities/customState.js';
 
 type ElementParts = 'host' | 'master' | 'divider' | 'detail' | 'detail-close';
 
@@ -176,7 +177,7 @@ export class MasterDetailLayout extends StyledElement<ElementParts> {
       else this.style.removeProperty('--_detail-size');
     }
     if (changed.has('hasDetail')) {
-      this.internals?.states?.[this.hasDetail ? 'add' : 'delete']('detail');
+      setCustomState(this.internals, 'detail', this.hasDetail);
     }
     if (changed.has('hasDetail') || changed.has('hasPlaceholder')) {
       this.scheduleDetailMax();
