@@ -57,6 +57,10 @@ export interface ModernAppLocaleStrings {
 
   /** Sidebar layout — accessible label for the mobile-header menu toggle button. */
   toggleMobileMenu: string;
+  /** Sidebar layout — accessible name of the bottom bar's nav landmark on a phone (it stands beside the main menu's). */
+  mobileBar: string;
+  /** Sidebar layout — the bottom bar's last cell, which opens the whole menu. Visible text: keep it to one short word. */
+  mobileBarMenu: string;
   /** Sidebar layout — accessible label for the sidebar-header collapse/expand toggle button. */
   toggleSidebar: string;
   /** Sidebar layout — the «skip to main content» link, the first Tab stop of the shell. */
@@ -109,6 +113,8 @@ const EN_TABLE: Record<ModernAppMessageKey, string> = {
   routeErrorTitle: 'Couldn’t open this page',
   detailClose: 'Close',
   toggleMobileMenu: 'Toggle menu',
+  mobileBar: 'Shortcuts',
+  mobileBarMenu: 'Menu',
   toggleSidebar: 'Toggle sidebar',
   skipToContent: 'Skip to main content',
   opensInNewTab: '(opens in a new tab)',
@@ -149,6 +155,8 @@ modernAppLocale.register('ko', {
   routeErrorTitle: '화면을 열지 못했습니다',
   detailClose: '닫기',
   toggleMobileMenu: '메뉴 열고 닫기',
+  mobileBar: '바로 가기',
+  mobileBarMenu: '메뉴',
   toggleSidebar: '사이드바 열고 닫기',
   skipToContent: '본문으로 건너뛰기',
   opensInNewTab: ', 새 창에서 열림',
@@ -194,6 +202,8 @@ export function getLocaleStrings(lang?: string): ModernAppLocaleStrings {
     routeErrorTitle: t('routeErrorTitle'),
     detailClose: t('detailClose'),
     toggleMobileMenu: t('toggleMobileMenu'),
+    mobileBar: t('mobileBar'),
+    mobileBarMenu: t('mobileBarMenu'),
     toggleSidebar: t('toggleSidebar'),
     skipToContent: t('skipToContent'),
     opensInNewTab: t('opensInNewTab'),

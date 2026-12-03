@@ -36,6 +36,7 @@ const ICON_SELECTORS = new Set([
   '.caret',       // SidebarGroup — 펼침 표시
   '.logo',        // SidebarLayout — 브랜드 마크
   '.toggler u-icon', // SidebarLayout — 사이드바 토글 버튼의 아이콘(크기는 버튼이 아니라 아이콘에 건다)
+  '.bar-icon u-icon', // SidebarLayout — 휴대폰 하단 막대의 칸 아이콘
 ]);
 
 type Decl = { rel: string; selector: string; prop: string; value: string; line: number };

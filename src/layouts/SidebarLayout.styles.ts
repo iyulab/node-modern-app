@@ -186,9 +186,12 @@ export const styles = css`
   .sidebar[state="mobile"] {
     position: absolute;
     top: var(--_mobile-header-block-size, 0px);
-    bottom: 0;
+    bottom: var(--_mobile-bar-block-size, 0px);
     inset-inline: 0;
     transform: translateY(-100%);
+    /* 닫힌 패널은 화면 밖에 있을 뿐 트리에 남는다 — 숨겨야 보이지 않는 메뉴 항목에 Tab 이 서지 않고 보조기기가 읽지 않는다.
+       visibility 도 함께 전환되므로(.sidebar 의 transition: all) 미끄러져 나가는 동안은 보인다. */
+    visibility: hidden;
   }
   /* 열린 모바일 패널은 자기 상자 밖이 보이지 않는다 — 위는 머리 줄(.mobile-header)이 더 높은 층에서 덮는다.
      transform 이 이 상자를 떠 있는 자손의 기준 상자로 만들어, 안쪽 .sidebar-main 의 스크롤 잘림은 팝오버에 닿지 않는다.
@@ -197,7 +200,7 @@ export const styles = css`
   .sidebar[state="mobile-open"] {
     position: absolute;
     top: var(--_mobile-header-block-size, 0px);
-    bottom: 0;
+    bottom: var(--_mobile-bar-block-size, 0px);
     inset-inline: 0;
     transform: translateY(0);
     overflow: hidden;

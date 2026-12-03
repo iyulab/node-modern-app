@@ -340,7 +340,8 @@ const FIXTURES: Record<string, Fixture | Fixture[]> = {
   'u-sidebar-link': navItem('u-sidebar-link', 'u-link'),
   'u-sidebar-button': navItem('u-sidebar-button', 'button[part="base"]'),
   'u-sidebar-group': navItem('u-sidebar-group', 'button[part="header"]'),
-  'u-sidebar-layout': {
+  'u-sidebar-layout': [{
+    state: '머리',
     // 머리의 로고(누르면 홈으로)와 접기 토글. 토글은 `u-button` 이지만 치수를 이 패키지 시트가 덮는다(위 NOT_A_TARGET 주석).
     // ⚠`config` 는 **프로퍼티**다 — 없으면 아무것도 렌더하지 않는다.
     // 🔴로고는 **이미지형**으로 준다 — 문자열형(`logo: 'house'`)은 `lib` 없이 기본 URL 을 요청하는데 테스트 설정은 그 요청을
@@ -359,7 +360,19 @@ const FIXTURES: Record<string, Fixture | Fixture[]> = {
     },
     targets: () => inShadow(document.querySelector('u-sidebar-layout')!, '.sidebar-header .logo, .sidebar-header .toggler'),
     settle: 100,
-  },
+  }, {
+    // 휴대폰 폭의 하단 막대 — 링크 칸과 메뉴 단추의 치수를 이 패키지 시트가 정한다.
+    state: '하단 막대',
+    html: '<div style="height:420px"><u-sidebar-layout state="mobile"></u-sidebar-layout></div>',
+    prepare: async (host) => {
+      const layout = host as HTMLElement & { config: unknown; updateComplete: Promise<unknown> };
+      layout.config = { type: 'sidebar', title: 'App', mobileBar: true, main: ['a', 'b', 'c', 'd', 'e', 'f'].map((n) => ({ type: 'link', label: n, icon: 'list', lib: 'internal', href: `#${n}` })) };
+      await layout.updateComplete;
+      if (inShadow(layout, '.bar-cell').length !== 5) throw new Error('막대의 다섯 칸이 렌더되지 않았다');
+    },
+    targets: () => inShadow(document.querySelector('u-sidebar-layout')!, '.bar-link, .bar-menu'),
+    settle: 100,
+  }],
   'u-wizard': {
     // 단계 탭은 서로 붙어 쌓이는 목록이다 — 간격을 이 컴포넌트가 소유한다. 이전·다음은 형제 `u-button` 이라 재지 않는다.
     // ⚠`steps` 는 **프로퍼티**다(`attribute: false`).
@@ -572,7 +585,7 @@ describe('WCAG 2.2 SC 2.5.8 — 타깃 크기(최소) 게이트', () => {
       expect(
         `판정 ${Object.keys(FIXTURES).length}(${states}상태) · 미판정 ${unjudged.length}(${unjudged.join(' ')})` +
         ` · 대상아님 ${NOT_A_TARGET.size} · 인라인예외 ${INLINE_PROSE.size}`,
-      ).toBe('판정 7(11상태) · 미판정 0() · 대상아님 11 · 인라인예외 0');
+      ).toBe('판정 7(12상태) · 미판정 0() · 대상아님 11 · 인라인예외 0');
     });
 
     it('규칙 표에 «등록되지 않은» 이름이 남아 있지 않다 (표가 낡지 않게)', () => {

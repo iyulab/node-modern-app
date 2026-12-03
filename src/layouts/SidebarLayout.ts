@@ -6,7 +6,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import '../components/SidebarSection';
 import '../components/SidebarGroup';
 import '../components/SidebarLink';
-import type { SidebarCountTone } from '../components/SidebarLink';
+import type { SidebarCountTone, SidebarLinkConfig } from '../components/SidebarLink';
 import '../components/SidebarButton';
 import '@iyulab/components/dist/components/icon/UIcon.js';
 import '@iyulab/components/dist/components/button/UButton.js';
@@ -22,7 +22,7 @@ import '@iyulab/components/dist/components/progress-bar/UProgressBar.js';
 import type { UProgressBar } from '@iyulab/components/dist/components/progress-bar/UProgressBar.js';
 import { currentRoutePath, RouteBeginEvent, RouteDoneEvent, RouteProgressEvent } from '@iyulab/router';
 import { app } from '../App.js';
-import type { ScreenResizeEvent, ScreenSize } from '../internals/ScreenObserver.js';
+import { ScreenObserver, type ScreenResizeEvent, type ScreenSize } from '../internals/ScreenObserver.js';
 import { getLocaleStrings } from '../internals/locale.js';
 import { DEFAULT_NAV_ICON } from '../internals/nav-icon.js';
 import { StyledElement } from '../internals/StyledElement.js';
@@ -30,6 +30,8 @@ import { slotHasContent } from '../internals/slotted.js';
 import type { SidebarItem, SidebarLayoutConfig, SidebarMenuConfig, SidebarState, SidebarParts } from './SidebarLayout.types';
 import type { SidebarButton, SidebarButtonConfig } from '../components/SidebarButton';
 import { filterSidebarItems } from './filterSidebarItems.js';
+import { planMobileBar } from './mobileBar.js';
+import { mobileBarStyles } from './mobileBar.styles.js';
 import { styles } from './SidebarLayout.styles.js';
 import { delegate } from '@iyulab/components/dist/utilities/listenInShadow.js';
 import { enumeratedValues } from "@iyulab/components/dist/utilities/enumerated.js";
@@ -114,7 +116,7 @@ function composedContains(container: Element, node: Node): boolean {
  * - default: 사이드바가 펼침 상태로 표시됨
  * - slim: 아이콘만 표시되는 슬림 모드
  * - modal: 오버레이로 사이드바가 펼침 상태로 표시되는 모달 모드, 백드롭 클릭 시 닫힘
- * - mobile: 모바일에서 헤더만 표시되는 상태, 사이드바는 숨겨짐
+ * - mobile: 모바일에서 헤더와 하단 막대만 표시되는 상태, 사이드바는 숨겨짐
  * - mobile-open: 모바일에서 사이드바가 펼침 상태로 표시되는 모드
  */
 @customElement('u-sidebar-layout')
@@ -126,7 +128,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     state: enumeratedValues<SidebarState>()(['default', 'slim', 'modal', 'mobile', 'mobile-open']),
   };
 
-  static styles = [ super.styles, styles ];
+  static styles = [ super.styles, styles, mobileBarStyles ];
 
   /** 사이드바 상태 */
   @property({ type: String, reflect: true }) state: SidebarState = 'default';
@@ -185,7 +187,10 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
    * 높이는 밀도 토큰에 따라 달라 재서 쓴다.
    */
   @state() private mobileHeaderBlockSize = 0;
-  private mobileHeaderObserver?: ResizeObserver;
+  /** 하단 막대(`.mobile-bar`)의 실제 높이 — 패널이 그 위에서 끝난다(`--_mobile-bar-block-size`). 없으면 0. */
+  @state() private mobileBarBlockSize = 0;
+  private mobileChromeObserver?: ResizeObserver;
+  private observedBar: HTMLElement | null = null;
   /**
    * 오버레이를 연 컨트롤 — 닫힐 때 포커스를 되돌릴 곳.
    * ★슬롯 배정 «시점» 에 잡는다. 렌더가 본문에 `inert` 를 걸면 그 컨트롤이 쥐던 포커스는
@@ -227,6 +232,8 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     window.addEventListener('route-progress', this.handleRouteProgress);
     window.addEventListener('route-error', this.handleRouteError);
     window.addEventListener('screen-resize', this.handleScreenResize);
+    // 첫 판독이 나간 뒤에 붙었으면(로그인 뒤에 그리는 셸) 그 이벤트를 못 받았다 — 마지막 판독에서 시작한다.
+    if (!this.screenSize && ScreenObserver.current) this.applyScreenSize(ScreenObserver.current);
   }
 
   disconnectedCallback() {
@@ -242,8 +249,9 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     OverlayManager.closeLayer(this);
     this.mainSizeObserver?.disconnect();
     this.mainSizeObserver = undefined;
-    this.mobileHeaderObserver?.disconnect();
-    this.mobileHeaderObserver = undefined;
+    this.mobileChromeObserver?.disconnect();
+    this.mobileChromeObserver = undefined;
+    this.observedBar = null;
     super.disconnectedCallback();
   }
 
@@ -258,7 +266,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
     this.observeMainSize();
-    this.observeMobileHeader();
+    this.observeMobileChrome();
     if (changed.has('hasOverlay')) {
       setCustomState(this.internals, 'overlay', this.hasOverlay);
       if (this.hasOverlay) {
@@ -303,6 +311,10 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
   render() {
     if (!this.config) return nothing;
 
+    const main = filterSidebarItems(this.config.main ?? [], this.config.hasPermission);
+    const footer = filterSidebarItems(this.config.footer ?? [], this.config.hasPermission);
+    const bar = this.renderMobileBar(main, footer);
+
     return html`
       <!-- 반복 영역 건너뛰기(WCAG 2.4.1) — 셸의 첫 Tab. 포커스될 때만 보인다. -->
       <a class="skip-link" part="skip-link" href="#" @click=${this.handleSkipLinkClick}>
@@ -310,24 +322,26 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
       </a>
 
       <!-- Mobile Header -->
-      <div class="mobile-header" part="mobile-header" ?hidden="${!this.state.startsWith('mobile')}">
+      <header class="mobile-header" part="mobile-header" ?hidden="${!this.state.startsWith('mobile')}">
         ${this.renderLogo()}
         <span class="title">
           ${this.config.title}
         </span>
-        <u-button class="toggler" appearance="plain"
-          aria-label=${getLocaleStrings(this.locale || undefined).toggleMobileMenu}
-          ${delegate('click', this.handleToggleButtonClick)}>
-          <u-icon
-            lib=${this.icon('lib')}
-            name=${this.state === 'mobile-open' ? this.icon('close') : this.icon('menu')}
-          ></u-icon>
-        </u-button>
-      </div>
+        ${bar !== nothing ? nothing : html`
+          <u-button class="toggler" appearance="plain"
+            aria-label=${getLocaleStrings(this.locale || undefined).toggleMobileMenu}
+            ${delegate('click', this.handleToggleButtonClick)}>
+            <u-icon
+              lib=${this.icon('lib')}
+              name=${this.state === 'mobile-open' ? this.icon('close') : this.icon('menu')}
+            ></u-icon>
+          </u-button>
+        `}
+      </header>
 
       <!-- Sidebar -->
       <aside class="sidebar" part="sidebar" state="${this.state}"
-        style="--_mobile-header-block-size: ${this.mobileHeaderBlockSize}px">
+        style="--_mobile-header-block-size: ${this.mobileHeaderBlockSize}px; --_mobile-bar-block-size: ${bar === nothing ? 0 : this.mobileBarBlockSize}px">
         <!-- Sidebar Header -->
         <div class="sidebar-header" part="sidebar-header">
           ${this.renderLogo()}
@@ -348,14 +362,14 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
         <!-- Sidebar Navigation Menu -->
         <nav class="sidebar-main" part="sidebar-main" scrollable
           aria-label=${this.config.mainAriaLabel ?? nothing}>
-          ${repeat(filterSidebarItems(this.config.main ?? [], this.config.hasPermission),
+          ${repeat(main,
             (_, idx) => idx,
             (item) => this.renderItem(item))}
         </nav>
 
         <!-- Sidebar Footer -->
         <div class="sidebar-footer" part="sidebar-footer">
-          ${repeat(filterSidebarItems(this.config.footer ?? [], this.config.hasPermission),
+          ${repeat(footer,
             (_, idx) => idx,
             (item) => this.renderItem(item))}
         </div>
@@ -388,12 +402,83 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
         </div>
       </div>
 
+      ${bar}
+
       <!-- Backdrop for modal state -->
       <div class="backdrop" ?hidden="${this.state !== 'modal'}"
         @click="${this.handleBackdropClick}"
       ></div>
     `;
   }
+
+  /**
+   * 휴대폰 폭의 하단 막대 — 메뉴의 링크 몇 개와 «메뉴» 단추. 무엇이 서는지는 `planMobileBar` 가 정하고, 아이콘 · 건수 ·
+   * 현재 판정은 메뉴 항목의 것을 그대로 쓴다. 탭 목록이 아니라 링크의 `<nav>` 다 — 누르면 화면(주소)이 바뀐다.
+   */
+  private renderMobileBar(main: SidebarItem[], footer: SidebarItem[]) {
+    if (!this.state.startsWith('mobile') || !this.config?.mobileBar) return nothing;
+    const { links, menu, dropped } = planMobileBar(main, footer);
+    if (links.length === 0) return nothing;
+    if (dropped > 0) {
+      devWarn(
+        'mobile-bar-overflow',
+        `u-sidebar-layout: ${dropped} more link(s) set mobileBar than the bottom bar has room for (four beside the menu button). ` +
+        'They are still in the menu panel — choose fewer, in the order the menu lists them.',
+      );
+    }
+
+    const strings = getLocaleStrings(this.locale || undefined);
+    const open = this.state === 'mobile-open';
+    const current = links.filter(link => this.isMatchedLink(link.pattern || link.href));
+    return html`
+      <nav class="mobile-bar" part="mobile-bar" aria-label=${strings.mobileBar}>
+        ${repeat(links, link => link.href, link => this.renderMobileBarLink(link, current.includes(link), open))}
+        ${menu ? html`
+          <button class="bar-menu" type="button" aria-expanded=${open ? 'true' : 'false'} @click=${this.handleToggleButtonClick}>
+            <span class="bar-cell ${open || current.length === 0 ? 'current' : ''}">
+              <span class="bar-icon">
+                <u-icon lib=${this.icon('lib')} name=${open ? this.icon('close') : this.icon('menu')}></u-icon>
+              </span>
+              <span class="bar-label">${strings.mobileBarMenu}</span>
+            </span>
+          </button>
+        ` : nothing}
+      </nav>
+    `;
+  }
+
+  private renderMobileBarLink(link: SidebarLinkConfig, selected: boolean, menuOpen: boolean) {
+    const own = typeof link.mobileBar === 'object' ? link.mobileBar : undefined;
+    // 막대용 아이콘은 이름과 lib 이 한 짝이다 — lib 을 안 적었으면 메뉴 항목의 것을 쓴다.
+    const icon = own?.icon ?? link.icon;
+    const lib = own?.lib ?? link.lib;
+    const count = link.href in this.counts ? this.counts[link.href] : link.count;
+    const tone = link.href in this.countTones ? this.countTones[link.href] : link.countTone;
+    return html`
+      <u-link class="bar-link"
+        .href=${link.href || '#'}
+        .navigate=${link.navigate}
+        .target=${link.target}
+        aria-current=${selected ? 'page' : nothing}
+        ${delegate('click', this.handleMobileBarLinkClick)}>
+        <span class="bar-cell ${selected && !menuOpen ? 'current' : ''}">
+          <span class="bar-icon"><u-icon .lib=${lib} .name=${icon} .fallback=${DEFAULT_NAV_ICON}></u-icon></span>
+          <span class="bar-label">${own?.label ?? link.label}</span>
+          ${count === undefined || count === null || count === ''
+            ? nothing
+            : html` <span class="bar-count" tone=${tone ?? nothing}>${count}</span>`}
+          ${link.target === '_blank'
+            ? html`<span class="new-tab-hint">${getLocaleStrings(this.locale || undefined).opensInNewTab}</span>`
+            : nothing}
+        </span>
+      </u-link>
+    `;
+  }
+
+  /** 막대의 링크는 열린 패널을 닫는다 — 지금 화면의 링크를 누르면 라우트가 바뀌지 않아 `route-begin` 이 오지 않는다. */
+  private handleMobileBarLinkClick = () => {
+    if (this.state === 'mobile-open') this.state = 'mobile';
+  };
 
   /**
    * `type: 'menu'` — 트리거와 팝업을 **같은 섀도 루트** 에 함께 그린다(팝오버의 `for` 는 섀도 경계를 넘지 못한다 —
@@ -728,15 +813,26 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     this.observeContentSize();
   }
 
-  private observeMobileHeader(): void {
-    if (this.mobileHeaderObserver || typeof ResizeObserver === 'undefined') return;
+  /** 머리 줄과 하단 막대의 높이를 따라간다 — 패널이 그 사이에 선다. 막대는 설정 · 상태에 따라 생기고 사라지므로 그때마다 다시 건다. */
+  private observeMobileChrome(): void {
+    if (typeof ResizeObserver === 'undefined') return;
     const header = this.shadowRoot?.querySelector<HTMLElement>('.mobile-header');
     if (!header) return;
-    this.mobileHeaderObserver = new ResizeObserver(([entry]) => {
-      const size = entry?.borderBoxSize?.[0]?.blockSize ?? header.getBoundingClientRect().height;
-      if (size !== this.mobileHeaderBlockSize) this.mobileHeaderBlockSize = size;
-    });
-    this.mobileHeaderObserver.observe(header);
+    if (!this.mobileChromeObserver) {
+      this.mobileChromeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const size = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.getBoundingClientRect().height;
+          if (entry.target === this.observedBar) this.mobileBarBlockSize = size;
+          else if (entry.target === header) this.mobileHeaderBlockSize = size;
+        }
+      });
+      this.mobileChromeObserver.observe(header);
+    }
+    const bar = this.shadowRoot?.querySelector<HTMLElement>('.mobile-bar') ?? null;
+    if (bar === this.observedBar) return;
+    if (this.observedBar) this.mobileChromeObserver.unobserve(this.observedBar);
+    this.observedBar = bar;
+    if (bar) this.mobileChromeObserver.observe(bar);
   }
 
   private observedContent: Element[] = [];
@@ -936,8 +1032,9 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
   }
 
   /** 화면 크기 변경에 따른 사이드바 상태 업데이트 */
-  private handleScreenResize = (event: ScreenResizeEvent) => {
-    const size = event.detail.size;
+  private handleScreenResize = (event: ScreenResizeEvent) => this.applyScreenSize(event.detail.size);
+
+  private applyScreenSize(size: ScreenSize) {
     this.screenSize = size;
     if (size === 'large') {
       this.state = 'default';

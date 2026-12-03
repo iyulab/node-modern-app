@@ -14,6 +14,15 @@ export interface ScreenObserverConfig {
  * root 엘리먼트의 크기를 기준으로 반응형 화면 크기를 추적합니다.
  */
 export class ScreenObserver {
+  /**
+   * 지금 살아 있는 옵저버의 마지막 판독. 첫 판독은 생성자에서 이벤트로 한 번만 나가므로, 그 뒤에 붙은 셸(로그인 뒤에 그리는
+   * 앱)은 여기서 읽는다 — 화면 크기가 바뀌지 않는 한 다음 이벤트는 오지 않는다.
+   */
+  private static latest?: ScreenObserver;
+  public static get current(): ScreenSize | undefined {
+    return ScreenObserver.latest?._size;
+  }
+
   /** ResizeObserver 인스턴스 */
   private _observer: ResizeObserver;
   /** 브레이크포인트 설정 [small, medium] */
@@ -44,6 +53,7 @@ export class ScreenObserver {
     // 초기 크기 설정
     const rect = config.element.getBoundingClientRect();
     this._size = this.calculate(rect.width);
+    ScreenObserver.latest = this;
     window.dispatchEvent(new CustomEvent('screen-resize', {
       detail: { size: this._size }
     }));
@@ -53,6 +63,7 @@ export class ScreenObserver {
     if (this._observer) {
       this._observer.disconnect();
     }
+    if (ScreenObserver.latest === this) ScreenObserver.latest = undefined;
   }
 
   /** 현재 화면 크기 반환 */

@@ -1,5 +1,24 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **A bar at the bottom of the screen on a phone — `mobileBar: true` in the layout config.** Below the small breakpoint the
+  shell then shows the first links of the menu in a bottom bar, with a «Menu» button that opens the rest (and replaces the
+  one in the mobile header), the way a mobile app does. Off by default. `mobileBar` on a link chooses
+  which ones stand there (`{ label, icon, lib }` gives a shorter name and an icon); counts, permissions and the current page follow the menu item.
+  New locale keys `mobileBar` and `mobileBarMenu`, part `mobile-bar`, and `--app-mobile-bar-*` tokens.
+
+### Fixed
+
+- **The closed menu panel on a phone no longer takes keyboard focus.** It was moved off screen but stayed in the tab order
+  and the accessibility tree, so `Tab` walked through menu items nobody could see.
+- **A shell drawn after the `ScreenObserver` starts at the right size.** The observer announces the first reading once, so a
+  shell that appeared later (after sign-in, for instance) stayed on the desktop layout, and the menu button on a phone
+  opened the desktop sidebar. It now starts from the observer's last reading; a starting `state` is no longer needed.
+- **The header of the shell on a phone is a landmark.** It was the one part of the screen outside every landmark.
+
 ## [0.64.2] - 2026-11-28
 
 ### Fixed

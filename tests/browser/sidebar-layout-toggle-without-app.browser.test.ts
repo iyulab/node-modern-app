@@ -85,4 +85,27 @@ describe('SidebarLayout — app.load() 없이 조립해도 토글이 화면 크�
     await press(el);
     expect(el.state).toBe('default');
   });
+
+  it('옵저버보다 늦게 붙은 셸(로그인 뒤에 그리는 앱)도 마지막 판독에서 시작하고 토글이 그것을 따른다', async () => {
+    frame.style.width = '390px';
+    observer = new ScreenObserver({ element: frame, breakpoints: [768, 1024] });
+    const el = document.createElement('u-sidebar-layout') as SidebarLayout;
+    el.config = { type: 'sidebar' };
+    host.appendChild(el);
+    await el.updateComplete;
+    expect(el.state).toBe('mobile');
+    await press(el);
+    expect(el.state).toBe('mobile-open');
+  });
+
+  it('NEGATIVE: 옵저버가 없거나 끝났으면 셸이 받은 state 를 건드리지 않는다', async () => {
+    frame.style.width = '390px';
+    new ScreenObserver({ element: frame, breakpoints: [768, 1024] }).destroy();
+    const el = document.createElement('u-sidebar-layout') as SidebarLayout;
+    el.config = { type: 'sidebar' };
+    el.state = 'slim';
+    host.appendChild(el);
+    await el.updateComplete;
+    expect(el.state).toBe('slim');
+  });
 });

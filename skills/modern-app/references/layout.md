@@ -33,6 +33,9 @@ interface SidebarLayoutConfig {
   /** Called on `route-done` (before the shell places focus — see *Focus when a route finishes*) with the new route's `RouteContext` and the scroll container itself — implement reset/save/restore here. Unset does nothing (same default as Vue Router's unset `scrollBehavior`). Also reachable outside the hook via the element's `.mainElement` accessor. */
   scrollBehavior?: (context: RouteContext, main: HTMLElement) => void;
 
+  /** The bar at the bottom of the screen on a phone. Off by default (see "Bottom bar on a phone"). */
+  mobileBar?: boolean;
+
   /** Shell chrome icon source and names — `{ lib?, menu?, close?, sidebarToggle?, overlayClose? }`, only the keys you set replace the defaults. Defaults come from the bundled `internal` set, so the shell needs no network to draw its own toggles; give `lib` **and** the names to point it at your own set. */
   icons?: SidebarIconsConfig;
 
@@ -68,6 +71,8 @@ interface SidebarLinkConfig {
   count?: number | string;
   /** How urgent the count is: 'neutral' (default) a quiet number, 'warning' | 'negative' a filled pill. */
   countTone?: 'neutral' | 'warning' | 'negative';
+  /** Stand in the bottom bar on a phone (`{ label, icon, lib }` — a shorter name and an icon there); `false` keeps the link out of the automatic pick. */
+  mobileBar?: boolean | { label?: string | DirectiveResult; icon?: string; lib?: string };
   styles?: StyleMap<'host' | 'base' | 'icon' | 'label' | 'count'>;
 }
 ```
@@ -349,6 +354,7 @@ Parts available for `styles` overrides on the root layout:
 | `host` | Outer layout shell |
 | `skip-link` | «Skip to main content» link — the shell's first Tab stop, shown only while focused |
 | `mobile-header` | Top bar shown on mobile |
+| `mobile-bar` | Bottom bar shown on mobile |
 | `sidebar` | Sidebar panel |
 | `sidebar-header` | Logo + title area |
 | `sidebar-main` | Scrollable main nav area |
@@ -596,6 +602,43 @@ Put them in `slot="notice"`; the shell stacks them at the top of the route conte
   ends is a toast (`app.success`), not a slotted banner.
 
 ## Responsive behaviour
+
+### Bottom bar on a phone
+
+With `mobileBar: true` in the layout, the shell draws a bar at the bottom of the screen below `breakpoints[0]`, the way a
+mobile app does: up to four links of the menu and a **Menu** button that opens the rest. Off by default.
+
+```typescript
+layout: { type: 'sidebar', mobileBar: true, main: [ /* … */ ] }
+```
+
+- **Which links.** Without a choice, the first links of `main` in menu order — top-level ones and those in a `section`.
+  Links inside a `group`, links that open a new tab or another document, and footer links do not stand there by
+  themselves. To choose, set `mobileBar` on the link; once one link is chosen, only chosen ones are shown:
+
+  ```typescript
+  main: [
+    { type: 'link', label: 'Dashboard', icon: 'home', href: '/', mobileBar: true },
+    { type: 'link', label: 'Purchase orders', icon: 'list', href: '/orders', mobileBar: { label: 'Orders' } },
+    { type: 'link', label: 'Price list', icon: 'tag', href: '/prices' },
+  ]
+  ```
+
+  `mobileBar: false` on a link keeps it out of the automatic pick.
+- **One declaration.** Icon, count (`app.setNavCount`), count tone, permission and current-page matching are those of the
+  menu item. Links inside a `group` usually have no icon of their own; give them one for the
+  bar with `mobileBar: { icon: "folder", lib: "lucide" }` — without any, the cell shows the default navigation icon.
+- **The Menu button** replaces the one in the mobile header, and the panel opens between the header and the bar. It is not
+  drawn when every item of the menu already stands in the bar (then up to five links do).
+- **The bar takes its own row** — it never covers the page, and a sticky action bar stands above it. A route with
+  `metadata: { shell: 'hidden' }` and print have no bar. It grows by `env(safe-area-inset-bottom)` if your page opts into
+  `viewport-fit=cover`.
+- **No bar** with fewer than two links to show — the menu button is then in the mobile header.
+
+Colours: `--app-mobile-bar-bg`, `--app-mobile-bar-fg`, `--app-mobile-bar-active-bg`, `--app-mobile-bar-active-fg`. Part:
+`mobile-bar`.
+
+### Breakpoints
 
 | Screen width | Sidebar state |
 |--------------|--------------|

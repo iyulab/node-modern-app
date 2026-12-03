@@ -217,6 +217,9 @@ interface SidebarLayoutConfig {
    */
   icons?: SidebarIconsConfig;
 
+  /** The bar at the bottom of the screen on a phone. Off by default. See `docs/layout.md` § "Bottom bar on a phone". */
+  mobileBar?: boolean;
+
   styles?: StyleMap<SidebarParts>;
 }
 ```

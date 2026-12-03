@@ -44,7 +44,7 @@ export interface SidebarIconsConfig {
 }
 
 /** 사이드바 레이아웃 컴포넌트의 요소(part) 타입 */
-export type SidebarParts = 'host' | 'mobile-header' | 'sidebar' | 'sidebar-header' | 'sidebar-main' | 'sidebar-footer' | 'main' | 'main-content' | 'progress' | 'overlay' | 'overlay-close';
+export type SidebarParts = 'host' | 'mobile-header' | 'mobile-bar' | 'sidebar' | 'sidebar-header' | 'sidebar-main' | 'sidebar-footer' | 'main' | 'main-content' | 'progress' | 'overlay' | 'overlay-close';
 
 /** 사이드바 상태 타입 */
 export type SidebarState = 'default' | 'slim' | 'modal' | 'mobile' | 'mobile-open';
@@ -178,6 +178,13 @@ export interface SidebarLayoutConfig {
    * 기본값은 전부 `internal` 번들이라 **네트워크를 타지 않는다** — `SidebarIconsConfig` 참조.
    */
   icons?: SidebarIconsConfig;
+
+  /**
+   * The bar at the bottom of the screen on a phone (the `small` size): the first links of the menu and a button that
+   * opens the rest, which replaces the menu button of the mobile header. Off by default. Which links stand in it: `SidebarLinkConfig.mobileBar`. With fewer than two links to show there is
+   * no bar.
+   */
+  mobileBar?: boolean;
 
   /** 사이드바 스타일 맵 */
   styles?: StyleMap<SidebarParts>;

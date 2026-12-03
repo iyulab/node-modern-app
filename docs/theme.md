@@ -110,6 +110,10 @@ optional** — when unset it derives from a role token, so an app that only sets
 | `--app-sidebar-width-slim` | `64px` | Sidebar width (`slim` state) |
 | `--app-header-bg` | `--u-bg-color-raised` | Mobile header background |
 | `--app-header-fg` | `--u-txt-color` | Mobile header text |
+| `--app-mobile-bar-bg` | `--app-header-bg` | Background of the bottom bar on a phone |
+| `--app-mobile-bar-fg` | `--u-txt-color-weak` | Its icons and names |
+| `--app-mobile-bar-active-fg` | `--app-sidebar-group-active-fg` | Icon and name of the current screen there (`--u-txt-color` when neither is set) |
+| `--app-mobile-bar-active-bg` | `color-mix(--u-primary-color 18%, transparent)` | Pill behind the current screen's icon |
 | `--app-main-padding` | `32px` | Padding around the routed page. The page itself sits on `--u-canvas-bg-color` (the application background), so cards and tables on it keep `--u-bg-color` as their face |
 | `--app-sidebar-item-radius` | `8px` | Corner radius of a navigation item — links, group headers and buttons alike |
 | `--app-sidebar-item-gap` | `12px` | Gap between a navigation item's icon and label — links, group headers and buttons alike |

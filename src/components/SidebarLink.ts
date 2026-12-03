@@ -60,6 +60,14 @@ export interface SidebarLinkConfig extends SidebarPermissionGuard {
    * screen it leads to; the pill only points there. Live: `app.setNavCount(href, n, tone)`.
    */
   countTone?: SidebarCountTone;
+
+  /**
+   * Whether this link stands in the bar at the bottom of the screen on a phone. Without any choice the shell takes
+   * the first links of the menu. `true` — or `{ label, icon, lib }` with a shorter name and an icon for the narrow cell — chooses: once one
+   * link is chosen, only chosen links stand in the bar, in menu order, up to four beside the menu button. `false`
+   * keeps a link out of the automatic pick. Has no effect until the layout turns the bar on (`mobileBar: true`).
+   */
+  mobileBar?: boolean | { label?: string | DirectiveResult; icon?: string; lib?: string };
 }
 
 /** 사이드바 건수의 톤 — `neutral` 조용한 숫자 · `warning`·`negative` 채운 알약(밀린 일). */
