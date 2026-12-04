@@ -94,8 +94,10 @@ clicked directly (a non-linear/"editable" stepper).
 | `--u-txt-color-weak` | Step label color (default state) |
 | `--u-txt-color-disabled` | Step label color (`disabled`) |
 | `--u-border-color-strong` | Marker border (default state) |
-| `--u-primary-color` | Marker border/text and label color (`active`, `state-done`) |
-| `--u-danger-color` | Marker border/text and label color (`state-error`) |
+| `--u-primary-color` | Marker border (`active`, `state-done`) and the fill of a done marker |
+| `--u-primary-color-strong` | The number of the `active` marker |
+| `--u-danger-color` | Marker border (`state-error`) |
+| `--u-danger-color-strong` | The mark of a `state-error` marker |
 | `--u-txt-color-inverse` | Marker text color (`state-done`) |
 | `--u-text-caption-size` | Marker font size |
 | `--u-text-label-weight` | Marker font weight |

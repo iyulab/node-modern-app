@@ -75,7 +75,7 @@ export const styles = css`
   }
   .step.active .marker {
     border-color: var(--u-primary-color, #1976D2);
-    color: var(--u-primary-color, #1976D2);
+    color: var(--u-primary-color-strong, #1565C0);
   }
   .step.state-done .marker {
     background-color: var(--u-primary-color, #1976D2);
@@ -84,7 +84,7 @@ export const styles = css`
   }
   .step.state-error .marker {
     border-color: var(--u-danger-color, #D32F2F);
-    color: var(--u-danger-color, #D32F2F);
+    color: var(--u-danger-color-strong, #C62828);
   }
 
   .label {

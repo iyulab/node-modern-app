@@ -24,7 +24,7 @@ export const styles = css`
     background-color: var(--app-sidebar-pressed-bg, var(--u-bg-color-active, #EEEEEE));
   }
   :host([pressed]) u-icon {
-    color: var(--app-sidebar-pressed-icon-color, var(--u-primary-color, #1976D2));
+    color: var(--app-sidebar-pressed-icon-color, var(--u-primary-color-strong, #1565C0));
   }
 
   button {
