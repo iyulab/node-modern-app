@@ -118,6 +118,11 @@ function composedContains(container: Element, node: Node): boolean {
  * - modal: 오버레이로 사이드바가 펼침 상태로 표시되는 모달 모드, 백드롭 클릭 시 닫힘
  * - mobile: 모바일에서 헤더와 하단 막대만 표시되는 상태, 사이드바는 숨겨짐
  * - mobile-open: 모바일에서 사이드바가 펼침 상태로 표시되는 모드
+ *
+ * @slot - The route content.
+ * @slot notice - App-level notices, stacked at the top of the route content.
+ * @slot overlay - A panel that covers the route content.
+ * @slot mobile-actions - The app's own actions (notifications, account) at the end of the mobile header. Not shown on wider screens.
  */
 @customElement('u-sidebar-layout')
 // eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- typed event listeners (the DOM's own `HTMLMediaElementEventMap` pattern): the merged addEventListener/removeEventListener overloads are implemented by EventTarget
@@ -163,6 +168,8 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
   private static menuSeq = 0;
   /** notice 슬롯 배정 상태 — 비었으면 스택 자체가 자리를 차지하지 않는다. */
   @state() private hasNotice = false;
+  /** mobile-actions 슬롯 배정 상태 — 비었으면 머리 줄에 간격도 차지하지 않는다. */
+  @state() private hasMobileActions = false;
   /**
    * 라우트가 불러오는 중인가 — 본문 위 진행 막대를 보이고, 쉬는 동안은 보조기기에서도 뺀다. 종전에는 `opacity: 0` 으로만
    * 숨어 이름 없는 진행 막대가 모든 화면의 접근성 트리에 떠 있었다(axe `aria-progressbar-name`).
@@ -327,6 +334,9 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
         <span class="title">
           ${this.config.title}
         </span>
+        <div class="mobile-actions" part="mobile-actions" ?hidden=${!this.hasMobileActions}>
+          <slot name="mobile-actions" @slotchange=${this.handleMobileActionsSlotChange}></slot>
+        </div>
         ${bar !== nothing ? nothing : html`
           <u-button class="toggler" appearance="plain"
             aria-label=${getLocaleStrings(this.locale || undefined).toggleMobileMenu}
@@ -936,6 +946,10 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
   private handleNoticeSlotChange = (e: Event) => {
     this.hasNotice = slotHasContent(e.target as HTMLSlotElement);
     this.handleMainSlotChange();
+  };
+
+  private handleMobileActionsSlotChange = (e: Event) => {
+    this.hasMobileActions = slotHasContent(e.target as HTMLSlotElement);
   };
 
   /** 오버레이 패널에 배정된 요소들 */

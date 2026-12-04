@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **A place for the application's own actions in the mobile header of `u-sidebar-layout` — `slot="mobile-actions"`.** The header
+  of the shell on a phone held only the logo and the title, so an application with notifications or an account menu drew a
+  second row under it. Slotted elements stand after the title, before the menu button; on wider screens they are not drawn, and
+  an empty slot leaves the header as it was. New part `mobile-actions`.
+
 ## [0.65.0] - 2026-12-04
 
 ### Added

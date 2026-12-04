@@ -222,6 +222,21 @@ export const styles = css`
     user-select: none;
   }
 
+  /* 앱의 동작(알림 · 계정) — 제목이 먼저 줄바꿈하고(최소 4em), 그래도 좁으면 동작이 줄바꿈한다. 어느 쪽도 자르지 않는다. */
+  .mobile-header .title {
+    min-width: 4em;
+  }
+  .mobile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  .mobile-actions[hidden] {
+    display: none;
+  }
+
   /* Sidebar Header */
   .sidebar-header {
     display: flex;

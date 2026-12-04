@@ -354,6 +354,7 @@ Parts available for `styles` overrides on the root layout:
 | `host` | Outer layout shell |
 | `skip-link` | «Skip to main content» link — the shell's first Tab stop, shown only while focused |
 | `mobile-header` | Top bar shown on mobile |
+| `mobile-actions` | The app's actions in that bar (`slot="mobile-actions"`) |
 | `mobile-bar` | Bottom bar shown on mobile |
 | `sidebar` | Sidebar panel |
 | `sidebar-header` | Logo + title area |
@@ -637,6 +638,31 @@ layout: { type: 'sidebar', mobileBar: true, main: [ /* … */ ] }
 
 Colours: `--app-mobile-bar-bg`, `--app-mobile-bar-fg`, `--app-mobile-bar-active-bg`, `--app-mobile-bar-active-fg`. Part:
 `mobile-bar`.
+
+### App actions in the mobile header
+
+On a phone the shell's own header is the top row. Put the actions your application keeps on every screen — notifications,
+the account menu — in `slot="mobile-actions"` so there is one row at the top instead of two:
+
+```html
+<u-sidebar-layout>
+  <u-button slot="mobile-actions" appearance="plain" aria-label="Notifications">
+    <u-icon lib="lucide" name="bell"></u-icon>
+  </u-button>
+</u-sidebar-layout>
+```
+
+With `app.load()` the shell is in the page once it resolves: `document.querySelector('u-sidebar-layout').append(button)`.
+
+- **Where.** After the title, before the menu button — the menu button, when there is one, is always last.
+- **Phones only.** Wider screens have no such row, so the slotted elements are not drawn there. Give the same actions a place of
+  their own on wide screens — a row above the page, or a `type: 'menu'` item in `footer`.
+- **Empty takes no space.** Without slotted elements the header is as before.
+- **Narrow screens.** The title wraps before the actions do; nothing is cut off. The header grows with what you put in it, and
+  the menu panel starts below it.
+- A menu or popover opened from here stands above the page and the open menu panel.
+
+Part: `mobile-actions`.
 
 ### Breakpoints
 
