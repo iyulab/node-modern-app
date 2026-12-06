@@ -350,7 +350,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
       </header>
 
       <!-- Sidebar -->
-      <aside class="sidebar" part="sidebar" state="${this.state}"
+      <aside class="sidebar ${this.settling ? 'settling' : ''}" part="sidebar" state="${this.state}"
         style="--_mobile-header-block-size: ${this.mobileHeaderBlockSize}px; --_mobile-bar-block-size: ${bar === nothing ? 0 : this.mobileBarBlockSize}px">
         <!-- Sidebar Header -->
         <div class="sidebar-header" part="sidebar-header">
@@ -750,6 +750,11 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
    * `app.screen` 은 이벤트를 아직 못 받았을 때의 폴백으로만 남긴다.
    */
   private screenSize?: ScreenSize;
+  /**
+   * 첫 화면 크기 판독은 «바뀜» 이 아니라 출발점이다 — 그 상태로 옮겨 가는 동안 전환을 끈다. 끄지 않으면 휴대폰으로 연 앱의 첫
+   * 프레임에서 데스크톱 사이드바가 위로 미끄러져 사라졌다(`default` → `mobile` 이 토글처럼 움직였다). 그 뒤의 바뀜은 움직인다.
+   */
+  @state() private settling = false;
 
   /** 사이드바 토글 핸들러 */
   private handleToggleButtonClick = () => {
@@ -1049,6 +1054,11 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
   private handleScreenResize = (event: ScreenResizeEvent) => this.applyScreenSize(event.detail.size);
 
   private applyScreenSize(size: ScreenSize) {
+    if (this.screenSize === undefined) {
+      this.settling = true;
+      // 새 상태가 전환 없이 그려진 뒤(두 프레임) 전환을 되돌린다 — 값이 이미 도착해 있으니 되돌려도 움직이지 않는다.
+      void this.updateComplete.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { this.settling = false; })));
+    }
     this.screenSize = size;
     if (size === 'large') {
       this.state = 'default';

@@ -158,6 +158,10 @@ export const styles = css`
     border-inline-end: 1px solid var(--u-border-color, #E0E0E0);
     transition: all var(--u-duration-slow, 320ms) ease;
   }
+  /* 첫 화면 크기로 자리 잡는 동안은 움직이지 않는다(SidebarLayout.settling). */
+  .sidebar.settling {
+    transition: none;
+  }
   /* Sidebar states */
   .sidebar[state="default"] {
     width: var(--app-sidebar-width, 260px);
