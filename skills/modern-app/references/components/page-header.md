@@ -44,6 +44,7 @@ screens nobody opens.
 | `heading` | Eyebrow + title + subtitle wrapper |
 | `eyebrow` | Eyebrow row (hidden when empty) |
 | `title` · `subtitle` | Text elements |
+| `subtitle-toggle` | Button that opens the rest of a folded subtitle — there only when text is cut |
 | `status` · `actions` | Slot wrappers |
 
 The host only takes its place in the layout. Padding, borders and spacing live on `base` inside the shadow root, so a document-wide reset such as Tailwind's preflight (`* { padding: 0; border: 0 }`) cannot strip them — document rules beat `:host` rules whatever their specificity. Restyle the box with `::part(base)`.
