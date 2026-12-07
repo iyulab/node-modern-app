@@ -10,6 +10,10 @@
 - **`routerMode: 'memory'` and `initialPath`**: the address is kept inside the router, to test a screen inside the shell
   without touching the address and history of the page.
 
+### Changed
+
+- **Needs `@iyulab/router` 0.27**, which has the in-memory address. If your app lists the router itself, raise it too.
+
 ### Fixed
 
 - **An app opened on a phone no longer shows the desktop sidebar sliding away on its first frame.** The first screen size
