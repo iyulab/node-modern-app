@@ -152,9 +152,9 @@ export class MasterDetailLayout extends StyledElement<ElementParts> {
   }
 
   /**
-   * 상세 칸의 높이 상한 — min(그릇 높이, 스크롤 영역 높이 − 칸의 top). 칸은 스크롤 영역 위에
-   * 붙으므로(sticky) 그 영역의 보이는 높이가 칸이 보일 수 있는 전부다. 그릇 높이가 그보다 낮으면
-   * 그릇 안에 머문다.
+   * 상세 칸의 높이 상한 — 스크롤 영역 높이 − 칸의 top. 칸은 스크롤 영역 위에 붙으므로(sticky) 그 영역의 보이는 높이가
+   * 칸이 보일 수 있는 전부다. 밖에서 정해진 그릇 높이가 그보다 낮으면 그릇 안에 머문다.
+   * ⚠높이가 내용에서 나오는 그릇의 높이는 상한이 아니다 — 그 높이에는 이 칸이 들어 있어, 나중에 채워진 상세가 처음 높이에 묶인다.
    * 다음 프레임에 쓴다 — 크기 관찰 콜백 안에서 크기를 바꾸면 관찰 루프 경고가 난다.
    */
   private scheduleDetailMax = (): void => {
@@ -164,10 +164,25 @@ export class MasterDetailLayout extends StyledElement<ElementParts> {
       if (!detail || !this.isConnected) return;
       const viewport = this.scroller ? this.scroller.clientHeight : document.documentElement.clientHeight;
       const top = parseFloat(getComputedStyle(detail).top) || 0;
-      const max = Math.max(0, Math.min(this.getBoundingClientRect().height, viewport - top));
+      const visible = Math.max(0, viewport - top);
+      const max = Math.min(this.heightFor(visible), visible);
       this.style.setProperty('--_detail-max', `${max}px`);
     });
   };
+
+  /**
+   * 내용이 `content` 만큼 클 때 그릇이 갖는 높이 — 그 높이의 빈 상자를 넣어 한 번 재고, 그려지기 전에 걷는다.
+   * 밖에서 높이가 정해졌거나 `max-height` 가 걸린 그릇은 거기서 멈추고, 내용에서 높이가 나오는 그릇은 따라 커진다.
+   * ⚠«백분율 높이가 풀리는가» 로 가르지 않는다 — grid · flex 가 늘인 그릇은 높이가 내용에서 나와도 백분율이 풀린다.
+   */
+  private heightFor(content: number): number {
+    const probe = document.createElement('div');
+    probe.style.cssText = `flex: none; width: 0; height: ${content}px;`;
+    this.renderRoot.appendChild(probe);
+    const height = this.getBoundingClientRect().height;
+    probe.remove();
+    return height;
+  }
 
   protected updated(changed: PropertyValues): void {
     super.updated(changed);

@@ -2,7 +2,10 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { page } from 'vitest/browser';
 import '@iyulab/components/styles/tokens.css';
 import '../../src/components/MasterDetailLayout.js';
+import '../../src/layouts/SidebarLayout.js';
 import type { MasterDetailLayout } from '../../src/components/MasterDetailLayout.js';
+import type { SidebarLayout } from '../../src/layouts/SidebarLayout.js';
+import type { SidebarLayoutConfig } from '../../src/layouts/SidebarLayout.types';
 
 /**
  * The detail pane stays where it can be seen.
@@ -93,6 +96,103 @@ describe('u-master-detail-layout — container without a height (the page scroll
     expect(Math.round(rect.height)).toBe(scroller.clientHeight);
     expect(Math.round(rect.left)).toBe(Math.round(host.left));
     expect(Math.round(rect.width)).toBe(Math.round(host.width));
+  });
+});
+
+describe('u-master-detail-layout — short list, container without a height, record loaded later', () => {
+  async function load(width: number, loaded: number, hostStyle = '') {
+    const el = mount({ width, detailHeight: 40 });
+    el.style.cssText = hostStyle;
+    (el.firstElementChild as HTMLElement).style.height = '100px';
+    await frames();
+    (el.querySelector('[slot="detail"]') as HTMLElement).style.height = `${loaded}px`;
+    await frames();
+    return { el, pane: detailOf(el) };
+  }
+
+  for (const [name, width] of [['beside the list', 1000], ['in overlay mode', 500]] as const) {
+    it(`grows with its record ${name}`, async () => {
+      const { el, pane } = await load(width, 300);
+      expect(el.hasAttribute('overlay')).toBe(width === 500);
+      expect(pane.scrollHeight - pane.clientHeight).toBe(0);
+      expect(Math.round(pane.getBoundingClientRect().height)).toBe(300);
+    });
+
+    it(`stops at the visible height ${name}, and shrinks back to the list with a shorter record`, async () => {
+      const { el, pane } = await load(width, 2000);
+      expect(Math.round(pane.getBoundingClientRect().height)).toBe(scroller.clientHeight);
+      (el.querySelector('[slot="detail"]') as HTMLElement).style.height = '40px';
+      await frames();
+      expect(Math.round(el.getBoundingClientRect().height)).toBe(100);
+    });
+  }
+
+  // A grid or flex parent stretches the layout, which makes its height definite even though it still comes from the content.
+  for (const [name, parent, host] of [
+    ['a grid', 'display: grid', ''],
+    ['a grid with the layout at its content height', 'display: grid', 'height: auto'],
+    ['a row flex box', 'display: flex', 'flex: 1'],
+    ['a row flex box with the layout at its content height', 'display: flex', 'flex: 1; height: auto'],
+    ['a column flex box', 'display: flex; flex-direction: column', ''],
+    ['a column flex box it fills', 'display: flex; flex-direction: column', 'flex: 1'],
+    ['a container with a minimum height', 'min-height: 120px', ''],
+    ['a grid with a minimum height', 'display: grid; min-height: 120px', ''],
+  ] as const) {
+    it(`grows with its record inside ${name}`, async () => {
+      const el = mount({ width: 1000, detailHeight: 40 });
+      el.parentElement!.style.cssText = parent;
+      el.style.cssText = host;
+      (el.firstElementChild as HTMLElement).style.height = '100px';
+      await frames();
+      (el.querySelector('[slot="detail"]') as HTMLElement).style.height = '300px';
+      await frames();
+      const pane = detailOf(el);
+      expect(pane.scrollHeight - pane.clientHeight).toBe(0);
+      expect(Math.round(pane.getBoundingClientRect().height)).toBe(300);
+    });
+  }
+
+  for (const [name, parent, host] of [
+    ['a grid with a height', 'display: grid; height: 240px; grid-template-rows: minmax(0, 1fr)', ''],
+    ['a column flex box with a height', 'display: flex; flex-direction: column; height: 240px', 'flex: 1; min-height: 0'],
+    ['a row flex box with a height', 'display: flex; height: 240px', 'flex: 1'],
+  ] as const) {
+    it(`stays inside ${name}`, async () => {
+      const el = mount({ width: 1000, detailHeight: 2000 });
+      el.parentElement!.style.cssText = parent;
+      el.style.cssText = host;
+      await frames();
+      expect(Math.round(el.getBoundingClientRect().height)).toBe(240);
+      expect(Math.round(detailOf(el).getBoundingClientRect().height)).toBe(240);
+    });
+  }
+
+  it('grows with its record on a page of the app shell', async () => {
+    scroller.style.width = '1300px';
+    scroller.innerHTML = `
+      <u-sidebar-layout style="height: 500px">
+        <div>
+          <u-master-detail-layout detail-size="300px">
+            <div style="height: 100px">list</div>
+            <div slot="detail" style="height: 40px">record</div>
+          </u-master-detail-layout>
+        </div>
+      </u-sidebar-layout>`;
+    (scroller.firstElementChild as SidebarLayout).config = { type: 'sidebar', title: 'App', main: [] } as SidebarLayoutConfig;
+    const el = scroller.querySelector('u-master-detail-layout') as MasterDetailLayout;
+    await frames(6);
+    (el.querySelector('[slot="detail"]') as HTMLElement).style.height = '300px';
+    await frames();
+    const pane = detailOf(el);
+    expect(el.hasAttribute('overlay')).toBe(false);
+    expect(Math.round(pane.getBoundingClientRect().height)).toBe(300);
+    expect(pane.scrollHeight - pane.clientHeight).toBe(0);
+  });
+
+  it('stays inside a layout whose own max-height limits it', async () => {
+    const { el, pane } = await load(1000, 2000, 'max-height: 240px');
+    expect(Math.round(el.getBoundingClientRect().height)).toBe(240);
+    expect(Math.round(pane.getBoundingClientRect().height)).toBe(240);
   });
 });
 

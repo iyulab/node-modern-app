@@ -84,8 +84,9 @@ A long list usually does the opposite on purpose — the page scrolls, and the l
 the list. The detail pane is built for that too: it sticks to the top of the scroll container it
 sits in, so a record picked far down the list is shown beside it, in view. Its height is capped at
 what that container shows (a longer record scrolls inside the pane), and below it there is nothing
-but the list. In overlay mode the covering pane takes the visible height of that container the
-same way, rather than the whole list's height.
+but the list. Beside a list shorter than the record the layout grows with the record, also when the
+record loads later. In overlay mode the covering pane follows the same cap: as tall as the list or
+the record, whichever is longer, up to the visible height.
 
 With a height from the parent the pane fills it, as before. If a sticky bar sits at the top of the
 scroll container, move the pane below it:

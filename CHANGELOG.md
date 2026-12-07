@@ -27,6 +27,10 @@
 
 ### Fixed
 
+- **The detail of `u-master-detail-layout` grows when its record arrives later beside a short list.** In a container without a
+  height of its own, the pane was held at the height the layout had while the record was still loading, and its end was cut
+  off. It now grows with its content up to the visible height, also when it covers the list. A container with a height is as
+  before.
 - **A count that is a word longer than three letters no longer covers the next cell of the bottom bar.** It is a dot there; the
   word stays in the accessible name.
 - **A sidebar without `footer` items no longer keeps an empty strip with a line at its foot.**
