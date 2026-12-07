@@ -1,4 +1,4 @@
-﻿import { html } from 'lit';
+﻿import { html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import type { DirectiveResult } from 'lit/directive.js';
@@ -6,12 +6,13 @@ import type { DirectiveResult } from 'lit/directive.js';
 import '@iyulab/components/dist/components/icon/UIcon.js';
 import '@iyulab/components/dist/components/avatar/UAvatar.js';
 import { DEFAULT_NAV_ICON } from '../internals/nav-icon.js';
+import { ariaShortcut, shortcutText } from '../internals/shortcut.js';
 import { StyledElement, StyleMap } from '../internals/StyledElement.js';
 import type { SidebarPermissionGuard } from '../layouts/SidebarPermission.js';
 import { styles } from './SidebarButton.styles.js';
 
 /** 버튼 항목 부분 */
-type ElementParts = 'host' | 'base' | 'icon' | 'avatar' | 'label' | 'description';
+type ElementParts = 'host' | 'base' | 'icon' | 'avatar' | 'label' | 'description' | 'shortcut';
 
 /** 사이드바 버튼의 정체 표시 — 사진, 없으면 머리글자(두 글자까지). */
 export interface SidebarAvatar {
@@ -35,6 +36,13 @@ export interface SidebarButtonConfig extends SidebarPermissionGuard {
    * 클릭이 상태를 바꾸는 흔한 경우는 따로 할 일이 없다. 미지정이면 일반 버튼이다.
    */
   pressed?: boolean | (() => boolean);
+  /**
+   * The keyboard shortcut that does the same thing, as `'mod+k'` (`mod` is ⌘ on a Mac, Ctrl elsewhere) — announced by
+   * assistive technology. The shell does not listen for it; the app does.
+   */
+  shortcut?: string;
+  /** Draws `shortcut` at the end of the button. Not drawn while the sidebar shows icons only, nor on a phone. */
+  showShortcut?: boolean;
   onClick?: (event?: Event) => void;
 }
 
@@ -67,6 +75,11 @@ export class SidebarButton extends StyledElement<ElementParts> {
   /** 라벨 아래 둘째 줄(역할 · 소속) — 더 작고 약한 글자. 접힌(slim) 사이드바에서는 라벨과 함께 숨고 이름에는 남는다. */
   @property({ type: String }) description?: string | DirectiveResult;
 
+  /** 같은 일을 하는 단축키(`'mod+k'` 꼴) — 안쪽 버튼의 `aria-keyshortcuts`. 듣는 것은 앱의 몫이다. */
+  @property({ type: String }) shortcut?: string;
+  /** `shortcut` 을 버튼 끝에 보인다. 접힌(compact) 동안은 그리지 않는다. */
+  @property({ type: Boolean, attribute: 'show-shortcut' }) showShortcut = false;
+
   /** 포커스는 안쪽 `<button>` 으로 — 호스트는 포커스를 받지 않는다(팝업을 닫을 때 셸이 이것으로 되돌린다). */
   override focus(options?: FocusOptions): void {
     this.renderRoot.querySelector<HTMLButtonElement>('button')?.focus(options);
@@ -77,8 +90,10 @@ export class SidebarButton extends StyledElement<ElementParts> {
     //   라벨은 `compact` 속성으로 **시각적으로만** 숨긴다(스타일의 visually-hidden) — 내용이 곧
     //   버튼의 이름이다. `hidden` 은 접근성 트리에서도 빼서 이름 없는 버튼을 만들었고(스크린리더
     //   실측), 문자열일 때만 `aria-label` 로 승격하던 종전 대책은 번역 디렉티브 라벨을 구하지 못했다.
+    const shortcut = this.shortcut && this.showShortcut && !this.compact ? shortcutText(this.shortcut) : '';
     return html`
       <button part="base" ?compact=${this.compact}
+        aria-keyshortcuts=${(this.shortcut && ariaShortcut(this.shortcut)) || nothing}
         aria-haspopup=${ifDefined(this.haspopup)}
         aria-expanded=${ifDefined(this.haspopup ? String(this.expanded) : undefined)}
         aria-pressed=${ifDefined(this.pressed === undefined ? undefined : String(this.pressed))}>
@@ -94,6 +109,7 @@ export class SidebarButton extends StyledElement<ElementParts> {
             ? html`<span class="line">${this.label}</span><span class="description" part="description">${this.description}</span>`
             : this.label}
         </span>
+        ${shortcut ? html`<kbd part="shortcut" aria-hidden="true">${shortcut}</kbd>` : nothing}
       </button>
     `;
   }

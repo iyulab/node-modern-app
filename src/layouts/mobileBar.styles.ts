@@ -128,7 +128,13 @@ export const mobileBarStyles = css`
     color: var(--u-danger-txt-color, #FFFFFF);
   }
 
-  /* 새 창 알림 — 화면에는 없고 링크의 접근성 이름에만 붙는다. */
+  .bar-cell .count-mark {
+    top: 1px;
+    inset-inline-start: calc(50% + 5px);
+  }
+
+  /* 메뉴 칸의 건수 글 · 새 창 알림 — 화면에는 없고 링크의 접근성 이름에만 붙는다. */
+  .mobile-bar .count-text,
   .mobile-bar .new-tab-hint {
     position: absolute;
     width: 1px;

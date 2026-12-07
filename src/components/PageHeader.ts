@@ -1,4 +1,4 @@
-import { html, nothing } from 'lit';
+import { html, nothing, type PropertyValues } from 'lit';
 import { property, state, customElement } from 'lit/decorators.js';
 
 import { StyledElement } from '../internals/StyledElement.js';
@@ -6,7 +6,7 @@ import { getLocaleStrings } from '../internals/locale.js';
 import { slotHasContent } from '../internals/slotted.js';
 import { styles } from './PageHeader.styles.js';
 
-type ElementParts = 'host' | 'back' | 'heading' | 'eyebrow' | 'title' | 'subtitle' | 'status' | 'actions';
+type ElementParts = 'host' | 'back' | 'heading' | 'eyebrow' | 'title' | 'subtitle' | 'subtitle-toggle' | 'status' | 'actions';
 
 /**
  * 페이지 헤더 — 모든 LOB 화면 최상단의 같은 골격.
@@ -23,7 +23,7 @@ type ElementParts = 'host' | 'back' | 'heading' | 'eyebrow' | 'title' | 'subtitl
  * </u-page-header>
  * ```
  *
- * 오버라이드: `part`(host·back·heading·eyebrow·title·subtitle·status·actions) + slot 치환.
+ * 오버라이드: `part`(host·back·heading·eyebrow·title·subtitle·subtitle-toggle·status·actions) + slot 치환.
  * 값은 전부 토큰을 경유한다 — 리터럴을 두면 소비자가 밀도를 바꿀 수 없다.
  */
 @customElement('u-page-header')
@@ -34,6 +34,8 @@ export class PageHeader extends StyledElement<ElementParts> {
   @property({ type: String }) title = '';
   /**
    * 제목 아래 한 줄 설명 — 이 화면이 무엇을 하는지, 숫자가 무엇을 기준으로 하는지. 없으면 렌더하지 않는다.
+   * 길면 좁은 머리에서 여러 줄이 된다 — `--app-page-header-subtitle-lines: 2` 를 주면 머리가 640px 보다 좁을 때 그 줄 수로
+   * 접고, 잘린 글이 있을 때만 «더 보기» 단추를 둔다(상속되는 변수라 앱 루트에 한 번이면 모든 화면에 걸린다).
    * 본문 단(`body`)을 한 단 옅은 색으로 쓴다 — 캡션 단이면 설명이 아니라 각주로 읽힌다.
    */
   @property({ type: String }) subtitle?: string;
@@ -65,11 +67,59 @@ export class PageHeader extends StyledElement<ElementParts> {
   @state() private hasStatus = false;
   @state() private hasActions = false;
 
+  /** 부제를 접는 머리인가 — 줄 수 변수가 있고 폭이 액션이 아래로 내려가는 임계(640px)보다 좁다. */
+  @state() private folds = false;
+  /** 접은 부제에 잘린 글이 있는가 — 있을 때만 단추가 선다. */
+  @state() private subtitleCut = false;
+  @state() private subtitleOpen = false;
+  private sizeObserver?: ResizeObserver;
+
+  connectedCallback() {
+    super.connectedCallback();
+    if (typeof ResizeObserver === 'undefined') return;
+    this.sizeObserver = new ResizeObserver(() => this.measureSubtitle());
+    this.sizeObserver.observe(this);
+  }
+
+  disconnectedCallback() {
+    this.sizeObserver?.disconnect();
+    this.sizeObserver = undefined;
+    super.disconnectedCallback();
+  }
+
+  protected willUpdate(changed: PropertyValues) {
+    super.willUpdate(changed);
+    if (changed.has('subtitle')) this.subtitleOpen = false;
+  }
+
+  protected updated(changed: PropertyValues) {
+    super.updated(changed);
+    // 글이 바뀌어도 접힌 상자의 크기는 같을 수 있어 크기 관찰만으로는 모자란다. 갱신이 끝난 뒤에 잰다.
+    if (changed.has('subtitle') || changed.has('folds') || changed.has('subtitleOpen')) {
+      void this.updateComplete.then(() => this.measureSubtitle());
+    }
+  }
+
+  /** 펼친 동안은 잘림을 다시 재지 않는다 — 펼친 글은 잘리지 않아 «접기» 단추가 사라진다. */
+  private measureSubtitle() {
+    const width = this.getBoundingClientRect().width;
+    if (width === 0) return;
+    this.folds = width < 640 && getComputedStyle(this).getPropertyValue('--app-page-header-subtitle-lines').trim() !== '';
+    const el = this.renderRoot.querySelector<HTMLElement>('.subtitle');
+    if (!el || !this.folds) {
+      this.subtitleCut = false;
+      this.subtitleOpen = false;
+    } else if (el.classList.contains('fold')) {
+      this.subtitleCut = el.scrollHeight > el.clientHeight + 1;
+    }
+  }
+
   render() {
+    const strings = getLocaleStrings(this.locale || undefined);
     return html`
       <div class="base" part="base">
         ${this.back
-          ? html`<a class="back" part="back" href=${this.back}>${this.backLabel || getLocaleStrings(this.locale || undefined).back}</a>`
+          ? html`<a class="back" part="back" href=${this.back}>${this.backLabel || strings.back}</a>`
           : nothing}
         <div class="heading" part="heading">
           <div class="eyebrow ${this.eyebrow || this.hasEyebrow ? '' : 'empty'}" part="eyebrow">
@@ -86,7 +136,13 @@ export class PageHeader extends StyledElement<ElementParts> {
             </span>
           </div>
           ${this.subtitle
-            ? html`<p class="subtitle" part="subtitle">${this.subtitle}</p>`
+            ? html`<p class="subtitle ${this.folds && !this.subtitleOpen ? 'fold' : ''}" part="subtitle">${this.subtitle}</p>`
+            : nothing}
+          ${this.subtitle && this.subtitleCut
+            ? html`<button class="subtitle-toggle" part="subtitle-toggle" type="button"
+                aria-expanded=${String(this.subtitleOpen)}
+                @click=${() => { this.subtitleOpen = !this.subtitleOpen; }}
+              >${this.subtitleOpen ? strings.subtitleLess : strings.subtitleMore}</button>`
             : nothing}
         </div>
         <div class="actions ${this.hasActions ? '' : 'empty'}" part="actions">

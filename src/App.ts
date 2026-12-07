@@ -161,11 +161,16 @@ class App {
 
     // 레이아웃 생성 — 명령 팔레트를 켰으면 사이드바 맨 위에 «찾기» 버튼(접힌 사이드바에서도 아이콘으로 남는다).
     const root = config.root || document.body;
-    const layoutConfig: LayoutConfig = config.commands
+    const commands = config.commands;
+    const shortcut = commands?.shortcut ?? 'mod+k';
+    const layoutConfig: LayoutConfig = commands && commands.button !== false
       ? {
         ...config.layout,
         main: [
-          { type: 'button', label: getLocaleStrings().commandFind, icon: 'search', lib: 'internal', onClick: () => this.showCommands() },
+          {
+            type: 'button', label: getLocaleStrings().commandFind, icon: 'search', lib: 'internal', onClick: () => this.showCommands(),
+            ...(shortcut !== false && { shortcut, showShortcut: commands.showShortcut === true }),
+          },
           ...(config.layout.main ?? []),
         ],
       }
@@ -317,6 +322,19 @@ class App {
     }
     layout.counts = next;
     layout.countTones = tones;
+  }
+
+  /**
+   * Sets the short mark beside the app's title — the environment, the tenant or the server the user is connected to,
+   * often known only after sign-in. `undefined` goes back to the layout's own `titleBadge`; an empty string hides it.
+   *
+   * ```ts
+   * app.setTitleBadge('Staging');
+   * ```
+   */
+  public setTitleBadge(text: string | undefined): void {
+    const layout = this._layout as (HTMLElement & { titleBadge?: string }) | undefined;
+    if (layout && 'titleBadge' in layout) layout.titleBadge = text;
   }
 
   /** 공지 메시지 */

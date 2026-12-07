@@ -7,12 +7,13 @@ import '@iyulab/components/dist/components/icon/UIcon.js';
 import '@iyulab/router';
 import { DEFAULT_NAV_ICON } from '../internals/nav-icon.js';
 import { getLocaleStrings } from '../internals/locale.js';
+import { countMark, countMarkStyles, renderCountMark } from '../internals/navCount.js';
 import { StyledElement, StyleMap } from '../internals/StyledElement.js';
 import type { SidebarPermissionGuard } from '../layouts/SidebarPermission.js';
 import { styles } from './SidebarLink.styles.js';
 import { enumeratedValues } from "@iyulab/components/dist/utilities/enumerated.js";
 
-type ElementParts = 'host' | 'base' | 'icon' | 'label' | 'count';
+type ElementParts = 'host' | 'base' | 'icon' | 'label' | 'count' | 'count-mark';
 
 /** 링크 항목 디폴트 타입 */
 export interface SidebarLinkConfig extends SidebarPermissionGuard {
@@ -48,7 +49,8 @@ export interface SidebarLinkConfig extends SidebarPermissionGuard {
   /**
    * A count shown at the end of the item — work waiting behind it (items to review, unpaid
    * invoices). Omit it, or pass `undefined`, for items with nothing waiting; show numbers only
-   * where they ask for action, or the sidebar turns into a dashboard.
+   * where they ask for action, or the sidebar turns into a dashboard. While the sidebar shows icons only it is a small
+   * mark on the icon (`99+` above 99, a dot for a word longer than three letters, nothing for 0).
    *
    * The value can also be set later without rebuilding the layout: `app.setNavCount(href, n)`.
    */
@@ -87,7 +89,7 @@ export class SidebarLink extends StyledElement<ElementParts> {
     countTone: enumeratedValues<SidebarCountTone>()(['neutral', 'warning', 'negative']),
   };
 
-  static styles = [ super.styles, styles ];
+  static styles = [ super.styles, styles, countMarkStyles ];
 
   /** selected 상태. `true`면 내부 `<u-link>`에 `aria-current="page"`도 함께 세팅한다. */
   @property({ type: Boolean, reflect: true }) selected = false;
@@ -153,6 +155,7 @@ export class SidebarLink extends StyledElement<ElementParts> {
           ${this.count === undefined || this.count === null || this.count === ''
             ? nothing
             : html`<span class="count" part="count" ?compact=${this.compact}>${this.count}</span>`}
+          ${this.compact ? renderCountMark(countMark(this.count), this.countTone) : nothing}
           ${this.target === '_blank'
             ? html`<span class="new-tab-hint">${getLocaleStrings().opensInNewTab}</span>`
             : nothing}

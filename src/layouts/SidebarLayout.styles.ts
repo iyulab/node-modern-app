@@ -22,6 +22,7 @@ export const styles = css`
   /* 전체 화면 라우트(metadata.shell: 'hidden') — 크롬을 걷고 본문이 뷰포트 전체를 쓴다. 돌아가는 길은 화면이 준다. */
   :host([immersive]) .sidebar,
   :host([immersive]) .mobile-header,
+  :host([immersive]) .actions,
   :host([immersive]) .backdrop,
   :host([immersive]) .skip-link {
     display: none;
@@ -81,6 +82,28 @@ export const styles = css`
     letter-spacing: var(--u-text-caption-tracking, 0);
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+
+  /* 제목 옆 표지 — 지금 어디에 붙어 있는가(시험 · 테넌트 · 서버). 길면 제목처럼 줄바꿈한다. */
+  .title-badge {
+    display: inline-block;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding-inline: 6px;
+    border: 1px solid var(--u-border-color, #E0E0E0);
+    border-radius: var(--u-radius-md, 4px);
+    color: var(--u-txt-color-weak, #616161);
+    font-size: var(--u-text-overline-size, 11px);
+    line-height: var(--u-text-overline-leading, 1.45);
+    font-weight: var(--u-text-label-weight, 600);
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+  /* 휴대폰 제목(slot="mobile-title") — 앱이 제목 요소(h1)를 넣어도 머리 줄의 글자로 선다. */
+  slot[name="mobile-title"]::slotted(*) {
+    display: inline;
+    margin: 0;
+    font: inherit;
   }
 
   /*
@@ -237,6 +260,7 @@ export const styles = css`
     justify-content: flex-end;
     gap: 4px;
   }
+  .actions[hidden],
   .mobile-actions[hidden] {
     display: none;
   }
@@ -274,8 +298,37 @@ export const styles = css`
     padding: 8px;
     border-top: 1px solid var(--u-border-color-weak, #EEEEEE);
   }
-  .sidebar-footer:empty {
+  .sidebar-footer[hidden] {
     display: none;
+  }
+  /* 접힌 레일 — 앱의 발치 내용은 가운데에 서고 레일을 넘지 않는다. 무엇을 남길지는 앱이 u-sidebar-layout[state="slim"] 으로 정한다. */
+  .sidebar[state="slim"] slot[name="sidebar-footer"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    overflow: hidden;
+  }
+
+  /* 위 행(slot="actions") + 본문. 위 행은 굴러가지 않고, 오버레이 패널은 본문(.main-region)만 덮는다. */
+  .page {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .actions {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--u-space-sm, 8px);
+    padding: var(--u-space-sm, 8px) var(--u-space-3xl, 32px);
+    background: var(--app-header-bg, var(--u-bg-color-raised, #FAFAFA));
+    color: var(--app-header-fg, var(--u-txt-color, #212121));
+    border-bottom: 1px solid var(--u-border-color-weak, #EEEEEE);
   }
 
   /* Main Content
@@ -464,12 +517,14 @@ export const styles = css`
     }
     .sidebar,
     .mobile-header,
+    .actions,
     .backdrop,
     .main u-progress-bar {
       display: none;
     }
     /* block 으로 되돌린다 — flex 컨테이너는 자식의 여백 접힘을 막아, 화면 마지막 블록의 아래
        여백이 종이 위에서 셸을 뚫고 접히지 못한다. */
+    .page,
     .main-region {
       display: block;
       height: auto;

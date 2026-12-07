@@ -138,6 +138,8 @@ await app.load({
 `commands` puts a «Find» button at the top of the sidebar and opens it with Ctrl/⌘ K (not inside edit fields;
 `shortcut: false` turns the key off). The Screens group is the sidebar's own links after the permission filter; your
 sources add records and actions. Choosing an item navigates to its `href` (or runs its `run`).
+`showShortcut: true` shows the shortcut on that button. `button: false` leaves the button out, when you open the palette from
+a place of your own with `app.showCommands()`.
 
 ### Theme
 

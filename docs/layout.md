@@ -23,6 +23,15 @@ interface SidebarLayoutConfig {
   /** One line under the title — what the app is. Shown in the expanded sidebar header only. */
   subtitle?: string;
 
+  /**
+   * A short mark beside the title — where the app is connected (staging, a tenant, a server). Shown in the expanded
+   * sidebar and in the mobile header. Change it at runtime with `app.setTitleBadge(text)`.
+   */
+  titleBadge?: string;
+
+  /** `false` — the sidebar never shrinks to icons and has no collapse button. Default `true`. */
+  slim?: boolean;
+
   /** Main (top) navigation items. */
   main?: SidebarItem[];
 
@@ -338,7 +347,8 @@ layout: { type: 'sidebar', mobileBar: true, main: [ /* … */ ] }
   menu item. Links inside a `group` usually have no icon of their own; give them one for the
   bar with `mobileBar: { icon: "folder", lib: "lucide" }` — without any, the cell shows the default navigation icon.
 - **The Menu button** replaces the one in the mobile header, and the panel opens between the header and the bar. It is not
-  drawn when every item of the menu already stands in the bar (then up to five links do).
+  drawn when every item of the menu already stands in the bar (then up to five links do). It shows the sum of the counts of
+  the links it hides, in the strongest of their tones — a dot when one of them is a word.
 - **The bar takes its own row** — it never covers the page, and a sticky action bar stands above it. A route with
   `metadata: { shell: 'hidden' }` and print have no bar. It grows by `env(safe-area-inset-bottom)` if your page opts into
   `viewport-fit=cover`.
@@ -347,10 +357,46 @@ layout: { type: 'sidebar', mobileBar: true, main: [ /* … */ ] }
 Colours: `--app-mobile-bar-bg`, `--app-mobile-bar-fg`, `--app-mobile-bar-active-bg`, `--app-mobile-bar-active-fg`. Part:
 `mobile-bar`.
 
-### App actions in the mobile header
+### App actions on every screen
 
-On a phone the shell's own header is the top row. Put the actions your application keeps on every screen — notifications,
-the account menu — in `slot="mobile-actions"` so there is one row at the top instead of two:
+Put the actions your application keeps on every screen — search, notifications, «New» — in `slot="actions"` once. The shell
+places them: a row above the page that does not scroll, and the mobile header on a phone.
+
+```html
+<u-sidebar-layout>
+  <u-button slot="actions">New order</u-button>
+</u-sidebar-layout>
+```
+
+With `app.load()` the shell is in the page once it resolves: `document.querySelector('u-sidebar-layout').append(button)`.
+
+- **Empty takes no space** — without slotted elements the page starts at the top of the shell.
+- An open `slot="overlay"` panel covers the page, not this row. A route with `metadata: { shell: 'hidden' }` and print have no row.
+- The row reads `--app-header-bg` and `--app-header-fg`. Part: `actions`.
+
+### App content at the foot of the sidebar
+
+`slot="sidebar-footer"` stands above the `footer` items: a connection state, a quota. It is your element, so your CSS reaches
+it. While the sidebar shows icons only it is centred and cut at the width of the rail; choose what stays from the shell's
+`state`:
+
+```css
+u-sidebar-layout[state="slim"] .connection .words { display: none; }
+```
+
+### The name of the screen in the mobile header
+
+`slot="mobile-title"` takes the place of the app's title on a phone. Use the element that fits the page — an `<h1>` when the
+screen has no heading of its own — and change its text when the route changes. Without it the app's title stands there.
+
+```html
+<h1 slot="mobile-title">Expenses</h1>
+```
+
+### Actions for the phone only
+
+Use `slot="mobile-actions"` for actions that have another place on wide screens, such as an account menu that is a
+`type: 'menu'` item in `footer`:
 
 ```html
 <u-sidebar-layout>
@@ -360,11 +406,8 @@ the account menu — in `slot="mobile-actions"` so there is one row at the top i
 </u-sidebar-layout>
 ```
 
-With `app.load()` the shell is in the page once it resolves: `document.querySelector('u-sidebar-layout').append(button)`.
-
-- **Where.** After the title, before the menu button — the menu button, when there is one, is always last.
-- **Phones only.** Wider screens have no such row, so the slotted elements are not drawn there. Give the same actions a place of
-  their own on wide screens — a row above the page, or a `type: 'menu'` item in `footer`.
+- **Where.** After the title and `slot="actions"`, before the menu button — the menu button, when there is one, is always last.
+- **Phones only.** The slotted elements are not drawn on wider screens.
 - **Empty takes no space.** Without slotted elements the header is as before.
 - **Narrow screens.** The title wraps before the actions do; nothing is cut off. The header grows with what you put in it, and
   the menu panel starts below it.
@@ -412,7 +455,9 @@ Available parts:
 | `host` | Outer layout shell |
 | `skip-link` | «Skip to main content» link — the shell's first Tab stop, shown only while focused |
 | `mobile-header` | Top bar shown on mobile |
-| `mobile-actions` | The app's actions in that bar (`slot="mobile-actions"`) |
+| `mobile-actions` | The app's phone-only actions in that bar (`slot="mobile-actions"`) |
+| `actions` | The app's actions (`slot="actions"`) — the row above the page, or their place in the mobile header |
+| `title-badge` | The mark beside the title (`titleBadge`) |
 | `mobile-bar` | Bottom bar shown on mobile |
 | `sidebar` | Sidebar panel |
 | `sidebar-header` | Logo + title area |

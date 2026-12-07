@@ -193,6 +193,10 @@ interface SidebarLayoutConfig {
   title?: string;
   /** One line under the title — shown in the expanded sidebar header only. */
   subtitle?: string;
+  /** A short mark beside the title — staging, a tenant, a server. Live: `app.setTitleBadge(text)`. */
+  titleBadge?: string;
+  /** `false` — the sidebar never shrinks to icons and has no collapse button. Default `true`. */
+  slim?: boolean;
   main?: SidebarItem[];
   footer?: SidebarItem[];
 

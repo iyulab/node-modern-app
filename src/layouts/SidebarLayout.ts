@@ -30,7 +30,8 @@ import { slotHasContent } from '../internals/slotted.js';
 import type { SidebarItem, SidebarLayoutConfig, SidebarMenuConfig, SidebarState, SidebarParts } from './SidebarLayout.types';
 import type { SidebarButton, SidebarButtonConfig } from '../components/SidebarButton';
 import { filterSidebarItems } from './filterSidebarItems.js';
-import { planMobileBar } from './mobileBar.js';
+import { hiddenLinks, planMobileBar } from './mobileBar.js';
+import { countMark, countMarkStyles, renderCountMark, summarizeCounts } from '../internals/navCount.js';
 import { mobileBarStyles } from './mobileBar.styles.js';
 import { styles } from './SidebarLayout.styles.js';
 import { delegate } from '@iyulab/components/dist/utilities/listenInShadow.js';
@@ -122,7 +123,10 @@ function composedContains(container: Element, node: Node): boolean {
  * @slot - The route content.
  * @slot notice - App-level notices, stacked at the top of the route content.
  * @slot overlay - A panel that covers the route content.
- * @slot mobile-actions - The app's own actions (notifications, account) at the end of the mobile header. Not shown on wider screens.
+ * @slot actions - The app's own actions, the same on every screen: a row above the content that does not scroll, and the mobile header on a phone.
+ * @slot mobile-actions - Actions for the phone only, at the end of the mobile header. Not shown on wider screens.
+ * @slot mobile-title - The name in the mobile header, in place of the app's title — the current screen. Not shown on wider screens.
+ * @slot sidebar-footer - The app's own content at the foot of the sidebar, above the `footer` items (a connection state, a quota).
  */
 @customElement('u-sidebar-layout')
 // eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- typed event listeners (the DOM's own `HTMLMediaElementEventMap` pattern): the merged addEventListener/removeEventListener overloads are implemented by EventTarget
@@ -133,7 +137,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     state: enumeratedValues<SidebarState>()(['default', 'slim', 'modal', 'mobile', 'mobile-open']),
   };
 
-  static styles = [ super.styles, styles, mobileBarStyles ];
+  static styles = [ super.styles, styles, countMarkStyles, mobileBarStyles ];
 
   /** 사이드바 상태 */
   @property({ type: String, reflect: true }) state: SidebarState = 'default';
@@ -154,6 +158,8 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
   @property({ type: Object }) counts: Record<string, number | string | undefined> = {};
   /** Live count tones for link items, keyed by `href` — overrides the item's static `countTone`. Set through `app.setNavCount(href, value, tone)`. */
   @property({ type: Object }) countTones: Record<string, SidebarCountTone | undefined> = {};
+  /** Live mark beside the title — overrides the config's `titleBadge`; an empty string hides it. Set through `app.setTitleBadge(text)`. */
+  @property({ type: String, attribute: 'title-badge' }) titleBadge?: string;
   /** 크롬 문자열(토글 버튼 접근성 라벨 등) 로케일 — 이 요소만 다른 언어로 쓸 때. 비우면 `Locale` 의 활성 로케일 */
   @property({ type: String }) locale = '';
 
@@ -170,6 +176,10 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
   @state() private hasNotice = false;
   /** mobile-actions 슬롯 배정 상태 — 비었으면 머리 줄에 간격도 차지하지 않는다. */
   @state() private hasMobileActions = false;
+  /** actions 슬롯 배정 상태 — 비었으면 위 행도 머리 줄의 자리도 없다. */
+  @state() private hasActions = false;
+  /** sidebar-footer 슬롯 배정 상태 — 이것도 `footer` 항목도 없으면 발치가 없다. */
+  @state() private hasSidebarFooter = false;
   /**
    * 라우트가 불러오는 중인가 — 본문 위 진행 막대를 보이고, 쉬는 동안은 보조기기에서도 뺀다. 종전에는 `opacity: 0` 으로만
    * 숨어 이름 없는 진행 막대가 모든 화면의 접근성 트리에 떠 있었다(axe `aria-progressbar-name`).
@@ -267,6 +277,8 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
 
     if (changedProperties.has('config')) {
       this.styles = this.config?.styles;
+      // 화면 크기가 설정보다 먼저 왔으면 이미 접혀 있다 — 접힘 단계가 없는 셸은 펼친 채로 선다.
+      if (this.config?.slim === false && (this.state === 'slim' || this.state === 'modal')) this.state = 'default';
     }
   }
 
@@ -321,6 +333,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     const main = filterSidebarItems(this.config.main ?? [], this.config.hasPermission);
     const footer = filterSidebarItems(this.config.footer ?? [], this.config.hasPermission);
     const bar = this.renderMobileBar(main, footer);
+    const mobile = this.state.startsWith('mobile');
 
     return html`
       <!-- 반복 영역 건너뛰기(WCAG 2.4.1) — 셸의 첫 Tab. 포커스될 때만 보인다. -->
@@ -329,11 +342,12 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
       </a>
 
       <!-- Mobile Header -->
-      <header class="mobile-header" part="mobile-header" ?hidden="${!this.state.startsWith('mobile')}">
+      <header class="mobile-header" part="mobile-header" ?hidden="${!mobile}">
         ${this.renderLogo()}
         <span class="title">
-          ${this.config.title}
+          <slot name="mobile-title">${this.config.title}</slot>${this.renderTitleBadge()}
         </span>
+        ${mobile ? this.renderActions('mobile-actions') : nothing}
         <div class="mobile-actions" part="mobile-actions" ?hidden=${!this.hasMobileActions}>
           <slot name="mobile-actions" @slotchange=${this.handleMobileActionsSlotChange}></slot>
         </div>
@@ -356,17 +370,19 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
         <div class="sidebar-header" part="sidebar-header">
           ${this.renderLogo()}
           <span class="title" ?hidden=${this.state === 'slim'}>
-            ${this.config.title}
+            ${this.config.title}${this.renderTitleBadge()}
             ${this.config.subtitle ? html`<span class="subtitle" part="subtitle">${this.config.subtitle}</span>` : nothing}
           </span>
-          <u-button class="toggler" appearance="plain"
-            aria-label=${getLocaleStrings(this.locale || undefined).toggleSidebar}
-            ${delegate('click', this.handleToggleButtonClick)}>
-            <u-icon
-              lib=${this.icon('lib')}
-              name=${this.icon('sidebarToggle')}
-            ></u-icon>
-          </u-button>
+          ${this.config.slim === false ? nothing : html`
+            <u-button class="toggler" appearance="plain"
+              aria-label=${getLocaleStrings(this.locale || undefined).toggleSidebar}
+              ${delegate('click', this.handleToggleButtonClick)}>
+              <u-icon
+                lib=${this.icon('lib')}
+                name=${this.icon('sidebarToggle')}
+              ></u-icon>
+            </u-button>
+          `}
         </div>
 
         <!-- Sidebar Navigation Menu -->
@@ -378,7 +394,8 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
         </nav>
 
         <!-- Sidebar Footer -->
-        <div class="sidebar-footer" part="sidebar-footer">
+        <div class="sidebar-footer" part="sidebar-footer" ?hidden=${footer.length === 0 && !this.hasSidebarFooter}>
+          <slot name="sidebar-footer" @slotchange=${this.handleSidebarFooterSlotChange}></slot>
           ${repeat(footer,
             (_, idx) => idx,
             (item) => this.renderItem(item))}
@@ -386,29 +403,32 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
       </aside>
 
       <!-- Main Content -->
-      <div class="main-region">
-        <main class="main" part="main" scrollable tabindex=${this.mainTabStop ? '0' : '-1'} @keydown=${this._handleMainKeydown}>
-          <u-progress-bar part="progress" class=${this.routeLoading ? 'loading' : ''}
-            aria-hidden=${this.routeLoading ? nothing : 'true'}
-            aria-label=${getLocaleStrings(this.locale || undefined).pageLoading}></u-progress-bar>
+      <div class="page">
+        ${mobile ? nothing : this.renderActions('actions')}
+        <div class="main-region">
+          <main class="main" part="main" scrollable tabindex=${this.mainTabStop ? '0' : '-1'} @keydown=${this._handleMainKeydown}>
+            <u-progress-bar part="progress" class=${this.routeLoading ? 'loading' : ''}
+              aria-hidden=${this.routeLoading ? nothing : 'true'}
+              aria-label=${getLocaleStrings(this.locale || undefined).pageLoading}></u-progress-bar>
 
-          <div class="main-content" part="main-content" ?inert=${this.hasOverlay}>
-            <div class="notices ${this.hasNotice ? '' : 'empty'}" part="notices"
-              role=${this.config.noticesAriaLabel ? 'region' : nothing}
-              aria-label=${this.config.noticesAriaLabel ?? nothing}>
-              <slot name="notice" @slotchange=${this.handleNoticeSlotChange}></slot>
+            <div class="main-content" part="main-content" ?inert=${this.hasOverlay}>
+              <div class="notices ${this.hasNotice ? '' : 'empty'}" part="notices"
+                role=${this.config.noticesAriaLabel ? 'region' : nothing}
+                aria-label=${this.config.noticesAriaLabel ?? nothing}>
+                <slot name="notice" @slotchange=${this.handleNoticeSlotChange}></slot>
+              </div>
+              <slot @slotchange=${this.handleMainSlotChange}></slot>
             </div>
-            <slot @slotchange=${this.handleMainSlotChange}></slot>
-          </div>
-        </main>
+          </main>
 
-        <div class="overlay ${this.hasOverlay ? '' : 'empty'}" part="overlay">
-          <u-button class="overlay-close" part="overlay-close" appearance="plain"
-            aria-label=${getLocaleStrings(this.locale || undefined).detailClose}
-            ${delegate('click', this.handleOverlayClose)}>
-            <u-icon lib=${this.icon('lib')} name=${this.icon('overlayClose')}></u-icon>
-          </u-button>
-          <slot name="overlay" @slotchange=${this.handleOverlaySlotChange}></slot>
+          <div class="overlay ${this.hasOverlay ? '' : 'empty'}" part="overlay">
+            <u-button class="overlay-close" part="overlay-close" appearance="plain"
+              aria-label=${getLocaleStrings(this.locale || undefined).detailClose}
+              ${delegate('click', this.handleOverlayClose)}>
+              <u-icon lib=${this.icon('lib')} name=${this.icon('overlayClose')}></u-icon>
+            </u-button>
+            <slot name="overlay" @slotchange=${this.handleOverlaySlotChange}></slot>
+          </div>
         </div>
       </div>
 
@@ -419,6 +439,29 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
         @click="${this.handleBackdropClick}"
       ></div>
     `;
+  }
+
+  /** 제목 옆 표지 — 실행 중에 준 값이 설정보다 앞선다. */
+  private renderTitleBadge() {
+    const text = this.titleBadge ?? this.config?.titleBadge;
+    return text ? html` <span class="title-badge" part="title-badge">${text}</span>` : nothing;
+  }
+
+  /** `slot="actions"` 는 하나이고 폭에 따라 서는 자리만 다르다 — 넓으면 본문 위 행, 휴대폰이면 머리 줄. */
+  private renderActions(place: 'actions' | 'mobile-actions') {
+    return html`
+      <div class=${place} part="actions" ?hidden=${!this.hasActions}>
+        <slot name="actions" @slotchange=${this.handleActionsSlotChange}></slot>
+      </div>
+    `;
+  }
+
+  /** 링크의 지금 건수와 톤 — 실행 중에 준 값(`app.setNavCount`)이 설정보다 앞선다. */
+  private linkCount(link: SidebarLinkConfig) {
+    return {
+      count: link.href in this.counts ? this.counts[link.href] : link.count,
+      tone: link.href in this.countTones ? this.countTones[link.href] : link.countTone,
+    };
   }
 
   /**
@@ -439,6 +482,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
 
     const strings = getLocaleStrings(this.locale || undefined);
     const open = this.state === 'mobile-open';
+    const hidden = menu ? summarizeCounts(hiddenLinks([...main, ...footer], links).map(link => this.linkCount(link))) : undefined;
     const current = links.filter(link => this.isMatchedLink(link.pattern || link.href));
     return html`
       <nav class="mobile-bar" part="mobile-bar" aria-label=${strings.mobileBar}>
@@ -450,6 +494,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
                 <u-icon lib=${this.icon('lib')} name=${open ? this.icon('close') : this.icon('menu')}></u-icon>
               </span>
               <span class="bar-label">${strings.mobileBarMenu}</span>
+              ${hidden ? html` <span class="count-text">${hidden.text}</span>${renderCountMark(hidden.mark, hidden.tone)}` : nothing}
             </span>
           </button>
         ` : nothing}
@@ -462,8 +507,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     // 막대용 아이콘은 이름과 lib 이 한 짝이다 — lib 을 안 적었으면 메뉴 항목의 것을 쓴다.
     const icon = own?.icon ?? link.icon;
     const lib = own?.lib ?? link.lib;
-    const count = link.href in this.counts ? this.counts[link.href] : link.count;
-    const tone = link.href in this.countTones ? this.countTones[link.href] : link.countTone;
+    const { count, tone } = this.linkCount(link);
     return html`
       <u-link class="bar-link"
         .href=${link.href || '#'}
@@ -476,7 +520,10 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
           <span class="bar-label">${own?.label ?? link.label}</span>
           ${count === undefined || count === null || count === ''
             ? nothing
-            : html` <span class="bar-count" tone=${tone ?? nothing}>${count}</span>`}
+            : countMark(count) === ''
+              // 긴 낱말은 옆 칸을 덮는다 — 점으로 보이고 글은 이름에 남긴다.
+              ? html` <span class="count-text">${count}</span>${renderCountMark('', tone)}`
+              : html` <span class="bar-count" tone=${tone ?? nothing}>${count}</span>`}
           ${link.target === '_blank'
             ? html`<span class="new-tab-hint">${getLocaleStrings(this.locale || undefined).opensInNewTab}</span>`
             : nothing}
@@ -573,6 +620,8 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
           .lib="${item.lib}"
           .label="${item.label}"
           .styles="${item.styles}"
+          .shortcut=${item.shortcut}
+          .showShortcut=${item.showShortcut === true && !this.state.startsWith('mobile')}
           .pressed=${typeof item.pressed === 'function' ? item.pressed() : item.pressed}
           ${delegate('click', (event: Event) => this.handleButtonItemClick(item, event))}
         ></u-sidebar-button>
@@ -581,6 +630,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
       return this.renderMenu(item);
     } else if(item.type === 'link') {
       const selected = this.isMatchedLink(item.pattern || item.href);
+      const { count, tone } = this.linkCount(item);
       return html`
         <u-sidebar-link
           ?compact=${this.state === 'slim'}
@@ -592,8 +642,8 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
           .pattern="${item.pattern}"
           .navigate="${item.navigate}"
           .target="${item.target}"
-          .count=${item.href in this.counts ? this.counts[item.href] : item.count}
-          .countTone=${item.href in this.countTones ? this.countTones[item.href] : item.countTone}
+          .count=${count}
+          .countTone=${tone}
           .styles="${item.styles}"
         ></u-sidebar-link>
       `;
@@ -623,6 +673,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
           ?compact=${this.state === 'slim'}
           ?selected=${selected}
           .collapsed=${item.collapsed ?? true}
+          .summary=${summarizeCounts(item.items.map(link => this.linkCount(link)))}
           .icon="${item.icon}"
           .lib="${item.lib}"
           .label="${item.label}"
@@ -957,6 +1008,16 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     this.hasMobileActions = slotHasContent(e.target as HTMLSlotElement);
   };
 
+  /** 자리를 옮기면 떼어낸 쪽 슬롯도 «비었다» 는 slotchange 를 낸다 — 지금 서 있는 슬롯의 말만 듣는다. */
+  private handleActionsSlotChange = (e: Event) => {
+    const slot = e.target as HTMLSlotElement;
+    if (slot.isConnected) this.hasActions = slotHasContent(slot);
+  };
+
+  private handleSidebarFooterSlotChange = (e: Event) => {
+    this.hasSidebarFooter = slotHasContent(e.target as HTMLSlotElement);
+  };
+
   /** 오버레이 패널에 배정된 요소들 */
   private overlayPanels(): Element[] {
     const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="overlay"]');
@@ -1063,7 +1124,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     if (size === 'large') {
       this.state = 'default';
     } else if (size === 'medium') {
-      this.state = 'slim';
+      this.state = this.config?.slim === false ? 'default' : 'slim';
     } else if (size === 'small') {
       this.state = 'mobile';
     } else {

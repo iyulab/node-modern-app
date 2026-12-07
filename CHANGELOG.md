@@ -1,5 +1,36 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **`slot="actions"` of `u-sidebar-layout`: the app's actions on every screen, declared once.** They stand in a row above the
+  page that does not scroll, and in the mobile header on a phone. `slot="mobile-actions"` stays for actions that belong to the
+  phone only. New part `actions`.
+- **`slot="sidebar-footer"`**: the app's own content at the foot of the sidebar, above the `footer` items.
+- **`slot="mobile-title"`**: the name of the current screen in the mobile header, in place of the app's title.
+- **`titleBadge` and `app.setTitleBadge(text)`**: a short mark beside the app's title — staging, a tenant, a server — that can
+  change while the app runs. New part `title-badge`.
+- **`slim: false`**: the sidebar never shrinks to icons and has no collapse button.
+- **`commands.button: false`** leaves out the «Find» button of the sidebar; the palette, its shortcut and `app.showCommands()`
+  stay. **`commands.showShortcut: true`** shows the shortcut (`Ctrl K`, `⌘K`) on that button. Any `type: 'button'` item takes
+  `shortcut` and `showShortcut` too.
+- **`--app-page-header-subtitle-lines`**: how many lines a `u-page-header` narrower than 640px keeps of its subtitle. A button
+  opens the rest, and is there only when text is cut. Without the property nothing is folded.
+
+### Changed
+
+- **Counts stay visible where their link is hidden.** A sidebar that shows icons only draws the count as a small mark on the
+  icon (`99+` above 99, a dot for a longer word). The header of a closed group and the Menu button of the bottom bar show the
+  sum of the counts they hide, in the strongest of their tones; the sum is part of their accessible name. New part
+  `count-mark`.
+
+### Fixed
+
+- **A count that is a word longer than three letters no longer covers the next cell of the bottom bar.** It is a dot there; the
+  word stays in the accessible name.
+- **A sidebar without `footer` items no longer keeps an empty strip with a line at its foot.**
+
 ## [0.67.0] - 2026-12-07
 
 ### Added

@@ -90,6 +90,10 @@ interface CommandsConfig {
   screens?: boolean;
   /** Field placeholder. Empty → the locale's commandPlaceholder */
   placeholder?: string;
+  /** false = no Find button in the sidebar (open it from your own place with app.showCommands()). Default true */
+  button?: boolean;
+  /** Show the shortcut (Ctrl K, ⌘K) at the end of the Find button. Default false */
+  showShortcut?: boolean;
 }
 
 interface ShellCommandItem extends CommandItem {   // CommandItem: { id, label, description?, icon?, iconLib?, href?, keywords?, data? }
@@ -391,6 +395,7 @@ interface AuthGateUnavailableContext {
 | `unload` | `() => void` | Tear down layout, router, and observers |
 | `navigate` | `(path: string) => void` | Push a new route |
 | `showCommands` | `() => void` | Open the command palette (when `commands` was given) |
+| `setTitleBadge` | `(text: string \| undefined) => void` | The mark beside the app's title; `undefined` goes back to `layout.titleBadge`, `''` hides it |
 | `notice` | `(msg, opts?) => Promise<void>` | Show a neutral toast |
 | `info` | `(msg, opts?) => Promise<void>` | Show an info toast |
 | `success` | `(msg, opts?) => Promise<void>` | Show a success toast |

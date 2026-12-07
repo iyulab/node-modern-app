@@ -9,6 +9,7 @@ export const styles = css`
 
   button {
     all: unset;
+    position: relative;
     width: 100%;
     display: flex;
     flex-direction: row;
@@ -24,6 +25,26 @@ export const styles = css`
     border-radius: var(--app-sidebar-item-radius, 8px);
     transition: all var(--u-duration-normal, 220ms) ease;
     cursor: pointer;
+  }
+  /* 숨은 링크들의 건수 — 펼친 사이드바에서는 캐럿 앞의 흐름 안, 접힌 레일에서는 아이콘의 끝 모서리. */
+  button:not([compact]) .count-mark {
+    position: static;
+    margin-top: 0;
+  }
+  button[compact] .count-mark {
+    top: 1px;
+    inset-inline-start: calc(50% + 2px);
+  }
+  /* 건수의 글 — 이름에만 든다. 블록이라 이름에서 라벨과 낱말로 갈린다. */
+  .count-text {
+    position: absolute;
+    display: block;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   button[compact] {
     justify-content: center;

@@ -9,6 +9,7 @@ import type {
 import type { SidebarItem, SidebarLayoutConfig } from '../layouts/SidebarLayout.types';
 import { filterSidebarItems } from '../layouts/filterSidebarItems';
 import { getLocaleStrings } from './locale';
+import { readShortcut } from './shortcut';
 
 /**
  * 셸 팔레트의 항목 — `run` 이 있으면 고를 때 호출하고, 없으면 `href` 로 간다. 가는 길은 사이드바 링크와 같은 어휘다:
@@ -52,6 +53,18 @@ export interface CommandsConfig {
   screens?: boolean;
   /** 검색 칸의 자리표시 글. 비면 로캘 `commandPlaceholder`. */
   placeholder?: string;
+  /**
+   * The «Find» button the shell puts at the top of the sidebar. `false` leaves it out, for an app that opens the palette
+   * from a place of its own (`slot="actions"` and `app.showCommands()`); the palette and the shortcut stay.
+   * @default true
+   */
+  button?: boolean;
+  /**
+   * Shows the shortcut (`Ctrl K`, `⌘K` on a Mac) at the end of the «Find» button. Not drawn while the sidebar shows icons
+   * only, nor on a phone.
+   * @default false
+   */
+  showShortcut?: boolean;
 }
 
 /** 사이드바 설정의 글(문자열 또는 `translate()` 지시자)을 지금 언어의 글로. */
@@ -97,20 +110,9 @@ export function screenItems(layout: SidebarLayoutConfig): ShellCommandItem[] {
 
 /** `mod+k` 꼴을 판정 함수로. 모르는 꼴이면 `null`(단축키 없음). */
 export function parseShortcut(spec: string): ((e: KeyboardEvent) => boolean) | null {
-  const parts = spec.toLowerCase().split('+').map((p) => p.trim()).filter(Boolean);
-  const key = parts.pop();
-  if (!key) return null;
-  const mac = typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
-  const want = { ctrl: false, meta: false, alt: false, shift: false };
-  for (const m of parts) {
-    if (m === 'mod') want[mac ? 'meta' : 'ctrl'] = true;
-    else if (m === 'ctrl' || m === 'control') want.ctrl = true;
-    else if (m === 'meta' || m === 'cmd') want.meta = true;
-    else if (m === 'alt' || m === 'option') want.alt = true;
-    else if (m === 'shift') want.shift = true;
-    else return null;
-  }
-  return (e) => e.key.toLowerCase() === key
+  const want = readShortcut(spec);
+  if (!want) return null;
+  return (e) => e.key.toLowerCase() === want.key
     && e.ctrlKey === want.ctrl && e.metaKey === want.meta && e.altKey === want.alt && e.shiftKey === want.shift;
 }
 

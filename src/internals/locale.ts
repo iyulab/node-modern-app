@@ -27,6 +27,9 @@ import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
 export interface ModernAppLocaleStrings {
   /** Back button label in the page header. */
   back: string;
+  /** Page header — the buttons that open and fold a subtitle cut to a few lines (`--app-page-header-subtitle-lines`). */
+  subtitleMore: string;
+  subtitleLess: string;
 
   /** Empty state — nothing exists yet. */
   noDataTitle: string;
@@ -100,6 +103,8 @@ export type ModernAppMessageKey = keyof ModernAppLocaleStrings;
 
 const EN_TABLE: Record<ModernAppMessageKey, string> = {
   back: 'Back',
+  subtitleMore: 'Show more',
+  subtitleLess: 'Show less',
   noDataTitle: 'Nothing here yet',
   noDataDescription: '',
   noResultsTitle: 'No matching results',
@@ -142,6 +147,8 @@ modernAppLocale.register('en', EN_TABLE);
    registered by the app with `modernAppLocale.register(lang, strings)`. */
 modernAppLocale.register('ko', {
   back: '뒤로',
+  subtitleMore: '더 보기',
+  subtitleLess: '접기',
   noDataTitle: '아직 항목이 없습니다',
   noDataDescription: '',
   noResultsTitle: '일치하는 결과가 없습니다',
@@ -189,6 +196,8 @@ export function getLocaleStrings(lang?: string): ModernAppLocaleStrings {
   const t = (key: Exclude<ModernAppMessageKey, 'wizardStepAnnouncement'>) => text(lang, key);
   return {
     back: t('back'),
+    subtitleMore: t('subtitleMore'),
+    subtitleLess: t('subtitleLess'),
     noDataTitle: t('noDataTitle'),
     noDataDescription: t('noDataDescription'),
     noResultsTitle: t('noResultsTitle'),

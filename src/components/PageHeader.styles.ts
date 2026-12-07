@@ -57,6 +57,35 @@ export const styles = css`
     color: var(--u-txt-color-weak, #616161);
   }
 
+  /* 좁은 머리의 부제 접기 — 줄 수 변수를 준 앱만. 접힌 글은 아래 단추가 편다. */
+  .subtitle.fold {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--app-page-header-subtitle-lines, none);
+    overflow: hidden;
+  }
+  .subtitle-toggle {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--u-link-txt-color, #1565C0);
+    font-family: inherit;
+    font-size: var(--u-text-label-size, 13px);
+    font-weight: var(--u-text-label-weight, 600);
+    line-height: var(--u-text-label-leading, 1.5);
+    cursor: pointer;
+    min-block-size: max(24px, var(--u-target-size, 0px));
+    min-width: max(24px, var(--u-target-size, 0px));
+  }
+  .subtitle-toggle:hover {
+    text-decoration: underline;
+  }
+  .subtitle-toggle:focus-visible {
+    outline: 0.125rem solid var(--u-focus-ring-color, #1565C0);
+    outline-offset: 0.125rem;
+  }
+
   /* 제목 위 위치 표시 — 제목보다 네 단 작고 옅다. 링크(브레드크럼)는 상속받은 색으로 선다. */
   .eyebrow {
     margin: 0 0 var(--u-space-2xs, 4px);

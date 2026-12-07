@@ -68,6 +68,20 @@ export const styles = css`
     overflow-wrap: anywhere;
   }
 
+  /* 단축키 표지 — 라벨보다 한 단 작고 옅다. 이름에는 들지 않는다(aria-keyshortcuts 가 말한다). */
+  kbd {
+    flex: none;
+    padding-inline: var(--u-space-2xs, 4px);
+    border: 1px solid var(--u-border-color, #E0E0E0);
+    border-radius: var(--u-radius-md, 4px);
+    color: var(--u-txt-color-weak, #616161);
+    font-family: inherit;
+    font-size: var(--u-text-overline-size, 11px);
+    line-height: var(--u-text-overline-leading, 1.45);
+    font-weight: var(--u-text-caption-weight, 400);
+    white-space: nowrap;
+  }
+
   /* 정체 표시(계정 메뉴) — 아이콘 자리에 같은 폭으로. 슬림에서는 이것만 보인다. */
   u-avatar {
     flex-shrink: 0;

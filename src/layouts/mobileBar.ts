@@ -30,6 +30,12 @@ function collectLinks(items: readonly SidebarItem[], inGroup = false): FoundLink
   return found;
 }
 
+/** 막대에 서지 않은 링크들(주소마다 하나) — 메뉴 칸이 그 건수를 대신 보인다. */
+export function hiddenLinks(items: readonly SidebarItem[], shown: readonly SidebarLinkConfig[]): SidebarLinkConfig[] {
+  const seen = new Set(shown.map((link) => link.href));
+  return collectLinks(items).map(({ link }) => link).filter((link) => !seen.has(link.href) && seen.add(link.href));
+}
+
 /** 화면 안에서 이동하는 링크인가 — 새 탭 · 다른 문서로 가는 링크는 저절로 막대에 서지 않는다. */
 function staysInApp(link: SidebarLinkConfig): boolean {
   return link.target !== '_blank' && link.navigate !== 'document' && !/^[a-z][a-z\d+.-]*:/i.test(link.href);

@@ -4,12 +4,13 @@ import { DirectiveResult } from 'lit/directive.js';
 
 import '@iyulab/components/dist/components/icon/UIcon.js';
 import { DEFAULT_NAV_ICON } from '../internals/nav-icon.js';
+import { countMarkStyles, renderCountMark, type NavCountSummary } from '../internals/navCount.js';
 import { StyledElement, StyleMap } from '../internals/StyledElement.js';
 import { SidebarLink, type SidebarLinkConfig } from './SidebarLink.js';
 import type { SidebarPermissionGuard } from '../layouts/SidebarPermission.js';
 import { styles } from './SidebarGroup.styles.js';
 
-type ElementParts = 'host' | 'header' | 'icon' | 'label' | 'caret' | 'items';
+type ElementParts = 'host' | 'header' | 'icon' | 'label' | 'caret' | 'items' | 'count-mark';
 
 /** 그룹: 하위 링크들 묶음 */
 export interface SidebarGroupConfig extends SidebarPermissionGuard {
@@ -28,7 +29,7 @@ export interface SidebarGroupConfig extends SidebarPermissionGuard {
  */
 @customElement('u-sidebar-group')
 export class SidebarGroup extends StyledElement<ElementParts> {
-  static styles = [ super.styles, styles ];
+  static styles = [ super.styles, styles, countMarkStyles ];
 
   /** 콤팩트 모드 여부 */
   @property({ type: Boolean, reflect: true }) compact: boolean = false;
@@ -42,6 +43,9 @@ export class SidebarGroup extends StyledElement<ElementParts> {
   @property({ type: String }) lib?: string;
   /** 네비게이션 아이템 데이터 */
   @property({ type: String }) label?: string | DirectiveResult;
+
+  /** 안의 링크들의 건수를 합친 것 — 링크가 숨은 동안(묶음이 접혔거나 사이드바가 접혔을 때)만 머리에 보인다. 셸이 준다. */
+  @property({ attribute: false }) summary?: NavCountSummary;
 
   /** 현재 화면 때문에 스스로 펼친 상태인가 — 사용자가 머리를 누르면 그 뒤로는 사용자의 상태다. */
   private openedForCurrent = false;
@@ -66,6 +70,7 @@ export class SidebarGroup extends StyledElement<ElementParts> {
     // ⚠콤팩트 상태의 라벨은 `compact` 속성으로 **시각적으로만** 숨긴다(스타일의 visually-hidden) —
     //   내용이 곧 헤더 버튼의 이름이라 라벨 타입(문자열·번역 디렉티브)을 가리지 않는다. `hidden` 은
     //   접근성 트리에서도 빼서 이름 없는 버튼을 만들었다(SidebarButton·SidebarLink 와 같은 수정).
+    const summary = this.compact || this.collapsed ? this.summary : undefined;
     return html`
       <button part="header"
         ?compact=${this.compact}
@@ -84,8 +89,9 @@ export class SidebarGroup extends StyledElement<ElementParts> {
           .fallback=${DEFAULT_NAV_ICON}
         ></u-icon>
         <span class="label" part="label" ?compact=${this.compact}>
-          ${this.label}
+          ${this.label}${summary ? html`<span class="count-text">${summary.text}</span>` : nothing}
         </span>
+        ${summary ? renderCountMark(summary.mark, summary.tone) : nothing}
         <u-icon class="caret" part="caret" ?hidden=${this.compact}
           ?collapsed=${this.collapsed}
           lib="internal"

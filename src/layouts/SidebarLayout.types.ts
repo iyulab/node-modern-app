@@ -44,7 +44,7 @@ export interface SidebarIconsConfig {
 }
 
 /** 사이드바 레이아웃 컴포넌트의 요소(part) 타입 */
-export type SidebarParts = 'host' | 'mobile-header' | 'mobile-actions' | 'mobile-bar' | 'sidebar' | 'sidebar-header' | 'sidebar-main' | 'sidebar-footer' | 'main' | 'main-content' | 'progress' | 'overlay' | 'overlay-close';
+export type SidebarParts = 'host' | 'mobile-header' | 'mobile-actions' | 'actions' | 'title-badge' | 'mobile-bar' | 'sidebar' | 'sidebar-header' | 'sidebar-main' | 'sidebar-footer' | 'main' | 'main-content' | 'progress' | 'overlay' | 'overlay-close';
 
 /** 사이드바 상태 타입 */
 export type SidebarState = 'default' | 'slim' | 'modal' | 'mobile' | 'mobile-open';
@@ -135,6 +135,11 @@ export interface SidebarLayoutConfig {
    * 모바일 머리 줄은 한 줄을 지킨다.
    */
   subtitle?: string;
+  /**
+   * A short mark beside the title — where the app is connected (staging, a tenant, a server). It stands in the open sidebar
+   * and in the mobile header. Change it while the app runs with `app.setTitleBadge(text)`.
+   */
+  titleBadge?: string;
   
   /** 상단/메인 메뉴 아이템 항목들 */
   main?: SidebarItem[];
@@ -185,6 +190,13 @@ export interface SidebarLayoutConfig {
    * no bar.
    */
   mobileBar?: boolean;
+
+  /**
+   * Whether the sidebar may shrink to icons only. `false` keeps it open at every width above the phone — for a menu whose
+   * words are the information — and leaves out the button that collapses it. `breakpoints[1]` then has no effect.
+   * @default true
+   */
+  slim?: boolean;
 
   /** 사이드바 스타일 맵 */
   styles?: StyleMap<SidebarParts>;

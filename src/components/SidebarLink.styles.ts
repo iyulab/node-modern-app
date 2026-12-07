@@ -130,6 +130,11 @@ export const styles = css`
     background: var(--u-danger-color, #D32F2F);
     color: var(--u-danger-txt-color, #FFFFFF);
   }
+  /* 접힌 레일의 표지 — 아이콘의 끝 모서리(하단 막대의 건수와 같은 자리). */
+  .container .count-mark {
+    top: 1px;
+    inset-inline-start: calc(50% + 2px);
+  }
   .count[compact] {
     position: absolute;
     width: 1px;
