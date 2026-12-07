@@ -22,6 +22,7 @@
 
 ### Changed
 
+- **The peer `@iyulab/components` is now `>=3.10.0`** (was `>=3.3.0`).
 - **Counts stay visible where their link is hidden.** A sidebar that shows icons only draws the count as a small mark on the
   icon (`99+` above 99, a dot for a longer word). The header of a closed group and the Menu button of the bottom bar show the
   sum of the counts they hide, in the strongest of their tones; the sum is part of their accessible name. New part
