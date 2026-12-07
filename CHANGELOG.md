@@ -17,6 +17,8 @@
   `shortcut` and `showShortcut` too.
 - **`--app-page-header-subtitle-lines`**: how many lines a `u-page-header` narrower than 640px keeps of its subtitle. A button
   opens the rest, and is there only when text is cut. Without the property nothing is folded.
+- **`app.success` and the other notices take `actions: [{ label, onClick }]`**: buttons such as «Undo» under the message. They
+  now resolve to a handle whose `closed` tells how the notice ended. Needs `@iyulab/components` 3.10.
 
 ### Changed
 

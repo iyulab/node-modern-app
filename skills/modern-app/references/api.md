@@ -96,7 +96,7 @@ interface CommandsConfig {
   showShortcut?: boolean;
 }
 
-interface ShellCommandItem extends CommandItem {   // CommandItem: { id, label, description?, icon?, iconLib?, href?, keywords?, data? }
+interface ShellCommandItem extends CommandItem {   // CommandItem: { id, label, description?, icon?, iconLib?, href?, keywords?, matches?, data? }
   /** Runs when chosen — instead of navigating to href. */
   run?: () => void;
   /** 'document' opens href with a browser navigation instead of the router — like a sidebar link's navigate. */
@@ -315,7 +315,8 @@ type I18nInitOptions = i18next.InitOptions & {
 ```typescript
 interface NotificationOptions {
   title?: string;
-  duration?: number;   // milliseconds, default 3000
+  duration?: number;   // milliseconds, default 4000, 8000 with actions
+  actions?: { label: string; onClick?: () => void }[];   // buttons under the message; choosing one closes it
   position?: 'top-left' | 'top-center' | 'top-right'
     | 'middle-left' | 'middle-center' | 'middle-right'
     | 'bottom-left' | 'bottom-center' | 'bottom-right';
@@ -396,11 +397,11 @@ interface AuthGateUnavailableContext {
 | `navigate` | `(path: string) => void` | Push a new route |
 | `showCommands` | `() => void` | Open the command palette (when `commands` was given) |
 | `setTitleBadge` | `(text: string \| undefined) => void` | The mark beside the app's title; `undefined` goes back to `layout.titleBadge`, `''` hides it |
-| `notice` | `(msg, opts?) => Promise<void>` | Show a neutral toast |
-| `info` | `(msg, opts?) => Promise<void>` | Show an info toast |
-| `success` | `(msg, opts?) => Promise<void>` | Show a success toast |
-| `warning` | `(msg, opts?) => Promise<void>` | Show a warning toast |
-| `error` | `(msg, opts?) => Promise<void>` | Show an error toast |
+| `notice` | `(msg, opts?) => Promise<ToastHandle>` | Show a neutral toast |
+| `info` | `(msg, opts?) => Promise<ToastHandle>` | Show an info toast |
+| `success` | `(msg, opts?) => Promise<ToastHandle>` | Show a success toast |
+| `warning` | `(msg, opts?) => Promise<ToastHandle>` | Show a warning toast |
+| `error` | `(msg, opts?) => Promise<ToastHandle>` | Show an error toast |
 
 ### `app` singleton properties
 

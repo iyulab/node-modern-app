@@ -110,7 +110,7 @@ theme: {
 
 ## Notifications (Toast)
 
-All methods return `Promise<void>`.
+All methods resolve when the toast is shown, to a handle (`closed`: how it ended — `'action'` · `'timeout'` · `'closed'` — and `close()`).
 
 ```typescript
 await app.notice('A general notice');
@@ -121,7 +121,7 @@ await app.error('Something went wrong');
 ```
 
 `position` values: `'top-left'` | `'top-center'` | `'top-right'` | `'middle-left'` | `'middle-center'` | `'middle-right'` | `'bottom-left'` | `'bottom-center'` | `'bottom-right'`  
-`duration` default: `3000` ms
+`duration` default: `4000` ms, `8000` with `actions: [{ label, onClick }]` (buttons such as «Undo»)
 
 ---
 

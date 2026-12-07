@@ -3,7 +3,7 @@ import i18next from 'i18next';
 import { Router } from '@iyulab/router';
 import { setDefaultBaseUrl } from '@iyulab/components/dist/utilities/icons.js';
 import { Theme } from '@iyulab/components/dist/utilities/Theme.js';
-import { Toast } from '@iyulab/components/dist/utilities/Toast.js';
+import { Toast, type ToastHandle } from '@iyulab/components/dist/utilities/Toast.js';
 import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
 
 import { ScreenObserver, type ScreenSize } from './internals/ScreenObserver';
@@ -337,29 +337,29 @@ class App {
     if (layout && 'titleBadge' in layout) layout.titleBadge = text;
   }
 
-  /** 공지 메시지 */
-  public async notice(message: string, options?: NotificationOptions): Promise<void> {
-    await Toast.notice(message, { ...options });
+  /** 공지 메시지 — 알림들은 보이면 풀리고, 닫히는 것은 돌려준 핸들의 `closed` 로 기다린다. */
+  public async notice(message: string, options?: NotificationOptions): Promise<ToastHandle> {
+    return Toast.notice(message, { ...options });
   }
 
   /** 정보 메시지 */
-  public async info(message: string, options?: NotificationOptions): Promise<void> {
-    await Toast.info(message, { ...options });
+  public async info(message: string, options?: NotificationOptions): Promise<ToastHandle> {
+    return Toast.info(message, { ...options });
   }
 
   /** 경고 메시지 */
-  public async warning(message: string, options?: NotificationOptions): Promise<void> {
-    await Toast.warning(message, { ...options });
+  public async warning(message: string, options?: NotificationOptions): Promise<ToastHandle> {
+    return Toast.warning(message, { ...options });
   }
 
   /** 성공 메시지 */
-  public async success(message: string, options?: NotificationOptions): Promise<void> {
-    await Toast.success(message, { ...options });
+  public async success(message: string, options?: NotificationOptions): Promise<ToastHandle> {
+    return Toast.success(message, { ...options });
   }
 
   /** 에러 메시지 */
-  public async error(message: string, options?: NotificationOptions): Promise<void> {
-    await Toast.error(message, { ...options });
+  public async error(message: string, options?: NotificationOptions): Promise<ToastHandle> {
+    return Toast.error(message, { ...options });
   }
 
   /** 레이아웃 생성 */

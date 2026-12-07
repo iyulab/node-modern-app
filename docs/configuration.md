@@ -371,7 +371,8 @@ type I18nInitOptions = i18next.InitOptions & {
 ```typescript
 interface NotificationOptions {
   title?: string;
-  duration?: number;   // ms, default 3000
+  duration?: number;   // ms, default 4000, 8000 with actions
+  actions?: { label: string; onClick?: () => void }[];   // buttons under the message; choosing one closes it
   position?: 'top-left' | 'top-center' | 'top-right'
     | 'middle-left' | 'middle-center' | 'middle-right'
     | 'bottom-left' | 'bottom-center' | 'bottom-right';
@@ -387,11 +388,11 @@ interface NotificationOptions {
 | `load` | `(config: AppConfig) => Promise<void>` | Initialize and mount the application |
 | `unload` | `() => void` | Tear down layout, router, and screen observer |
 | `navigate` | `(path: string) => void` | Push a new client-side route |
-| `notice` | `(msg: string, opts?: NotificationOptions) => Promise<void>` | Neutral toast |
-| `info` | `(msg: string, opts?: NotificationOptions) => Promise<void>` | Info toast |
-| `success` | `(msg: string, opts?: NotificationOptions) => Promise<void>` | Success toast |
-| `warning` | `(msg: string, opts?: NotificationOptions) => Promise<void>` | Warning toast |
-| `error` | `(msg: string, opts?: NotificationOptions) => Promise<void>` | Error toast |
+| `notice` | `(msg: string, opts?: NotificationOptions) => Promise<ToastHandle>` | Neutral toast |
+| `info` | `(msg: string, opts?: NotificationOptions) => Promise<ToastHandle>` | Info toast |
+| `success` | `(msg: string, opts?: NotificationOptions) => Promise<ToastHandle>` | Success toast |
+| `warning` | `(msg: string, opts?: NotificationOptions) => Promise<ToastHandle>` | Warning toast |
+| `error` | `(msg: string, opts?: NotificationOptions) => Promise<ToastHandle>` | Error toast |
 
 ## `app` singleton — properties
 

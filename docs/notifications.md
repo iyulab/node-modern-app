@@ -1,6 +1,6 @@
 # Notifications
 
-`@iyulab/modern-app` exposes five toast notification methods on the `app` singleton. All methods are `async` and return `Promise<void>`.
+`@iyulab/modern-app` exposes five toast notification methods on the `app` singleton. All methods resolve when the toast is shown, to a handle: `closed` is a promise of how it ended (`'action'` · `'timeout'` · `'closed'`) and `close()` closes it.
 
 ---
 
@@ -25,13 +25,16 @@ interface NotificationOptions {
   /** Title shown above the message. */
   title?: string;
 
-  /** Duration in milliseconds before auto-dismiss. Default: 3000 */
+  /** Duration in milliseconds before auto-dismiss. Default: 4000, or 8000 with `actions`. 0 keeps it open. */
   duration?: number;
 
   /** Screen position where the toast appears. Default: 'top-right' */
   position?: 'top-left' | 'top-center' | 'top-right'
     | 'middle-left' | 'middle-center' | 'middle-right'
     | 'bottom-left' | 'bottom-center' | 'bottom-right';
+
+  /** Buttons under the message. Choosing one closes the toast, then calls its `onClick`. */
+  actions?: { label: string; onClick?: () => void }[];
 }
 ```
 
@@ -44,6 +47,20 @@ await app.success('Your profile has been updated.', {
   position: 'bottom-right',
 });
 ```
+
+---
+
+## Undo instead of «Are you sure?»
+
+A change that can be taken back needs no question first — make it, and offer the way back:
+
+```typescript
+await app.success('Order archived.', {
+  actions: [{ label: 'Undo', onClick: () => restoreOrder(id) }],
+});
+```
+
+The time stops while the pointer is on the toast or focus is inside.
 
 ---
 
