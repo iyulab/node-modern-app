@@ -42,9 +42,16 @@ export interface AppConfig {
    * 라우트를 주소의 어디에서 읽는가 — `@iyulab/router` 의 `mode` 로 그대로 전달된다.
    * - `'history'`: 경로(`/app/orders/7`). 서버가 앱의 모든 경로에 같은 문서를 돌려줘야 새로고침·딥링크가 동작한다.
    * - `'hash'`: `#` 뒤(`/app/#/orders/7`). 정적 호스팅에서 서버 설정 없이 딥링크가 동작한다.
+   * - `'memory'`: 라우터 안에만. 페이지의 주소 · 기록을 건드리지 않는다 — 셸까지 띄우는 시험용. 시작 주소는 `initialPath`.
    * @default 'history'
    */
-  routerMode?: 'history' | 'hash';
+  routerMode?: 'history' | 'hash' | 'memory';
+
+  /**
+   * `routerMode: 'memory'` 의 시작 주소. 다른 모드에서는 쓰지 않는다.
+   * @default basepath 의 루트
+   */
+  initialPath?: string;
 
   /**
    * 현재 애플리케이션의 기본 아이콘 경로 설정

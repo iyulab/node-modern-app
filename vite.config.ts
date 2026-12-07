@@ -15,6 +15,7 @@ export default defineConfig({
     lib: {
       entry: [
         resolve(__dirname, 'src/index.ts'),
+        resolve(__dirname, 'src/shell.ts'),
         resolve(__dirname, 'src/react.ts'),
       ],
       formats: ['es'],

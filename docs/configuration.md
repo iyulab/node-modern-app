@@ -26,7 +26,10 @@ interface AppConfig {
    * 'hash': after `#` (`/app/#/orders/7`) — works on a static host with no server configuration.
    * @default 'history'
    */
-  routerMode?: 'history' | 'hash';
+  routerMode?: 'history' | 'hash' | 'memory';
+
+  /** First address with `routerMode: 'memory'` (address kept inside the router — for tests). Default: the basepath root */
+  initialPath?: string;
 
   /**
    * Base URL for icon assets, forwarded to @iyulab/components icon loader.

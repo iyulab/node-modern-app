@@ -101,6 +101,28 @@ await app.load({ routerMode: 'hash', /* … */ });   // https://example.com/#/us
 
 Links and `app.navigate()` follow the mode, so the rest of the app is written the same way.
 
+### What an import registers
+
+| Import | Registers |
+|---|---|
+| `@iyulab/modern-app/app` | The shell: `app`, its types, `defaultFallback` (with `u-empty-state`), `translate`, the unsaved-changes helpers. `app.load()` brings in the sidebar when it runs |
+| `@iyulab/modern-app` | The same, and every page part (`u-page-header`, `u-info-field`, `u-wizard`, …) |
+| `@iyulab/modern-app/dist/components/PageHeader.js` | That part alone |
+
+An app that uses the shell with a few parts, or none, imports from `/app` and adds its parts one by one.
+
+### Testing a screen inside the shell
+
+`routerMode: 'memory'` keeps the address inside the router, so a test does not touch the address or history of the page:
+
+```typescript
+await app.load({ root, layout: { type: 'sidebar' }, routerMode: 'memory', initialPath: '/users/42', routes });
+// … wait for the screen, click, app.navigate(), app.router?.back()
+app.unload();
+```
+
+It loads in jsdom and happy-dom without stand-ins: where `ResizeObserver` is missing, `app.screen` is `'large'`.
+
 ### Find (command palette)
 
 ```typescript

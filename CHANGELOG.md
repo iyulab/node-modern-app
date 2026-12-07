@@ -2,11 +2,20 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`@iyulab/modern-app/app`: the shell without the page parts.** The package root registers every part
+  (`u-page-header`, `u-wizard`, …); an app that uses only the shell imports `app`, its types and `defaultFallback` from
+  here and does not carry them. The README lists what each import registers.
+- **`routerMode: 'memory'` and `initialPath`**: the address is kept inside the router, to test a screen inside the shell
+  without touching the address and history of the page.
+
 ### Fixed
 
 - **An app opened on a phone no longer shows the desktop sidebar sliding away on its first frame.** The first screen size
   the shell reads is where it starts, so `u-sidebar-layout` takes that state without its transition; a toggle or a resize
   across a breakpoint afterwards still moves.
+- **The shell and `u-master-detail-layout` load where `ResizeObserver` is missing** (jsdom). `app.screen` is `'large'` there.
 - **The number of the current step of `u-wizard`, the mark of a step with an error, and the icon of a sidebar toggle
   that is on are readable in the dark
   theme.** They used the colour the theme makes for surfaces, which as text on the dark page reaches a contrast of 2.7

@@ -198,6 +198,7 @@ class App {
       root: this._layout,
       basepath: config.basepath,
       mode: config.routerMode,
+      initialPath: config.initialPath,
       routes: config.routes,
       // 주지 않으면 빈 상태 어휘로 그린다(403 no-access · 404 not-found · 그 밖 error) — defaultFallback.ts(공개 — `Router` 를 직접 쓰는 앱도 같은 화면).
       fallback: config.fallback ?? defaultFallback,

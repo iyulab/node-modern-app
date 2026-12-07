@@ -42,6 +42,10 @@
       "types": "./src/index.d.ts",
       "import": "./src/index.js"
     },
+    "./app": {
+      "types": "./src/shell.d.ts",
+      "import": "./src/shell.js"
+    },
     "./react": "./dist/react/index.js",
     "./react/*": "./dist/react/*",
     "./dist/*": {

@@ -11,7 +11,10 @@ interface AppConfig {
   basepath?: string;
 
   /** Where the route lives: 'history' = the path, 'hash' = after `#` (static hosting, no server fallback). Default: 'history' */
-  routerMode?: 'history' | 'hash';
+  routerMode?: 'history' | 'hash' | 'memory';
+
+  /** First address with `routerMode: 'memory'` (address kept inside the router — for tests). Default: the basepath root */
+  initialPath?: string;
 
   /** Base URL for icon assets. Default: '/assets/icons/' */
   iconBasepath?: string;

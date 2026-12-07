@@ -24,7 +24,7 @@ export class ScreenObserver {
   }
 
   /** ResizeObserver 인스턴스 */
-  private _observer: ResizeObserver;
+  private _observer?: ResizeObserver;
   /** 브레이크포인트 설정 [small, medium] */
   private _breakpoints: [number, number];
   /** 현재 화면 크기 */
@@ -36,6 +36,14 @@ export class ScreenObserver {
    */
   constructor(config: ScreenObserverConfig) {
     this._breakpoints = config.breakpoints;
+    ScreenObserver.latest = this;
+
+    // 레이아웃이 없는 시험 환경(jsdom)에는 ResizeObserver 가 없고 폭은 늘 0 이다 — 재지 않고 넓은 화면으로 둔다.
+    if (typeof ResizeObserver === 'undefined') {
+      this._size = 'large';
+      this.notify();
+      return;
+    }
 
     // ResizeObserver 생성 및 관찰 시작
     this._observer = new ResizeObserver((entries) => {
@@ -44,25 +52,22 @@ export class ScreenObserver {
       if (this._size === size) return;
     
       this._size = size;
-      window.dispatchEvent(new CustomEvent('screen-resize', {
-        detail: { size: this._size }
-      }));
+      this.notify();
     });
     this._observer.observe(config.element);
 
     // 초기 크기 설정
     const rect = config.element.getBoundingClientRect();
     this._size = this.calculate(rect.width);
-    ScreenObserver.latest = this;
-    window.dispatchEvent(new CustomEvent('screen-resize', {
-      detail: { size: this._size }
-    }));
+    this.notify();
+  }
+
+  private notify(): void {
+    window.dispatchEvent(new CustomEvent('screen-resize', { detail: { size: this._size } }));
   }
 
   public destroy() {
-    if (this._observer) {
-      this._observer.disconnect();
-    }
+    this._observer?.disconnect();
     if (ScreenObserver.latest === this) ScreenObserver.latest = undefined;
   }
 

@@ -111,6 +111,8 @@ export class MasterDetailLayout extends StyledElement<ElementParts> {
 
   connectedCallback(): void {
     super.connectedCallback();
+    // 레이아웃이 없는 시험 환경(jsdom)에는 없다 — 잴 폭도 없으니 두 칸 그대로 둔다.
+    if (typeof ResizeObserver === 'undefined') return;
     this.resizeObserver = new ResizeObserver(entries => {
       for (const entry of entries) {
         if (entry.target === this) this.applyOverlay(entry.contentRect.width);

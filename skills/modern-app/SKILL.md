@@ -81,7 +81,10 @@ app.router?.routes;              // registered routes
 ```
 
 On a static host that serves one document, `app.load({ routerMode: 'hash' })` keeps the route after `#`
-(`/#/users/42`); links and `app.navigate()` follow the mode.
+(`/#/users/42`); links and `app.navigate()` follow the mode. In a test, `routerMode: 'memory'` with
+`initialPath: '/users/42'` opens a screen without touching the page address.
+
+`@iyulab/modern-app/app` exports the shell without registering the page parts; the package root registers all of them.
 
 ---
 
