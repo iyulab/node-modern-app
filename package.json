@@ -35,7 +35,9 @@
     "./dist/layouts/*.js",
     "./src/layouts/*.ts",
     "./dist/react.js",
-    "./src/react.ts"
+    "./src/react.ts",
+    "./dist/shell.js",
+    "./src/shell.ts"
   ],
   "exports": {
     ".": {
