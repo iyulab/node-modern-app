@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- **Runtime dependency range follows the current minor release** (`i18next` `^27.2.11`). No behaviour change.
+
 ## [0.69.0] - 2026-12-09
 
 ### Changed
