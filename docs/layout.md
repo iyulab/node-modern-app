@@ -352,6 +352,11 @@ layout: { type: 'sidebar', mobileBar: true, main: [ /* … */ ] }
 - **The bar takes its own row** — it never covers the page, and a sticky action bar stands above it. A route with
   `metadata: { shell: 'hidden' }` and print have no bar. It grows by `env(safe-area-inset-bottom)` if your page opts into
   `viewport-fit=cover`.
+- **Toasts stand above it.** While the bar is at the bottom of the screen the shell sets `--u-viewport-inset-bottom` on
+  `<html>` to its height, and toasts at a `bottom-*` position keep clear of it (`@iyulab/components` 3.11).
+- **Places to go, not actions.** «New order» is not a menu item, so it does not stand in the bar. Put it in the page as a
+  `position: sticky` button at the bottom — it stays above the bar without knowing its height — or, when every screen offers
+  it, in `slot="actions"`.
 - **No bar** with fewer than two links to show — the menu button is then in the mobile header.
 
 Colours: `--app-mobile-bar-bg`, `--app-mobile-bar-fg`, `--app-mobile-bar-active-bg`, `--app-mobile-bar-active-fg`. Part:

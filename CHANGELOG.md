@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- **A toast at the bottom of the screen no longer covers the bottom bar of a phone** (`mobileBar`) and takes its presses. The
+  shell says how high the bar is (`--u-viewport-inset-bottom` on `<html>`) and toasts stand above it. Needs
+  `@iyulab/components` 3.11.
 - **An app with `commands` opens on a phone without the menu over the page for a frame or two.** `app.load()` now reads the
   screen size before it draws the layout; the first `screen-resize` event comes that much earlier.
 

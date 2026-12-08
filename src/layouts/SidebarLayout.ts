@@ -42,6 +42,8 @@ import { setCustomState } from "@iyulab/components/dist/utilities/customState.js
 const devWarn = createDevWarner('@iyulab/modern-app');
 /** 셸 인스턴스마다 한 번 경고하기 위한 키 — 같은 문서에 셸이 둘이면 둘 다 알아야 한다. */
 let instanceSeq = 0;
+/** 화면 아래 끝에 붙은 것의 높이 — components 의 `Toast` 가 읽는다. */
+const BAR_INSET = '--u-viewport-inset-bottom';
 
 /**
  * 해당 요소가 키 입력을 소비하는 편집/입력 컨트롤인지 판정한다.
@@ -269,6 +271,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     this.mobileChromeObserver?.disconnect();
     this.mobileChromeObserver = undefined;
     this.observedBar = null;
+    this.clearBarInset();
     super.disconnectedCallback();
   }
 
@@ -888,7 +891,10 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
       this.mobileChromeObserver = new ResizeObserver((entries) => {
         for (const entry of entries) {
           const size = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.getBoundingClientRect().height;
-          if (entry.target === this.observedBar) this.mobileBarBlockSize = size;
+          if (entry.target === this.observedBar) {
+            this.mobileBarBlockSize = size;
+            this.publishBarInset(entry.target, size);
+          }
           else if (entry.target === header) this.mobileHeaderBlockSize = size;
         }
       });
@@ -899,6 +905,29 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     if (this.observedBar) this.mobileChromeObserver.unobserve(this.observedBar);
     this.observedBar = bar;
     if (bar) this.mobileChromeObserver.observe(bar);
+    else this.clearBarInset();
+  }
+
+  private barInsetPublished = false;
+
+  /**
+   * 화면에 떠 있는 알림(`Toast`)이 막대를 덮지 않게 막대의 높이를 문서에 알린다. 알림은 셸 밖(body)에 서므로 셸 안쪽 값으로는 닿지
+   * 않는다. 화면 아래 끝에 닿은 막대만 알린다 — 화면의 일부에 그린 셸(미리 보기)의 막대는 알림의 자리와 무관하다. 전체 화면
+   * 라우트 · 인쇄에서 막대가 사라지면 크기가 0 이 되어 걷힌다.
+   */
+  private publishBarInset(bar: Element, size: number): void {
+    if (size <= 0 || bar.getBoundingClientRect().bottom < window.innerHeight - 1) {
+      this.clearBarInset();
+      return;
+    }
+    document.documentElement.style.setProperty(BAR_INSET, `${size}px`);
+    this.barInsetPublished = true;
+  }
+
+  private clearBarInset(): void {
+    if (!this.barInsetPublished) return;
+    document.documentElement.style.removeProperty(BAR_INSET);
+    this.barInsetPublished = false;
   }
 
   private observedContent: Element[] = [];
