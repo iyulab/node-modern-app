@@ -188,6 +188,8 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
    * 숨어 이름 없는 진행 막대가 모든 화면의 접근성 트리에 떠 있었다(axe `aria-progressbar-name`).
    */
   @state() private routeLoading = false;
+  /** 끝난 이동의 진행 막대를 잠깐 남겨 두는 타이머 — 다음 이동이 시작되거나 셸이 제거되면 취소한다. */
+  private routeLoadingTimer?: ReturnType<typeof setTimeout>;
   /**
    * 본문이 탭 정지인가 — 넘쳐서 스크롤되는데 안에 탭으로 닿을 것이 하나도 없을 때만.
    *
@@ -246,6 +248,10 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
   connectedCallback() {
     super.connectedCallback();
     this.currentPath = currentRoutePath();
+    // 떨어져 있는 동안 이동이 끝났거나 끝내는 타이머가 취소됐을 수 있다 — 막대를 켜진 채 두지 않는다.
+    this.endRouteLoading();
+    // 제거될 때 걷은 관찰자는 `updated()` 가 다시 건다 — Lit 은 다시 붙을 때 다시 그리지 않는다.
+    this.requestUpdate();
 
     window.addEventListener('route-begin', this.handleRouteBegin);
     window.addEventListener('route-done', this.handleRouteDone);
@@ -257,6 +263,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
   }
 
   disconnectedCallback() {
+    clearTimeout(this.routeLoadingTimer);
     if (this.routeTheme) {
       Theme.override(null);
       this.routeTheme = false;
@@ -835,6 +842,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
 
   /** 라우트 변경 시작 핸들러 */
   private handleRouteBegin = (event: RouteBeginEvent) => {
+    this.endRouteLoading();
     this.routeLoading = true;
     this.progressBarEl.value = 0;
     if (this.state === 'modal') {
@@ -851,6 +859,20 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     this.progressBarEl.value = event.progress;
   }
 
+  /** 막대를 채우고, 채워진 것이 보인 뒤 걷는다. */
+  private endRouteLoadingSoon(): void {
+    this.progressBarEl.value = 100;
+    clearTimeout(this.routeLoadingTimer);
+    this.routeLoadingTimer = setTimeout(() => this.endRouteLoading(), 300);
+  }
+
+  private endRouteLoading(): void {
+    clearTimeout(this.routeLoadingTimer);
+    this.routeLoading = false;
+    // 첫 렌더 전에는 막대가 없다.
+    if (this.progressBarEl) this.progressBarEl.status = 'default';
+  }
+
   /** 라우트 변경 완료 핸들러 */
   private handleRouteDone = (event: RouteDoneEvent) => {
     this.immersive = event.context.metadata?.shell === 'hidden';
@@ -859,10 +881,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     const wanted = theme === 'dark' || theme === 'light' ? theme : null;
     if (wanted || this.routeTheme) Theme.override(wanted);
     this.routeTheme = wanted !== null;
-    this.progressBarEl.value = 100;
-    setTimeout(() => {
-      this.routeLoading = false;
-    }, 300);
+    this.endRouteLoadingSoon();
     const main = this.shadowRoot?.querySelector<HTMLElement>('.main');
     if (main) {
       this.config?.scrollBehavior?.(event.context, main);
@@ -1016,11 +1035,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     // 세우고 색을 자체 CSS 로 덮었는데, 그러면 컴포넌트의 위험색 규약(--u-danger-color)
     // 대신 다른 명도 단이 칠해지고 버퍼 색은 정정되지 않은 채 남는다.
     this.progressBarEl.status = 'error';
-    this.progressBarEl.value = 100;
-    setTimeout(() => {
-      this.routeLoading = false;
-      this.progressBarEl.status = 'default';
-    }, 300);
+    this.endRouteLoadingSoon();
   }
 
   private handleOverlaySlotChange = (e: Event) => {

@@ -15,6 +15,12 @@
   `@iyulab/components` 3.11.
 - **An app with `commands` opens on a phone without the menu over the page for a frame or two.** `app.load()` now reads the
   screen size before it draws the layout; the first `screen-resize` event comes that much earlier.
+- **`u-sidebar-layout` no longer draws again after it is removed.** The timer that hides the route progress bar 300ms after a
+  navigation is cancelled on removal; in a jsdom test it could fire after the environment was gone (`window is not defined`).
+  A shell that is put back is not left loading, and a navigation that starts within those 300ms keeps its progress bar and
+  does not take over the error colour of the one before.
+- **A `u-sidebar-layout` that is moved in the page measures its content again**, so a long page without controls can still be
+  scrolled from the keyboard after the move.
 
 ## [0.68.0] - 2026-12-08
 

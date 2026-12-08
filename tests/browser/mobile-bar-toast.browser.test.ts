@@ -73,6 +73,20 @@ describe('bottom bar and toasts', () => {
     expect(inset()).toBe('');
   });
 
+  it('the height is said again when the shell is moved in the page', async () => {
+    const el = await load(SCREEN);
+    app.navigate('/stock');
+    await settle(500);
+    const said = inset();
+    expect(said).not.toBe('');
+    const parent = el.parentElement!;
+    el.remove();
+    expect(inset()).toBe('');
+    parent.appendChild(el);
+    await settle(150);
+    expect(inset()).toBe(said);
+  });
+
   it('nothing is said without a bar, or by a shell that does not reach the bottom of the screen', async () => {
     await load(SCREEN, { mobileBar: false });
     expect(inset()).toBe('');
