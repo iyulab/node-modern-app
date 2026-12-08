@@ -353,7 +353,8 @@ layout: { type: 'sidebar', mobileBar: true, main: [ /* … */ ] }
   `metadata: { shell: 'hidden' }` and print have no bar. It grows by `env(safe-area-inset-bottom)` if your page opts into
   `viewport-fit=cover`.
 - **Toasts stand above it.** While the bar is at the bottom of the screen the shell sets `--u-viewport-inset-bottom` on
-  `<html>` to its height, and toasts at a `bottom-*` position keep clear of it (`@iyulab/components` 3.11).
+  `<html>` to its height, and toasts at a `bottom-*` position keep clear of it (`@iyulab/components` 3.11). The mobile
+  header does the same for `top-*` toasts with `--u-viewport-inset-top`, with or without a bar.
 - **Places to go, not actions.** «New order» is not a menu item, so it does not stand in the bar. Put it in the page as a
   `position: sticky` button at the bottom — it stays above the bar without knowing its height — or, when every screen offers
   it, in `slot="actions"`.

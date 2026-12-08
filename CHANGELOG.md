@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **On a phone, a toast at the top of the screen stands below the mobile header**, so the menu button and the app's actions
+  can be pressed while it shows. `top-right` is the default position, so every app sees this. The shell says how high the
+  header is (`--u-viewport-inset-top` on `<html>`). Needs `@iyulab/components` 3.11.
+
 ### Fixed
 
 - **A toast at the bottom of the screen no longer covers the bottom bar of a phone** (`mobileBar`) and takes its presses. The
