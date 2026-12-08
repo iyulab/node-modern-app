@@ -75,6 +75,8 @@ describe('slot="actions" — 위 행', () => {
 
   it('오버레이 패널은 위 행을 덮지 않는다', async () => {
     const el = await mount('large', {}, `${LIGHT}<div slot="overlay">detail</div>`);
+    // 오버레이가 포커스를 받으며 문서를 굴릴 수 있다 — 화면 안으로 들인 뒤 그 자리에서 잰다.
+    el.querySelector('#a')!.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const a = box(el.querySelector('#a')!);
     expect(box($(el, '.overlay')!).top).toBeGreaterThanOrEqual(a.bottom);
     expect(document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2)?.id).toBe('a');
