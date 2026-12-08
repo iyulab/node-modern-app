@@ -12,6 +12,7 @@ export interface ScreenObserverConfig {
 /**
  * 화면 크기 변경을 감지하고 관리하는 옵저버 클래스
  * root 엘리먼트의 크기를 기준으로 반응형 화면 크기를 추적합니다.
+ * 셸을 직접 조립하면 레이아웃을 붙이기 전에 만든다 — 레이아웃이 첫 그림부터 그 크기로 선다.
  */
 export class ScreenObserver {
   /**

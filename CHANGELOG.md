@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **An app with `commands` opens on a phone without the menu over the page for a frame or two.** `app.load()` now reads the
+  screen size before it draws the layout; the first `screen-resize` event comes that much earlier.
+
 ## [0.68.0] - 2026-12-08
 
 ### Added

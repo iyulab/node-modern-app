@@ -175,6 +175,14 @@ class App {
         ],
       }
       : config.layout;
+    // 화면 크기를 레이아웃보다 먼저 안다 — 레이아웃이 붙을 때 이 판독에서 시작한다. 뒤에 재면 그 사이의 기다림(명령 팔레트를
+    // 불러오기) 동안 휴대폰에서도 넓은 화면의 메뉴가 본문을 덮은 채 그려진다. body 의 기본 크기 규칙은 재기 전에 선다.
+    if (root === document.body) adoptBodyShellStyles();
+    this._screen = new ScreenObserver({
+      element: root,
+      breakpoints: config.layout.breakpoints || [768, 1024],
+    });
+
     this._layout = await this.createLayout(root, layoutConfig);
     if (config.commands) {
       const { CommandShell } = await import('./internals/commands.js');
@@ -187,12 +195,6 @@ class App {
       this._commands = shell;
       await shell.attach(root);
     }
-
-    // 화면 크기 관찰 시작
-    this._screen = new ScreenObserver({
-      element: root,
-      breakpoints: config.layout.breakpoints || [768, 1024],
-    });
 
     // Outlet을 Light DOM에 추가 (외부 CSS 적용 가능)
     const outlet = document.createElement('u-outlet');
@@ -364,11 +366,6 @@ class App {
 
   /** 레이아웃 생성 */
   private async createLayout(root: Element, config: LayoutConfig): Promise<HTMLElement> {
-    // 최상위 루트인 경우 기본 스타일 적용
-    if (root === document.body) {
-      adoptBodyShellStyles();
-    }
-
     let layout: HTMLElement;
     // Sidebar 레이아웃 생성
     if (config.type === 'sidebar') {
