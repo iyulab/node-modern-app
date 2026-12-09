@@ -4,6 +4,8 @@
 
 ### Added
 
+- **`<u-timeline time-position="start">` stands the times in a column before the rail** — a dated log read down its
+  dates. The column is `--app-timeline-time-width` wide (`4.5em`); the default (`inline`) is unchanged.
 - **`<u-page-header>`: `--page-header-fold` moves the width at which the actions drop under the title** (`640px`).
   A header with one short action can keep it on the title row on a phone.
 - **`<u-master-detail-layout>`: the detail pane has a header and a footer that stay put.** `slot="detail-header"` and

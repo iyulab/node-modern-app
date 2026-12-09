@@ -12,6 +12,8 @@ type TimelineItemParts = 'host' | 'rail' | 'marker' | 'line' | 'content' | 'head
 
 /** The role colours `u-tag`/`u-badge` use — the marker's colour. */
 export type TimelineItemColor = 'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger';
+/** Where an entry's time stands: beside the heading, or in a column of its own before the rail. */
+export type TimelineTimePosition = 'inline' | 'start';
 
 /**
  * One entry of a `u-timeline`.
@@ -29,6 +31,7 @@ export class TimelineItem extends StyledElement<TimelineItemParts> {
   static override enumerated = {
     ...super.enumerated,
     color: enumeratedValues<TimelineItemColor>()(['neutral', 'primary', 'info', 'success', 'warning', 'danger']),
+    timePosition: enumeratedValues<TimelineTimePosition>()(['inline', 'start']),
   };
 
   static styles = [super.styles, styles];
@@ -43,6 +46,8 @@ export class TimelineItem extends StyledElement<TimelineItemParts> {
   @property({ type: String }) icon?: string;
   /** Icon library for `icon`. */
   @property({ type: String }) lib?: string;
+  /** Where the time stands — set by the list's `time-position`; `start` puts it in a column before the rail. */
+  @property({ type: String, reflect: true, attribute: 'time-position' }) timePosition: TimelineTimePosition = 'inline';
 
   /** Body slot assignment — CSS `:has()` cannot see slotted content (`internals/slotted.ts`). */
   @state() private hasBody = false;

@@ -22,6 +22,19 @@ a list and each entry a list item, so assistive technology announces the count.
 ⚠ **Colour is never the only carrier.** Say the status in `heading` ("Rejected"), not only with
 `color="danger"` (WCAG 1.4.1). The marker is decorative to assistive technology.
 
+## `u-timeline` — Properties
+
+| Property | Type | Default | Reflect | Description |
+|----------|------|---------|---------|-------------|
+| `timePosition` | `'inline'\|'start'` | `'inline'` | ✓ | Attribute `time-position`. `start` stands every entry's time in a column of its own before the rail — a dated log read down its dates. The list hands it to its entries |
+
+```html
+<u-timeline time-position="start">
+  <u-timeline-item heading="Shelved" color="success"><span slot="time">Oct 22</span>D. Lee</u-timeline-item>
+  <u-timeline-item heading="Registered"><span slot="time">Oct 21</span></u-timeline-item>
+</u-timeline>
+```
+
 ## `u-timeline-item` — Slots
 
 | Name | Description |
@@ -39,6 +52,7 @@ a list and each entry a list item, so assistive technology announces the count.
 | `color` | `'neutral'\|'primary'\|'info'\|'success'\|'warning'\|'danger'` | `'neutral'` | ✓ | Marker colour — the role colours of `u-tag`/`u-badge` |
 | `icon` | `string` | — | | Icon drawn inside the marker (the marker grows to hold it) |
 | `lib` | `string` | — | | Icon library for `icon` |
+| `timePosition` | `'inline'\|'start'` | `'inline'` | ✓ | Attribute `time-position`. Set by the list — an entry inside `u-timeline` takes the list's value |
 
 ## CSS Parts
 
@@ -54,5 +68,6 @@ a list and each entry a list item, so assistive technology announces the count.
 |----------|-------------|
 | `--app-timeline-rail-width` | Rail column width; also the marker size when it holds an icon (default 24px) |
 | `--app-timeline-marker-size` | Plain marker size (default 12px) |
+| `--app-timeline-time-width` | Width of the time column with `time-position="start"` (default 4.5em) |
 | `--u-{role}-color` / `-txt-color` / `-color-strong` | Marker fill, the icon colour on it, and its edge |
 | `--u-text-label-*` · `--u-text-caption-*` · `--u-text-body-*` | Heading, time and body typography |

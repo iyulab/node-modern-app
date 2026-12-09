@@ -9,7 +9,7 @@ import { AttentionList as AttentionListElement } from './components/AttentionLis
 import type { AttentionListEventMap } from './components/AttentionList.js';
 import type { GroupBoxLevel } from './components/GroupBox.js';
 import type { EmptyStateVariant } from './components/EmptyState.js';
-import type { TimelineItemColor } from './components/TimelineItem.js';
+import type { TimelineItemColor, TimelineTimePosition } from './components/TimelineItem.js';
 import type { InfoSectionLayout } from './components/InfoSection.js';
 import type { InfoFieldFormat, InfoFieldSize, InfoFieldTrend, InfoFieldTone, InfoFieldAppearance } from './components/InfoField.js';
 import { trackUnsavedChanges, notifyUnsavedChange, onUnsavedChange, hasUnsavedChanges } from './unsaved.js';
@@ -211,7 +211,9 @@ declare module 'react' {
         min?: number | string;
         layout?: InfoSectionLayout;
       };
-      'u-timeline': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement>;
+      'u-timeline': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
+        'time-position'?: TimelineTimePosition;
+      };
       'u-stage-flow': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
         unit?: string;
         label?: string;
@@ -236,6 +238,7 @@ declare module 'react' {
         color?: TimelineItemColor;
         icon?: string;
         lib?: string;
+        'time-position'?: TimelineTimePosition;
       };
       'u-master-detail-layout': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
         'master-size'?: string;

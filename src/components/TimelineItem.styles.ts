@@ -117,4 +117,43 @@ export const styles = css`
   .body.empty {
     display: none;
   }
+
+  /* Times in a column of their own before the rail: time | rail | heading over body. */
+  :host([time-position='start']) {
+    grid-template-columns: var(--app-timeline-time-width, 4.5em) var(--app-timeline-rail-width, 24px) minmax(0, 1fr);
+    column-gap: var(--u-space-sm, 8px);
+  }
+  :host([time-position='start']) .content,
+  :host([time-position='start']) .header {
+    display: contents;
+  }
+  :host([time-position='start']) .time {
+    grid-column: 1;
+    grid-row: 1;
+    text-align: end;
+    /* The heading's line box, so the two sit on one line whatever their sizes. */
+    line-height: calc(var(--u-text-label-size, 13px) * var(--u-text-label-leading, 1.5));
+  }
+  :host([time-position='start']) .rail {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  :host([time-position='start']) .heading {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  /* The body row also holds the gap to the next entry — kept when the body is empty, so the rail spans it. */
+  :host([time-position='start']) .body,
+  :host([time-position='start']) .body.empty {
+    display: block;
+    grid-column: 3;
+    grid-row: 2;
+    padding-bottom: var(--u-space-lg, 16px);
+  }
+  :host([time-position='start']) .body.empty {
+    margin-top: 0;
+  }
+  :host([time-position='start']:last-child) .body {
+    padding-bottom: 0;
+  }
 `;

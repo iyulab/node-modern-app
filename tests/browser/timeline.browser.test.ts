@@ -65,4 +65,37 @@ describe('u-timeline layout', () => {
     // With an icon the marker grows to the rail width.
     expect(part(item, 'marker').getBoundingClientRect().width).toBeGreaterThan(20);
   });
+
+  it('time-position="start": the times stand in a column before the rail, on the heading\'s line; the line still reaches the next marker', async () => {
+    const items = await mount(`
+      <u-timeline time-position="start">
+        <u-timeline-item heading="Shelved at the second level" color="success"><span slot="time">Oct 22</span>D. Lee</u-timeline-item>
+        <u-timeline-item heading="Registered at the intake desk"><span slot="time">Oct 21</span></u-timeline-item>
+      </u-timeline>`);
+    const box = (i: TimelineItem, name: string) => part(i, name).getBoundingClientRect();
+    for (const item of items) {
+      expect(item.getAttribute('time-position')).toBe('start');
+      const time = box(item, 'time'), marker = box(item, 'marker'), heading = box(item, 'heading');
+      expect(time.right, 'time ends before the marker').toBeLessThanOrEqual(marker.left);
+      expect(marker.right, 'marker before the heading').toBeLessThanOrEqual(heading.left);
+      expect(Math.abs((time.top + time.bottom) / 2 - (heading.top + heading.bottom) / 2), 'time on the heading line').toBeLessThanOrEqual(1);
+    }
+    // The two time boxes share one right edge — a column, not two widths.
+    expect(Math.abs(box(items[0], 'time').right - box(items[1], 'time').right)).toBeLessThanOrEqual(0.5);
+    // The body sits under its heading, not under the time.
+    expect(Math.abs(box(items[0], 'body').left - box(items[0], 'heading').left)).toBeLessThanOrEqual(0.5);
+    expect(box(items[0], 'body').top).toBeGreaterThanOrEqual(box(items[0], 'heading').bottom - 0.5);
+    const gap = box(items[1], 'marker').top - box(items[0], 'line').bottom;
+    expect(gap, 'line bottom to next marker').toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThanOrEqual(8);
+    // An entry added later is told too; going back to inline puts the time beside the heading again.
+    const list = items[0].parentElement as HTMLElement & { timePosition: string; updateComplete: Promise<unknown> };
+    const late = document.createElement('u-timeline-item') as TimelineItem;
+    late.heading = 'Sealed'; list.append(late);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    expect(late.getAttribute('time-position')).toBe('start');
+    list.timePosition = 'inline';
+    await list.updateComplete; await items[0].updateComplete;
+    expect(box(items[0], 'time').left).toBeGreaterThanOrEqual(box(items[0], 'heading').right);
+  });
 });

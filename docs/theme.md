@@ -124,6 +124,7 @@ optional** — when unset it derives from a role token, so an app that only sets
 | `--app-sidebar-active-shadow-hover` | `0 2px 6px var(--u-shadow-color-normal)` | Shadow under the active item on hover |
 | `--app-timeline-rail-width` | `24px` | `u-timeline-item` rail column width — also the marker size when it holds an icon |
 | `--app-timeline-marker-size` | `12px` | `u-timeline-item` plain marker size |
+| `--app-timeline-time-width` | `4.5em` | `u-timeline-item` time column width under `time-position="start"` |
 
 ```css
 :root {
