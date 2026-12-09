@@ -262,7 +262,8 @@ export const styles = css`
     outline-offset: -0.125rem;
   }
 
-  /* 좁은 폭의 칸 — 세로 줄. 이름과 보조 줄이 왼쪽, 수가 오른쪽에 두 줄 높이로, 더미는 그 아래 가로로 훑는다. */
+  /* 좁은 폭의 칸 — 세로 줄. 이름과 보조 줄이 왼쪽, 수가 오른쪽에 두 줄 높이로, 더미는 그 아래 가로로 훑는다.
+     단계의 슬롯은 보조 줄 옆에 선다 — 줄마다 읽을 글이 한 덩어리로 모이고 더미가 그 줄을 닫는다. */
   :host([appearance='cells']) .base[data-stacked] {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -276,11 +277,10 @@ export const styles = css`
   :host([appearance='cells']) .base[data-stacked] .stage {
     grid-template-areas:
       'label note count'
-      'description description count'
-      'well well well'
-      'extra extra extra';
+      'description extra count'
+      'well well well';
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto auto;
+    grid-template-rows: auto auto auto;
     padding: var(--u-space-sm, 8px) var(--u-space-lg, 16px);
     border-block-start: 0;
     border-inline-start: 0.1875rem solid transparent;
@@ -290,6 +290,12 @@ export const styles = css`
   }
   :host([appearance='cells']) .base[data-stacked] .count {
     align-self: center;
+  }
+  :host([appearance='cells']) .base[data-stacked] .extra {
+    align-self: baseline;
+  }
+  :host([appearance='cells']) .base[data-stacked] .description {
+    align-self: baseline;
   }
   :host([appearance='cells']) .base[data-stacked] .well {
     block-size: auto;

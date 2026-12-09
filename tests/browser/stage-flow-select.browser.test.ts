@@ -155,6 +155,16 @@ describe('u-stage-flow — cells in a narrow place', () => {
     expect(box(marks[0]).width).toBe(6);
   });
 
+  it('puts the slot of a stage beside its second line when it is rows, above the pile', async () => {
+    const el = await narrow('390px');
+    const stage = document.getElementById('extra')!.assignedSlot!.closest('.stage')!;
+    const extra = box(document.getElementById('extra')!), pile = box(stage.querySelector('u-unit-chart')!);
+    expect(extra.bottom).toBeLessThanOrEqual(pile.top + 0.5);
+    expect(extra.top).toBeGreaterThanOrEqual(box(stage.querySelector('.label')!).bottom - 0.5);
+    expect(extra.right).toBeLessThanOrEqual(box(stage.querySelector('.count')!).left);
+    expect(el.shadowRoot!.querySelector('.base')!.hasAttribute('data-stacked')).toBe(true);
+  });
+
   it('moves the selection with the up and down keys as well when it is rows', async () => {
     const el = await narrow('390px');
     el.selected = 0;

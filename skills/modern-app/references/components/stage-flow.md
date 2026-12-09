@@ -70,7 +70,7 @@ With `selectable` the flow is the index of something beside it — the reasons a
 
 | Slot | Description |
 |------|-------------|
-| `stage-N` | Content at the end of stage N (from 0) — a remark that belongs to that stage. Nothing that is pressed: with `selectable` it sits inside the stage's button |
+| `stage-N` | Content at the end of stage N (from 0) — a remark that belongs to that stage. When `cells` are rows it stands beside the stage's second line, above the pile. Nothing that is pressed: with `selectable` it sits inside the stage's button |
 
 ## Events
 

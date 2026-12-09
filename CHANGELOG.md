@@ -36,6 +36,8 @@
 
 ### Changed
 
+- **`<u-stage-flow appearance="cells">` as rows puts a stage's slot beside its second line**, above the pile — it sat
+  under the pile. A row now reads name, then description and slot, then the pile; the wide layout is unchanged.
 - **A collapsed group in an open sidebar writes its whole count.** The sum of the links inside was cut to `99+` there as well as on the icon rail; the open sidebar has the row's width, so it now writes the number in full, grouped for the document's language (`1,020`). The icon rail and the phone's bottom bar still shorten it.
 - **Runtime dependency range follows the current minor release** (`i18next` `^27.2.11`). No behaviour change.
 
