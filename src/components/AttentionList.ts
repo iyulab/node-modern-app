@@ -2,6 +2,7 @@ import { html, nothing } from 'lit';
 import { property, customElement } from 'lit/decorators.js';
 import { formatNumber } from '@iyulab/components/dist/utilities/format.js';
 import '@iyulab/components/dist/components/button/UButton.js';
+import '@iyulab/components/dist/components/icon/UIcon.js';
 import { enumeratedValues } from '@iyulab/components/dist/utilities/enumerated.js';
 
 import { StyledElement } from '../internals/StyledElement.js';
@@ -79,6 +80,7 @@ export interface AttentionItem {
  * @csspart mix - 몫 막대(`breakdown`)
  * @csspart remark - 행동이 없는 줄의 끝말
  * @event item-action - `href` 없는 행동을 눌렀다(`{ index, item }`)
+ * @event item-select - `selectable` 에서 고른 줄이 바뀌었다(`{ index, item }`)
  * @cssprop --attention-mix-width - 몫 막대 칸의 폭(기본 `7.5rem`)
  */
 @customElement('u-attention-list')
@@ -98,6 +100,28 @@ export class AttentionList extends StyledElement<ElementParts> {
   @property({ attribute: false }) items: AttentionItem[] = [];
   /** 목록의 접근 가능한 이름(예: `'사람이 봐야 하는 것'`). */
   @property({ type: String }) label = '';
+  /** 줄을 고를 수 있다 — 줄 전체가 단추가 되고(행동 단추 대신 끝말과 화살표), 고른 줄을 `selected` 로 든다. 처리는 옆의 상세에서. */
+  @property({ type: Boolean, reflect: true }) selectable = false;
+  /** 고른 줄의 자리(0부터). 없으면 `-1`. */
+  @property({ type: Number }) selected = -1;
+
+  /** 줄을 고른다 — 같은 줄이면 알리지 않는다. */
+  private select(index: number): void {
+    const item = this.items?.[index];
+    if (!item || index === this.selected) return;
+    this.selected = index;
+    this.fire<AttentionActionDetail>('item-select', { detail: { index, item }, cancelable: false });
+  }
+
+  private onKey(event: KeyboardEvent, index: number): void {
+    const last = (this.items?.length ?? 0) - 1;
+    const next = event.key === 'ArrowDown' ? Math.min(last, index + 1) : event.key === 'ArrowUp' ? Math.max(0, index - 1)
+      : event.key === 'Home' ? 0 : event.key === 'End' ? last : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    this.select(next);
+    void this.updateComplete.then(() => this.renderRoot.querySelectorAll<HTMLElement>('button.row')[next]?.focus());
+  }
 
   private act(index: number, item: AttentionItem): void {
     if (item.busy) return;
@@ -123,6 +147,28 @@ export class AttentionList extends StyledElement<ElementParts> {
         ${(this.items ?? []).map((item, index) => {
           const idle = !(item.count > 0);
           const tone = idle ? 'neutral' : (item.tone ?? 'neutral');
+          if (this.selectable) {
+            const on = index === this.selected;
+            const tabbable = on || (this.selected < 0 && index === 0) || (this.selected >= (this.items?.length ?? 0) && index === 0);
+            return html`
+              <li class="item" part="item" data-tone=${tone} ?data-idle=${idle} ?data-selected=${on}>
+                <button class="row" type="button" aria-pressed=${on ? 'true' : 'false'} tabindex=${tabbable ? 0 : -1}
+                  @click=${() => this.select(index)} @keydown=${(e: KeyboardEvent) => this.onKey(e, index)}>
+                  <span class="rail" part="rail" aria-hidden="true"></span>
+                  ${this.appearance === 'breakdown' ? this.renderMix(item) : nothing}
+                  <span class="text">
+                    <span class="title" part="title">${item.title}</span>
+                    ${item.description ? html`<span class="description" part="description">${item.description}</span>` : nothing}
+                  </span>
+                  <span class="count" part="count">${formatNumber(item.count)}</span>
+                  <span class="action-cell">
+                    ${item.remark ? html`<span class="remark" part="remark">${item.remark}</span>` : nothing}
+                    <u-icon class="chevron" lib="internal" name="chevron-right" aria-hidden="true"></u-icon>
+                  </span>
+                </button>
+              </li>
+            `;
+          }
           return html`
             <li class="item" part="item" data-tone=${tone} ?data-idle=${idle}>
               <span class="rail" part="rail" aria-hidden="true"></span>
@@ -152,6 +198,8 @@ export class AttentionList extends StyledElement<ElementParts> {
 export interface AttentionListEventMap {
   /** An action without `href` was pressed. */
   'item-action': CustomEvent<AttentionActionDetail>;
+  /** A different line was selected (`selectable`). */
+  'item-select': CustomEvent<AttentionActionDetail>;
 }
 
 /** Typed listeners for {@link AttentionListEventMap} — element-scoped, the DOM's own pattern (`HTMLMediaElementEventMap`). */

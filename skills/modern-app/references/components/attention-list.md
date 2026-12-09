@@ -30,6 +30,8 @@ rail goes neutral, its text steps back, and it has no action.
 |----------|------|---------|---------|-------------|
 | `items` | `AttentionItem[]` | `[]` | | The lines, most urgent first. Property only |
 | `label` | `string` | `''` | | Accessible name of the list |
+| `selectable` | `boolean` | `false` | ✓ | Each line becomes one button (no action button; the `remark` and a chevron end the line). The chosen line is handled in a detail beside the list. One Tab stop; `↑` `↓` `Home` `End` move the selection |
+| `selected` | `number` | `-1` | | Index of the chosen line |
 | `appearance` | `'rail'\|'breakdown'` | `'rail'` | ✓ | `breakdown` reads a total in parts: the count first, a bar of its shares, the text, the action — no rail |
 
 ### `AttentionItem`
@@ -52,6 +54,7 @@ rail goes neutral, its text steps back, and it has no action.
 | Event | Detail | Description |
 |-------|--------|-------------|
 | `item-action` | `{ index, item }` | An action without `href` was pressed |
+| `item-select` | `{ index, item }` | A different line was chosen (`selectable`) |
 
 ## CSS custom properties
 

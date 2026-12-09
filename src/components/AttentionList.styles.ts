@@ -135,6 +135,42 @@ export const styles = css`
     overflow-wrap: anywhere;
   }
 
+  /* 고를 수 있는 줄 — 줄 전체가 단추다. 칸은 그대로 나눠 쓰고(subgrid), 고른 줄은 면으로 선다. */
+  :host([selectable]) .item {
+    padding-block: 0;
+  }
+  .row {
+    all: unset;
+    box-sizing: border-box;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    grid-template-areas: inherit;
+    align-items: center;
+    padding-block: var(--u-space-md, 12px);
+    cursor: pointer;
+  }
+  .row:hover,
+  .item[data-selected] .row {
+    background: var(--u-bg-color-hover, #F5F5F5);
+  }
+  .item[data-selected] .title {
+    text-decoration: underline;
+    text-decoration-thickness: 0.125rem;
+    text-underline-offset: 0.2em;
+  }
+  .row:focus-visible {
+    outline: 0.125rem solid var(--u-primary-color-weak, #2196F3);
+    outline-offset: -0.125rem;
+  }
+  .row .action-cell {
+    align-items: center;
+    gap: var(--u-space-sm, 8px);
+  }
+  .chevron {
+    color: var(--u-txt-color-weaker, #757575);
+  }
+
   /* 할 일이 없는 줄 — 남지만 물러선다: «없음» 도 사실이다. */
   .item[data-idle] .title,
   .item[data-idle] .count {

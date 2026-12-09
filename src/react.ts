@@ -131,6 +131,7 @@ export const AttentionList = createComponent({
   elementClass: AttentionListElement,
   events: {
     onItemAction: 'item-action' as EventName<AttentionListEventMap['item-action']>,
+    onItemSelect: 'item-select' as EventName<AttentionListEventMap['item-select']>,
   },
 });
 
@@ -225,6 +226,8 @@ declare module 'react' {
       'u-attention-list': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
         label?: string;
         appearance?: 'rail' | 'breakdown';
+        selectable?: boolean;
+        selected?: number;
       };
       'u-timeline-item': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
         heading?: string;
