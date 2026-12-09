@@ -4,6 +4,7 @@ import { SidebarLayout as SidebarLayoutElement, type SidebarLayoutEventMap } fro
 import { Wizard as WizardElement } from './components/Wizard.js';
 import type { WizardEventMap } from './components/Wizard.js';
 import { StageFlow as StageFlowElement } from './components/StageFlow.js';
+import type { StageFlowEventMap } from './components/StageFlow.js';
 import { AttentionList as AttentionListElement } from './components/AttentionList.js';
 import type { GroupBoxLevel } from './components/GroupBox.js';
 import type { EmptyStateVariant } from './components/EmptyState.js';
@@ -115,6 +116,9 @@ export const StageFlow = createComponent({
   react: React,
   tagName: 'u-stage-flow',
   elementClass: StageFlowElement,
+  events: {
+    onStageChange: 'stage-change' as EventName<StageFlowEventMap['stage-change']>,
+  },
 });
 
 export type StageFlowProps = React.ComponentProps<typeof StageFlow>;
@@ -208,6 +212,11 @@ declare module 'react' {
         label?: string;
         numbered?: boolean;
         max?: number | string;
+        appearance?: 'bars' | 'cells';
+        per?: number | string;
+        selectable?: boolean;
+        selected?: number | string;
+        'stack-below'?: number | string;
       };
       'u-attention-list': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
         label?: string;

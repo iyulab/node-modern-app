@@ -4,6 +4,13 @@
 
 ### Added
 
+- **`<u-stage-flow>` draws piles, lays out as cells and selects in place.** A stage with `groups` shows its count as a
+  pile of marks, one per record (`per` for more), each group in its tone — how many wait and how many of them are late.
+  `appearance="cells"` puts name, count, picture and a per-stage slot (`stage-N`) in a cell, and `stack-below` turns the
+  cells into rows in a narrow place. `selectable` makes the
+  stages pressed-state buttons moved with the arrow keys, with `selected` and a `stage-change` event, for a flow that
+  is the index of what is shown beside it. Without these the element is unchanged. Needs the `u-unit-chart` element of
+  `@iyulab/components`.
 - **`<u-action-bar docked>` — a page's action bar on the edge of the content area.** It sticks to the bottom edge of the
   scrolling area and reaches its sides, so on a phone it sits directly above the bottom navigation instead of floating
   inside the page's padding; its content lines up with the page's. `u-sidebar-layout` tells the page how much padding

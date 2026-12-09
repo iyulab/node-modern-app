@@ -37,6 +37,11 @@ Narrow containers wrap the stages onto more rows; each stage keeps at least
 | `label` | `string` | `''` | | Accessible name of the list (e.g. `'Order flow'`) |
 | `numbered` | `boolean` | `false` | ✓ | Puts a sequence number (01, 02 …) before each label — when the order itself is information. The number is not part of the accessible name |
 | `max` | `number` | — | | Value the bars are scaled against; unset uses the largest stage. Set it to put several flows on one scale |
+| `appearance` | `'bars'\|'cells'` | `'bars'` | ✓ | `cells` gives each stage a cell — name, count, supporting line, picture, slot — with a rule between cells and a top rule on the selected one |
+| `per` | `number` | `1` | | Records one mark stands for, in stages drawn as a pile (`groups`) |
+| `selectable` | `boolean` | `false` | ✓ | Stages are selected in place: each is a pressed-state button (`href` is not used), one tab stop, moved with the arrow keys, Home and End |
+| `selected` | `number` | — | | Index of the selected stage |
+| `stackBelow` | `number` | — | | In `cells`: below this element width (px) the cells become rows — name and supporting line on the left, count on the right, the pile across underneath. The up and down keys then move the selection too (attribute `stack-below`) |
 
 ### `StageFlowItem`
 
@@ -48,6 +53,30 @@ Narrow containers wrap the stages onto more rows; each stage keeps at least
 | `href` | `string` | Where the stage leads — makes the whole stage a link |
 | `tone` | `'neutral'\|'warning'\|'negative'` | `warning` for a stage starting to back up, `negative` for a blocked one. Colours the bar, baseline, count and note |
 | `note` | `string` | Why the stage is toned — a pill under the stage, read with it |
+| `groups` | `StageFlowGroup[]` | The count split into groups `{ count, tone?, label?, hollow? }` — draws a pile of marks (`u-unit-chart`, one mark per `per` records, each group in its tone) in place of the bar. The pile is read as the total and each labelled group |
+
+## Selecting a stage
+
+With `selectable` the flow is the index of something beside it — the reasons a stage is backed up, the list of what waits there. Listen for `stage-change` (`detail: { index, item }`) and set `selected`; the element also sets it when a stage is pressed or reached with the arrow keys.
+
+```html
+<u-stage-flow selectable appearance="cells" label="Order flow" .items=${stages} .selected=${at}
+  @stage-change=${(e) => (at = e.detail.index)}>
+  <span slot="stage-4">6.4 days here · usually 2</span>
+</u-stage-flow>
+```
+
+## Slots
+
+| Slot | Description |
+|------|-------------|
+| `stage-N` | Content at the end of stage N (from 0) — a remark that belongs to that stage. Nothing that is pressed: with `selectable` it sits inside the stage's button |
+
+## Events
+
+| Event | Detail | Description |
+|-------|--------|-------------|
+| `stage-change` | `{ index, item }` | Another stage was selected (`selectable`) |
 
 ## CSS custom properties
 
@@ -61,9 +90,10 @@ Narrow containers wrap the stages onto more rows; each stage keeps at least
 | Part | Description |
 |------|-------------|
 | `base` | The stage list (`<ol>`) |
-| `stage` | One stage — an `<a>` when it has `href`, otherwise a `<div>` |
+| `stage` | One stage — a `<button>` when `selectable`, an `<a>` when it has `href`, otherwise a `<div>` |
 | `count` | The count |
 | `bar` | The relative-size bar |
+| `pile` | The pile of marks of a stage with `groups` (a `u-unit-chart`) |
 | `label` | The stage name, with its number |
 | `description` | The supporting line |
 | `note` | The pill that says why a stage is toned |

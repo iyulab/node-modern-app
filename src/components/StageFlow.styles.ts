@@ -47,8 +47,9 @@ export const styles = css`
       'well'
       'label'
       'description'
-      'note';
-    grid-template-rows: var(--_count-block) var(--stage-flow-bar-height, 6.5rem) auto auto auto;
+      'note'
+      'extra';
+    grid-template-rows: var(--_count-block) var(--stage-flow-bar-height, 6.5rem) auto auto auto auto;
     min-width: 0;
     color: inherit;
     text-decoration: none;
@@ -159,6 +160,147 @@ export const styles = css`
   }
   .item[data-tone='negative'] .count {
     color: var(--u-danger-color-strong, #C62828);
+  }
+
+  /* 표의 더미 — 막대 칸과 같은 높이 안에서 바닥부터 쌓인다. 기준선은 긋지 않는다(더미가 스스로 바닥을 만든다). */
+  .well[data-pile] {
+    border-block-end: 0;
+  }
+  .pile {
+    inline-size: 100%;
+    block-size: var(--stage-flow-bar-height, 6.5rem);
+  }
+  .extra {
+    grid-area: extra;
+    display: block;
+    min-width: 0;
+  }
+
+  /* 고를 수 있는 단계 — 단추의 기본 모양을 걷고 칸 전체가 눌린다. */
+  button.stage {
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  button.stage:focus-visible {
+    outline: 0.125rem solid var(--u-primary-color-weak, #2196F3);
+    outline-offset: 0.25rem;
+  }
+  .item[data-selected] .label {
+    text-decoration: underline;
+    text-decoration-thickness: 0.125rem;
+    text-underline-offset: 0.3em;
+  }
+
+  /* 칸 모양 — 이름이 위, 수 · 보조 줄 · 그림 · 덧말이 아래로. 칸 사이는 선이고, 고른 칸은 위에 굵은 선과 면을 갖는다. */
+  :host([appearance='cells']) .base {
+    gap: 0;
+  }
+  :host([appearance='cells']) .item {
+    padding: 0;
+    border-inline-start: 1px solid var(--u-border-color-weak, #EEEEEE);
+  }
+  :host([appearance='cells']) .item:first-child {
+    border-inline-start: 0;
+  }
+  :host([appearance='cells']) .item + .item::before {
+    content: none;
+  }
+  :host([appearance='cells']) .stage {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'label note'
+      'count count'
+      'description description'
+      'well well'
+      'extra extra';
+    grid-template-rows: auto auto minmax(calc(var(--u-text-caption-size, 12px) * var(--u-text-caption-leading, 1.5)), auto) auto auto;
+    align-content: start;
+    column-gap: var(--u-space-xs, 6px);
+    box-sizing: border-box;
+    block-size: 100%;
+    padding: var(--u-space-md, 12px) var(--u-space-lg, 16px);
+    border-block-start: 0.125rem solid transparent;
+    border-radius: 0;
+  }
+  :host([appearance='cells']) .well {
+    margin-block: var(--u-space-md, 12px);
+  }
+  :host([appearance='cells']) .count {
+    align-self: auto;
+  }
+  /* 톤의 까닭은 이름 줄 끝에 — 칸의 높이를 바꾸지 않아 이웃 칸과 그림의 바닥이 맞는다. */
+  :host([appearance='cells']) .note {
+    align-self: center;
+    justify-self: end;
+    margin: 0;
+    padding-block: 0;
+  }
+  :host([appearance='cells']) .well {
+    block-size: var(--stage-flow-bar-height, 6.5rem);
+  }
+  /* 보조 줄이 없는 칸도 같은 높이의 줄을 갖는다 — 줄 사이 여백을 두면 있는 칸만 그만큼 내려간다. */
+  :host([appearance='cells']) .description {
+    margin: 0;
+  }
+  :host([appearance='cells']) .item[data-selected] .stage {
+    border-block-start-color: var(--u-txt-color, #212121);
+    background: var(--u-panel-bg-color, #FFFFFF);
+  }
+  :host([appearance='cells']) .item[data-selected] .label {
+    text-decoration: none;
+  }
+  :host([appearance='cells']) button.stage:hover {
+    background: var(--u-bg-color-hover, #F5F5F5);
+  }
+  :host([appearance='cells']) button.stage:focus-visible {
+    outline-offset: -0.125rem;
+  }
+
+  /* 좁은 폭의 칸 — 세로 줄. 이름과 보조 줄이 왼쪽, 수가 오른쪽에 두 줄 높이로, 더미는 그 아래 가로로 훑는다. */
+  :host([appearance='cells']) .base[data-stacked] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :host([appearance='cells']) .base[data-stacked] .item {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--u-border-color-weak, #EEEEEE);
+  }
+  :host([appearance='cells']) .base[data-stacked] .item:first-child {
+    border-block-start: 0;
+  }
+  :host([appearance='cells']) .base[data-stacked] .stage {
+    grid-template-areas:
+      'label note count'
+      'description description count'
+      'well well well'
+      'extra extra extra';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto auto;
+    padding: var(--u-space-sm, 8px) var(--u-space-lg, 16px);
+    border-block-start: 0;
+    border-inline-start: 0.1875rem solid transparent;
+  }
+  :host([appearance='cells']) .base[data-stacked] .note {
+    justify-self: start;
+  }
+  :host([appearance='cells']) .base[data-stacked] .count {
+    align-self: center;
+  }
+  :host([appearance='cells']) .base[data-stacked] .well {
+    block-size: auto;
+    margin-block: var(--u-space-xs, 6px) 0;
+  }
+  :host([appearance='cells']) .base[data-stacked] .pile {
+    --unit-chart-mark-size: 6px;
+    block-size: auto;
+  }
+  :host([appearance='cells']) .base[data-stacked] .item[data-selected] .stage {
+    border-inline-start-color: var(--u-txt-color, #212121);
   }
 
   @media (prefers-reduced-motion: reduce) {

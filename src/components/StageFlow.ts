@@ -1,11 +1,26 @@
 import { html, nothing } from 'lit';
-import { property, customElement } from 'lit/decorators.js';
+import { property, customElement, state } from 'lit/decorators.js';
 import { formatNumber } from '@iyulab/components/dist/utilities/format.js';
+import { enumeratedValues } from '@iyulab/components/dist/utilities/enumerated.js';
+import '@iyulab/components/dist/components/unit-chart/UUnitChart.js';
+import type { UnitChartGroup } from '@iyulab/components/dist/components/unit-chart/UUnitChart.js';
 
 import { StyledElement } from '../internals/StyledElement.js';
 import { styles } from './StageFlow.styles.js';
 
-type ElementParts = 'host' | 'base' | 'stage' | 'count' | 'bar' | 'label' | 'description' | 'note';
+type ElementParts = 'host' | 'base' | 'stage' | 'count' | 'bar' | 'pile' | 'label' | 'description' | 'note';
+
+/** 단계 안의 한 묶음 — 같은 색으로 그리는 건수(`u-unit-chart` 의 묶음). */
+export type StageFlowGroup = UnitChartGroup;
+/** 모양 — `bars`: 막대로 견준다(기본) · `cells`: 칸마다 이름 · 수 · 그림이 위에서 아래로, 칸 사이는 선. */
+export type StageFlowAppearance = 'bars' | 'cells';
+/** `stage-change` 의 내용. */
+export interface StageFlowChangeDetail {
+  /** 고른 단계의 자리(0부터). */
+  index: number;
+  /** 고른 단계. */
+  item: StageFlowItem;
+}
 
 /** 단계의 톤 — `warning` 은 «밀리기 시작», `negative` 는 «병목» 같은 막힘. */
 export type StageFlowTone = 'neutral' | 'warning' | 'negative';
@@ -24,6 +39,8 @@ export interface StageFlowItem {
   tone?: StageFlowTone;
   /** 톤을 준 이유 — 단계 아래 알약으로 그리고 이름에도 싣는다(색만으로 전하지 않게). */
   note?: string;
+  /** 건수를 묶음으로 가른 것 — 주면 막대 대신 표의 더미로 그린다(표 하나 = `per` 건, 묶음마다 색). */
+  groups?: StageFlowGroup[];
 }
 
 /**
@@ -48,14 +65,24 @@ export interface StageFlowItem {
  * @csspart stage - 한 단계(링크면 `<a>`, 아니면 `<div>`)
  * @csspart count - 건수
  * @csspart bar - 상대 규모 막대
+ * @csspart pile - 묶음을 준 단계의 표 더미(`u-unit-chart`)
  * @csspart label - 단계 이름(번호 포함)
  * @csspart description - 보조 줄
  * @csspart note - 톤을 준 이유 알약
+ * @slot stage-N - N번째(0부터) 단계의 끝에 싣는 내용 — 머문 날 · 들어옴/나감 같은 그 단계의 덧말. 누를 수 있는 것은 넣지 않는다
+ * @event stage-change - `selectable` 에서 고른 단계가 바뀌었다(`{ index, item }`)
  * @cssprop --stage-flow-bar-height - 막대 칸의 높이(기본 `6.5rem`)
  * @cssprop --stage-flow-min-width - 한 단계의 최소 폭(기본 `7rem`) — 이보다 좁아지면 다음 줄로 넘어간다
  */
 @customElement('u-stage-flow')
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- typed event listeners (the DOM's own `HTMLMediaElementEventMap` pattern): the merged addEventListener/removeEventListener overloads
 export class StageFlow extends StyledElement<ElementParts> {
+  /** 목록 밖의 값은 조용히 기본 모양이 된다 — 개발 모드에서 한 번 알린다(`UElement.enumerated`). */
+  static override enumerated = {
+    ...super.enumerated,
+    appearance: enumeratedValues<StageFlowAppearance>()(['bars', 'cells']),
+  };
+
   static styles = [super.styles, styles];
 
   /** 단계들 — 흐름 순서대로. 속성으로만 준다. */
@@ -68,10 +95,66 @@ export class StageFlow extends StyledElement<ElementParts> {
   @property({ type: Boolean, reflect: true }) numbered = false;
   /** 막대 비율의 기준값 — 비우면 가장 많은 단계. 여러 흐름을 같은 눈금으로 견줄 때 준다. */
   @property({ type: Number }) max?: number;
+  /** 모양. `cells` 는 칸마다 이름 · 수 · 그림 순서로 싣고 칸 사이에 선을 둔다. */
+  @property({ type: String, reflect: true }) appearance: StageFlowAppearance = 'bars';
+  /** 묶음을 준 단계에서 표 하나가 뜻하는 건수. */
+  @property({ type: Number }) per = 1;
+  /** 단계를 고를 수 있게 한다 — 단계가 누름 단추가 되고(`href` 는 쓰지 않는다) 좌우 키로 옮긴다. */
+  @property({ type: Boolean, reflect: true }) selectable = false;
+  /** 고른 단계의 자리(0부터). */
+  @property({ type: Number }) selected?: number;
+  /** `cells` 에서 요소가 이 폭(px)보다 좁으면 칸이 세로 줄이 된다 — 이름 · 보조 줄이 왼쪽, 수가 오른쪽, 더미는 그 아래 가로로. */
+  @property({ type: Number, attribute: 'stack-below' }) stackBelow?: number;
+
+  @state() private stacked = false;
+  private resizeObserver?: ResizeObserver;
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver ??= new ResizeObserver(() => this.measure());
+      this.resizeObserver.observe(this);
+    }
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.resizeObserver?.disconnect();
+  }
+
+  protected willUpdate(): void {
+    this.measure();
+  }
+
+  private measure(): void {
+    this.stacked = this.appearance === 'cells' && this.stackBelow !== undefined
+      && this.getBoundingClientRect().width < this.stackBelow;
+  }
 
   private ratio(count: number, max: number): number {
     if (!(max > 0) || !(count > 0)) return 0;
     return Math.min(1, count / max);
+  }
+
+  /** 단계를 고르고 알린다 — 이미 고른 단계면 아무 일도 없다. */
+  private select(index: number): void {
+    const item = this.items?.[index];
+    if (!item || index === this.selected) return;
+    this.selected = index;
+    this.fire<StageFlowChangeDetail>('stage-change', { detail: { index, item }, cancelable: false });
+  }
+
+  /** 좌우 · Home · End 로 단계를 옮긴다(고름이 초점을 따라간다). */
+  private onKey(event: KeyboardEvent, index: number): void {
+    const last = (this.items?.length ?? 0) - 1;
+    const rtl = getComputedStyle(this).direction === 'rtl';
+    const step = event.key === 'ArrowRight' ? (rtl ? -1 : 1) : event.key === 'ArrowLeft' ? (rtl ? 1 : -1)
+      : this.stacked && event.key === 'ArrowDown' ? 1 : this.stacked && event.key === 'ArrowUp' ? -1 : 0;
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? last : step ? Math.max(0, Math.min(last, index + step)) : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    this.select(next);
+    void this.updateComplete.then(() => this.renderRoot.querySelectorAll<HTMLElement>('button.stage')[next]?.focus());
   }
 
   render() {
@@ -80,22 +163,36 @@ export class StageFlow extends StyledElement<ElementParts> {
     const width = String(items.length).length < 2 ? 2 : String(items.length).length;
 
     return html`
-      <ol class="base" part="base" aria-label=${this.label || nothing}>
+      <ol class="base" part="base" ?data-stacked=${this.stacked} aria-label=${this.label || nothing}>
         ${items.map((item, i) => {
           const tone = item.tone ?? 'neutral';
           const count = formatNumber(item.count);
           const ratio = this.ratio(item.count, max);
+          const groups = item.groups?.length ? item.groups : undefined;
           const body = html`
             <span class="label" part="label">${this.numbered
               ? html`<span class="index" aria-hidden="true">${String(i + 1).padStart(width, '0')}</span>`
               : nothing}${item.label}</span>
             <span class="count" part="count"><span class="figure">${count}</span>${this.unit ? html`<span class="unit">${this.unit}</span>` : nothing}</span>
-            <span class="well" aria-hidden="true">
-              <span class="bar" part="bar" style="--_ratio:${ratio}" ?data-empty=${ratio === 0}></span>
+            <span class="well" ?data-pile=${!!groups} aria-hidden=${groups ? nothing : 'true'}>
+              ${groups
+                ? html`<u-unit-chart class="pile" part="pile" flow=${this.stacked ? 'row' : 'up'} .groups=${groups} .per=${this.per}></u-unit-chart>`
+                : html`<span class="bar" part="bar" style="--_ratio:${ratio}" ?data-empty=${ratio === 0}></span>`}
             </span>
             ${item.description ? html`<span class="description" part="description">${item.description}</span>` : nothing}
             ${item.note ? html`<span class="note" part="note">${item.note}</span>` : nothing}
+            <span class="extra"><slot name="stage-${i}"></slot></span>
           `;
+          if (this.selectable) {
+            const on = i === this.selected;
+            const tabbable = this.selected == null || !items[this.selected] ? i === 0 : on;
+            return html`
+              <li class="item" data-tone=${tone} ?data-selected=${on}>
+                <button class="stage" part="stage" type="button" aria-pressed=${on ? 'true' : 'false'}
+                  tabindex=${tabbable ? 0 : -1} @click=${() => this.select(i)} @keydown=${(e: KeyboardEvent) => this.onKey(e, i)}>${body}</button>
+              </li>
+            `;
+          }
           return html`
             <li class="item" data-tone=${tone}>
               ${item.href
@@ -107,6 +204,23 @@ export class StageFlow extends StyledElement<ElementParts> {
       </ol>
     `;
   }
+}
+
+/** Events `<u-stage-flow>` dispatches — bubbling and composed. */
+export interface StageFlowEventMap {
+  /** A different stage was selected (`selectable`). */
+  'stage-change': CustomEvent<StageFlowChangeDetail>;
+}
+
+/** Typed listeners for {@link StageFlowEventMap} — element-scoped, the DOM's own pattern (`HTMLMediaElementEventMap`). */
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- typed event listeners (the DOM's own `HTMLMediaElementEventMap` pattern): the merged addEventListener/removeEventListener overloads
+export interface StageFlow {
+  addEventListener<K extends keyof StageFlowEventMap>(type: K, listener: (this: StageFlow, ev: StageFlowEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
+  addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: StageFlow, ev: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
+  addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+  removeEventListener<K extends keyof StageFlowEventMap>(type: K, listener: (this: StageFlow, ev: StageFlowEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
+  removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: StageFlow, ev: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
+  removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
 }
 
 declare global {
