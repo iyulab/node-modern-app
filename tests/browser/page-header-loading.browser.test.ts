@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { server } from 'vitest/browser';
 import '@iyulab/components/styles/tokens.css';
 import '../../src/components/PageHeader.js';
 import type { PageHeader } from '../../src/components/PageHeader.js';
@@ -49,7 +50,8 @@ describe('u-page-header loading', () => {
     expect(el.getBoundingClientRect().height).toBeCloseTo(before, 0);
   });
 
-  it('접근성 트리에서 수준 1 제목으로 남고 이름이 있다', async () => {
+  // The accessibility tree is read over CDP, which only Chromium serves.
+  it.skipIf(server.browser !== 'chromium')('접근성 트리에서 수준 1 제목으로 남고 이름이 있다', async () => {
     await mount('loading title="Order 1042"');
     const named = (await axTree()).filter((n) => n.role?.value === 'heading').map((n) => String(axString(n.name?.value) ?? ''));
     expect(named).toContain('Order 1042');
