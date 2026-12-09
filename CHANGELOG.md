@@ -11,6 +11,8 @@
 - **`<u-attention-list selectable>` chooses a line.** Each line becomes one button across the row, `selected` holds the
   chosen index and `item-select` reports a change; the list is one Tab stop and `↑` `↓` `Home` `End` move the selection.
 - **`<u-attention-list appearance="lead">`** puts the count first in the urgency colour and draws no rail.
+- **`AttentionItem.trend` draws a short series over a line's closing remark** — small bars in the line's urgency colour,
+  scaled to the largest value. The bars are decoration; the `remark` says what they mean.
 - **`<u-attention-list appearance="breakdown" stack-below="480">` stacks in a narrow place.** Below the given width
   (the element's own, in px) the text stands beside the count and the share bar and the action go under it — four
   columns on one line would leave the text a character wide. Without the attribute nothing changes.

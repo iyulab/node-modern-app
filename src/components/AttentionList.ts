@@ -8,7 +8,7 @@ import { enumeratedValues } from '@iyulab/components/dist/utilities/enumerated.j
 import { StyledElement } from '../internals/StyledElement.js';
 import { styles } from './AttentionList.styles.js';
 
-type ElementParts = 'host' | 'base' | 'item' | 'rail' | 'title' | 'description' | 'count' | 'action' | 'mix' | 'remark';
+type ElementParts = 'host' | 'base' | 'item' | 'rail' | 'title' | 'description' | 'count' | 'action' | 'mix' | 'remark' | 'trend';
 
 /** 모양 — `rail`: 긴급도 띠 · 글 · 건수 · 행동(기본) · `breakdown`: 건수가 앞에 서고 그 건수의 속을 몫 막대로 — 합을 나눠 읽는 줄 · `lead`: 건수가 긴급도 색으로 앞에 선다(띠 없음) — 수를 먼저 읽는 목록. */
 export type AttentionAppearance = 'rail' | 'breakdown' | 'lead';
@@ -52,6 +52,8 @@ export interface AttentionItem {
   sharesNote?: string;
   /** 행동이 없는 줄의 끝에 적는 말(예: «기다리는 중»). */
   remark?: string;
+  /** 끝말 위에 그리는 짧은 수열(예: 줄에 든 건마다 며칠 늦었나) — 긴급도 색의 작은 막대. 뜻은 `remark` 가 말한다(막대는 읽어 주지 않는다). */
+  trend?: number[];
   /** 그 자리 행동이 진행 중이다 — 버튼이 돌고 다시 눌리지 않는다. */
   busy?: boolean;
 }
@@ -79,6 +81,7 @@ export interface AttentionItem {
  * @csspart action - 행동 버튼(`u-button`)
  * @csspart mix - 몫 막대(`breakdown`)
  * @csspart remark - 행동이 없는 줄의 끝말
+ * @csspart trend - 끝말 위의 작은 막대들
  * @event item-action - `href` 없는 행동을 눌렀다(`{ index, item }`)
  * @event item-select - `selectable` 에서 고른 줄이 바뀌었다(`{ index, item }`)
  * @cssprop --attention-mix-width - 몫 막대 칸의 폭(기본 `7.5rem`)
@@ -168,6 +171,20 @@ export class AttentionList extends StyledElement<ElementParts> {
     `;
   }
 
+  /** 줄의 끝 — 작은 막대들(있으면)과 끝말. */
+  private renderEnd(item: AttentionItem) {
+    const trend = item.trend?.length ? item.trend : undefined;
+    if (!trend && !item.remark) return nothing;
+    const top = trend ? Math.max(...trend, 0) : 0;
+    return html`
+      <span class="end">
+        ${trend ? html`<span class="trend" part="trend" aria-hidden="true">${trend.map((v) =>
+          html`<span class="tick" style="--_v:${top > 0 ? Math.max(0, v) / top : 0}"></span>`)}</span>` : nothing}
+        ${item.remark ? html`<span class="remark" part="remark">${item.remark}</span>` : nothing}
+      </span>
+    `;
+  }
+
   render() {
     return html`
       <ul class="base" part="base" ?data-stacked=${this.stacked} aria-label=${this.label || nothing}>
@@ -189,7 +206,7 @@ export class AttentionList extends StyledElement<ElementParts> {
                   </span>
                   <span class="count" part="count">${formatNumber(item.count)}</span>
                   <span class="action-cell">
-                    ${item.remark ? html`<span class="remark" part="remark">${item.remark}</span>` : nothing}
+                    ${this.renderEnd(item)}
                     <u-icon class="chevron" lib="internal" name="chevron-right" aria-hidden="true"></u-icon>
                   </span>
                 </button>
@@ -211,7 +228,7 @@ export class AttentionList extends StyledElement<ElementParts> {
                   : !idle && item.action
                     ? html`<u-button part="action" appearance="outlined" size="sm" ?loading=${!!item.busy}
                         @click=${() => this.act(index, item)}>${item.action}</u-button>`
-                    : item.remark ? html`<span class="remark" part="remark">${item.remark}</span>` : nothing}
+                    : this.renderEnd(item)}
               </span>
             </li>
           `;

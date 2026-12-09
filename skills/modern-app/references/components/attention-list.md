@@ -48,6 +48,7 @@ rail goes neutral, its text steps back, and it has no action.
 | `shares` | `AttentionShare[]` | The count in parts `{ count, tone?, label? }` — in `breakdown`, a bar whose pieces are sized by their counts, with the labelled parts written under it |
 | `sharesNote` | `string` | The caption under the share bar. Defaults to the labelled shares with their counts; set it for the case with none ("Nothing urgent") |
 | `remark` | `string` | Text at the end of a line that has no action ("Waiting") |
+| `trend` | `number[]` | A short series drawn as small bars over the `remark`, in the line's urgency colour and scaled to the largest value. Decoration — the `remark` says what it means |
 | `busy` | `boolean` | The in-place action is running — its button shows progress and does not fire again |
 
 ## Events
@@ -76,3 +77,4 @@ rail goes neutral, its text steps back, and it has no action.
 | `action` | The action button (`u-button`) |
 | `mix` | The share bar (`breakdown`) |
 | `remark` | The text at the end of a line without an action |
+| `trend` | The small bars over the remark |

@@ -71,6 +71,7 @@ export const styles = css`
     grid-area: action;
     display: flex;
     justify-content: flex-end;
+    align-items: center;
   }
 
   .item[data-tone='negative'] {
@@ -82,6 +83,25 @@ export const styles = css`
   }
   .item[data-tone='info'] {
     --_tone: var(--u-info-color, #1976D2);
+  }
+
+  /* 줄의 끝 — 작은 막대들이 위, 끝말이 아래, 둘 다 끝 쪽에 붙는다. */
+  .end {
+    display: grid;
+    justify-items: end;
+    gap: var(--u-space-3xs, 2px);
+    min-width: 0;
+  }
+  .trend {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--u-space-3xs, 2px);
+    block-size: 1.125rem;
+  }
+  .tick {
+    inline-size: 0.3125rem;
+    block-size: max(15%, calc(var(--_v, 0) * 100%));
+    background: var(--_tone, color-mix(in srgb, var(--u-txt-color, #212121) 24%, transparent));
   }
 
   .remark {
