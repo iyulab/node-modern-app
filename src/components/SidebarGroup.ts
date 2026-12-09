@@ -71,6 +71,10 @@ export class SidebarGroup extends StyledElement<ElementParts> {
     //   내용이 곧 헤더 버튼의 이름이라 라벨 타입(문자열·번역 디렉티브)을 가리지 않는다. `hidden` 은
     //   접근성 트리에서도 빼서 이름 없는 버튼을 만들었다(SidebarButton·SidebarLink 와 같은 수정).
     const summary = this.compact || this.collapsed ? this.summary : undefined;
+    // The corner of an icon holds three characters, so the rail cuts a large sum short. An open sidebar has the whole
+    // row: there the sum is written in full, grouped for the document's language.
+    const whole = summary && !this.compact && summary.mark !== '' && /^\d+$/.test(summary.text)
+      ? Number(summary.text).toLocaleString(document.documentElement.lang || undefined) : undefined;
     return html`
       <button part="header"
         ?compact=${this.compact}
@@ -91,7 +95,7 @@ export class SidebarGroup extends StyledElement<ElementParts> {
         <span class="label" part="label" ?compact=${this.compact}>
           ${this.label}${summary ? html`<span class="count-text">${summary.text}</span>` : nothing}
         </span>
-        ${summary ? renderCountMark(summary.mark, summary.tone) : nothing}
+        ${summary ? renderCountMark(whole ?? summary.mark, summary.tone) : nothing}
         <u-icon class="caret" part="caret" ?hidden=${this.compact}
           ?collapsed=${this.collapsed}
           lib="internal"

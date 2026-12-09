@@ -212,6 +212,24 @@ describe('건수 표지', () => {
     expect(mark(group)).toBeNull();
   });
 
+  it('펼친 사이드바의 접힌 묶음은 큰 합을 자르지 않고 쓴다 — 레일에서는 99+ 로 줄인다', async () => {
+    const big = [{ type: 'group' as const, label: 'Stock', icon: 'list', lib: 'internal', items: [link('In', { count: 1000 }), link('Out', { count: 20 })] }, link('Plain')];
+    const lang = document.documentElement.lang;
+    document.documentElement.lang = 'en';
+    try {
+      const open = await mount('large', { main: big });
+      const group = $(open, 'u-sidebar-group')!;
+      expect(mark(group)!.textContent).toBe('1,020');
+      const row = box($(group, 'button')!);
+      expect(box(mark(group)!).right).toBeLessThanOrEqual(row.right);
+      const rail = await mount('medium', { main: big });
+      await new Promise((r) => setTimeout(r, 450));
+      expect(mark($(rail, 'u-sidebar-group')!)!.textContent).toBe('99+');
+    } finally {
+      document.documentElement.lang = lang;
+    }
+  });
+
   it('하단 막대의 메뉴 칸이 막대 밖 링크의 건수를 합친다 — 실행 중에 준 값도', async () => {
     const el = await mount('small', {
       mobileBar: true,
