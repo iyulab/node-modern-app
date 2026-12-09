@@ -80,9 +80,11 @@ export const styles = css`
   }
   .item[data-tone='warning'] {
     --_tone: var(--u-warning-color, #FDD835);
+    --_measure: var(--u-warning-color-strong, #8A4A00);
   }
   .item[data-tone='info'] {
     --_tone: var(--u-info-color, #1976D2);
+    --_measure: var(--u-info-color-strong, #1565C0);
   }
 
   /* 줄의 끝 — 작은 막대들이 위, 끝말이 아래, 둘 다 끝 쪽에 붙는다. */
@@ -261,6 +263,7 @@ export const styles = css`
     font-weight: var(--u-text-label-weight, 600);
     line-height: var(--u-text-label-leading, 1.5);
     text-align: start;
+    color: var(--_measure, var(--_count, var(--u-txt-color, #212121)));
   }
   /* 가는 막대 — 얼마나 찼는가. */
   .level {

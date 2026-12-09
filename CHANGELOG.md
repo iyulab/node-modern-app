@@ -8,7 +8,7 @@
   plain keys stay out of fields, IME composition and already-handled events. Returns the unbind function.
 - **`<u-attention-list>` reads as a work queue.** An item's `group` stands consecutive lines under a head (name and
   line count) that sticks while the list scrolls; `measure` writes words where the count stands ("9 days over"); `level`
-  (`0`–`1`) draws a thin bar under it in the urgency colour. New parts `group`, `level`. Lists without them are unchanged.
+  (`0`–`1`) draws a thin bar under it in the urgency colour. The measure is written in its line's urgency colour. New parts `group`, `level`. Lists without them are unchanged.
 - **`<u-timeline time-position="start">` stands the times in a column before the rail** — a dated log read down its
   dates. The column is `--app-timeline-time-width` wide (`4.5em`); the default (`inline`) is unchanged.
 - **`<u-page-header>`: `--page-header-fold` moves the width at which the actions drop under the title** (`640px`).

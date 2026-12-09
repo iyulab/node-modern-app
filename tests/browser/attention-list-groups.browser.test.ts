@@ -53,6 +53,10 @@ describe('u-attention-list — groups, measure, level', () => {
     const counts = all(el, '.count');
     expect(counts[0].textContent!.trim()).toBe('9 days over');
     expect(parseFloat(getComputedStyle(counts[0]).fontSize)).toBeLessThan(16);
+    // The words carry the urgency: each tone its own colour, none of them the plain text colour of a neutral line.
+    const inks = counts.map((c) => getComputedStyle(c).color);
+    expect(new Set([inks[0], inks[2], inks[3]]).size).toBe(3);
+    expect(inks).not.toContain(getComputedStyle(all(el, '.title')[0]).color);
     const bars = all(el, '.level');
     expect(bars.length).toBe(4);
     expect(bars[2].getAttribute('aria-hidden')).toBe('true');
