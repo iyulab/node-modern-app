@@ -155,7 +155,9 @@ export const styles = css`
   }
 
   .actions {
-    flex: 0 1 calc((640px - 100%) * 999);
+    /* 접히는 폭은 토큰으로 옮길 수 있다 — 제목과 동작이 한 줄에 들어가는 가장 좁은 폭을 준다(동작이 하나뿐인 화면).
+       그 폭 위에서는 제목이 줄어들 뿐 동작은 내려가지 않으므로, 너무 작게 주면 제목이 눌린다. */
+    flex: 0 1 calc((var(--page-header-fold, 640px) - 100%) * 999);
     min-width: fit-content;
     display: flex;
     align-items: center;

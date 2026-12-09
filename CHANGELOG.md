@@ -4,6 +4,8 @@
 
 ### Added
 
+- **`<u-page-header>`: `--page-header-fold` moves the width at which the actions drop under the title** (`640px`).
+  A header with one short action can keep it on the title row on a phone.
 - **`<u-master-detail-layout>`: the detail pane has a header and a footer that stay put.** `slot="detail-header"` and
   `slot="detail-footer"` stand above and below the `detail` slot, which now scrolls alone; an empty one takes no room.
   `detail-label` names the pane (a complementary region). New parts `detail-header`, `detail-body`, `detail-footer`.
