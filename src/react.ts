@@ -225,7 +225,7 @@ declare module 'react' {
       };
       'u-attention-list': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
         label?: string;
-        appearance?: 'rail' | 'breakdown';
+        appearance?: 'rail' | 'breakdown' | 'lead';
         selectable?: boolean;
         selected?: number;
       };

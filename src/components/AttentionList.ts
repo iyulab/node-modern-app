@@ -10,8 +10,8 @@ import { styles } from './AttentionList.styles.js';
 
 type ElementParts = 'host' | 'base' | 'item' | 'rail' | 'title' | 'description' | 'count' | 'action' | 'mix' | 'remark';
 
-/** 모양 — `rail`: 긴급도 띠 · 글 · 건수 · 행동(기본) · `breakdown`: 건수가 앞에 서고 그 건수의 속을 몫 막대로 — 합을 나눠 읽는 줄. */
-export type AttentionAppearance = 'rail' | 'breakdown';
+/** 모양 — `rail`: 긴급도 띠 · 글 · 건수 · 행동(기본) · `breakdown`: 건수가 앞에 서고 그 건수의 속을 몫 막대로 — 합을 나눠 읽는 줄 · `lead`: 건수가 긴급도 색으로 앞에 선다(띠 없음) — 수를 먼저 읽는 목록. */
+export type AttentionAppearance = 'rail' | 'breakdown' | 'lead';
 /** 건수의 한 몫 — 몫 막대의 한 토막. */
 export interface AttentionShare {
   /** 이 몫의 건수. */
@@ -89,7 +89,7 @@ export class AttentionList extends StyledElement<ElementParts> {
   /** 목록 밖의 값은 조용히 기본 모양이 된다 — 개발 모드에서 한 번 알린다(`UElement.enumerated`). */
   static override enumerated = {
     ...super.enumerated,
-    appearance: enumeratedValues<AttentionAppearance>()(['rail', 'breakdown']),
+    appearance: enumeratedValues<AttentionAppearance>()(['rail', 'breakdown', 'lead']),
   };
 
   static styles = [super.styles, styles];

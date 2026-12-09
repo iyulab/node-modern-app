@@ -135,6 +135,21 @@ export const styles = css`
     overflow-wrap: anywhere;
   }
 
+  /* 수를 먼저 읽는 줄 — 건수가 긴급도 색으로 앞에 서고 띠는 그리지 않는다(색은 숫자가 진다). */
+  :host([appearance='lead']) .base {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  :host([appearance='lead']) .item {
+    grid-template-areas: 'count text action';
+  }
+  :host([appearance='lead']) .rail {
+    display: none;
+  }
+  :host([appearance='lead']) .count {
+    min-inline-size: 2.5rem;
+    padding-inline-start: var(--u-space-md, 12px);
+  }
+
   /* 고를 수 있는 줄 — 줄 전체가 단추다. 칸은 그대로 나눠 쓰고(subgrid), 고른 줄은 면으로 선다. */
   :host([selectable]) .item {
     padding-block: 0;
@@ -154,10 +169,11 @@ export const styles = css`
   .item[data-selected] .row {
     background: var(--u-bg-color-hover, #F5F5F5);
   }
-  .item[data-selected] .title {
-    text-decoration: underline;
-    text-decoration-thickness: 0.125rem;
-    text-underline-offset: 0.2em;
+  .item[data-selected] .row {
+    box-shadow: inset var(--u-space-3xs, 2px) 0 0 var(--u-primary-color, #1976D2);
+  }
+  .row .action-cell {
+    padding-inline-end: var(--u-space-sm, 8px);
   }
   .row:focus-visible {
     outline: 0.125rem solid var(--u-primary-color-weak, #2196F3);

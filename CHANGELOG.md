@@ -10,6 +10,7 @@
   where a line has no action; `sharesNote` sets the caption under the bar. The default list is unchanged.
 - **`<u-attention-list selectable>` chooses a line.** Each line becomes one button across the row, `selected` holds the
   chosen index and `item-select` reports a change; the list is one Tab stop and `↑` `↓` `Home` `End` move the selection.
+- **`<u-attention-list appearance="lead">`** puts the count first in the urgency colour and draws no rail.
 - **`<u-stage-flow>` draws piles, lays out as cells and selects in place.** A stage with `groups` shows its count as a
   pile of marks, one per record (`per` for more), each group in its tone — how many wait and how many of them are late.
   `appearance="cells"` puts name, count, picture and a per-stage slot (`stage-N`) in a cell, and `stack-below` turns the

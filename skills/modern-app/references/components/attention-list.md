@@ -30,9 +30,9 @@ rail goes neutral, its text steps back, and it has no action.
 |----------|------|---------|---------|-------------|
 | `items` | `AttentionItem[]` | `[]` | | The lines, most urgent first. Property only |
 | `label` | `string` | `''` | | Accessible name of the list |
-| `selectable` | `boolean` | `false` | ✓ | Each line becomes one button (no action button; the `remark` and a chevron end the line). The chosen line is handled in a detail beside the list. One Tab stop; `↑` `↓` `Home` `End` move the selection |
+| `selectable` | `boolean` | `false` | ✓ | Each line becomes one button (no action button; the `remark` and a chevron end the line). The chosen line is handled in a detail beside the list. One Tab stop; `↑` `↓` `Home` `End` move the selection. The chosen line stands on a tinted surface with an accent edge |
 | `selected` | `number` | `-1` | | Index of the chosen line |
-| `appearance` | `'rail'\|'breakdown'` | `'rail'` | ✓ | `breakdown` reads a total in parts: the count first, a bar of its shares, the text, the action — no rail |
+| `appearance` | `'rail'\|'breakdown'\|'lead'` | `'rail'` | ✓ | `breakdown` reads a total in parts: the count first, a bar of its shares, the text, the action — no rail. `lead` puts the count first in the urgency colour, no rail — a list read by its numbers |
 
 ### `AttentionItem`
 

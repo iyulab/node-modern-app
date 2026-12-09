@@ -69,6 +69,18 @@ describe('u-attention-list — selectable', () => {
     expect(el.shadowRoot!.activeElement).toBeNull();
   });
 
+  it('lead: the count stands first in the urgency colour, without a rail, and the chosen line has an accent edge', async () => {
+    const el = await mount('selectable appearance="lead"');
+    el.selected = 0;
+    await el.updateComplete;
+    const [first, second] = rows(el);
+    expect(box(first.querySelector('.count')!).right).toBeLessThanOrEqual(box(first.querySelector('.text')!).left);
+    expect(getComputedStyle(first.querySelector('.rail')!).display).toBe('none');
+    expect(getComputedStyle(first.querySelector('.count')!).color).not.toBe(getComputedStyle(rows(el)[2].querySelector('.count')!).color);
+    expect(getComputedStyle(first).boxShadow).toContain('inset');
+    expect(getComputedStyle(second).boxShadow).toBe('none');
+  });
+
   it('without selectable the lines are not buttons', async () => {
     const el = await mount('');
     expect(rows(el)).toHaveLength(0);
