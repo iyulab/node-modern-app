@@ -1,5 +1,5 @@
 import { html, nothing } from 'lit';
-import { property, customElement } from 'lit/decorators.js';
+import { property, customElement, state } from 'lit/decorators.js';
 import { formatNumber } from '@iyulab/components/dist/utilities/format.js';
 import '@iyulab/components/dist/components/button/UButton.js';
 import '@iyulab/components/dist/components/icon/UIcon.js';
@@ -104,6 +104,33 @@ export class AttentionList extends StyledElement<ElementParts> {
   @property({ type: Boolean, reflect: true }) selectable = false;
   /** 고른 줄의 자리(0부터). 없으면 `-1`. */
   @property({ type: Number }) selected = -1;
+  /** `breakdown` 에서 요소가 이 폭(px)보다 좁으면 줄이 쌓인다 — 건수 옆에 글, 그 아래 몫 막대, 그 아래 행동. */
+  @property({ type: Number, attribute: 'stack-below' }) stackBelow?: number;
+
+  @state() private stacked = false;
+  private resizeObserver?: ResizeObserver;
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver ??= new ResizeObserver(() => this.measure());
+      this.resizeObserver.observe(this);
+    }
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.resizeObserver?.disconnect();
+  }
+
+  protected willUpdate(): void {
+    this.measure();
+  }
+
+  private measure(): void {
+    this.stacked = this.appearance === 'breakdown' && this.stackBelow !== undefined
+      && this.getBoundingClientRect().width < this.stackBelow;
+  }
 
   /** 줄을 고른다 — 같은 줄이면 알리지 않는다. */
   private select(index: number): void {
@@ -143,7 +170,7 @@ export class AttentionList extends StyledElement<ElementParts> {
 
   render() {
     return html`
-      <ul class="base" part="base" aria-label=${this.label || nothing}>
+      <ul class="base" part="base" ?data-stacked=${this.stacked} aria-label=${this.label || nothing}>
         ${(this.items ?? []).map((item, index) => {
           const idle = !(item.count > 0);
           const tone = idle ? 'neutral' : (item.tone ?? 'neutral');

@@ -228,6 +228,7 @@ declare module 'react' {
         appearance?: 'rail' | 'breakdown' | 'lead';
         selectable?: boolean;
         selected?: number;
+        'stack-below'?: number | string;
       };
       'u-timeline-item': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
         heading?: string;

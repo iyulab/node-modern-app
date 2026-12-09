@@ -106,6 +106,18 @@ export const styles = css`
     font-size: var(--u-text-subtitle-size, 16px);
     color: var(--u-txt-color, #212121);
   }
+  /* 좁은 자리 — 네 칸이 한 줄에 서면 글 칸이 한 글자 폭으로 줄어든다. 건수 옆에 글을 두고 몫 막대와 행동을 그 아래로 내린다. */
+  :host([appearance='breakdown']) .base[data-stacked] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  :host([appearance='breakdown']) .base[data-stacked] .item {
+    grid-template-areas: 'count text' '. mix' '. action';
+    align-items: start;
+    row-gap: var(--u-space-xs, 6px);
+  }
+  :host([appearance='breakdown']) .base[data-stacked] :is(.action-cell, .remark) {
+    justify-self: start;
+  }
   .mix-cell {
     grid-area: mix;
     display: flex;
