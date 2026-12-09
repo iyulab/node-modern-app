@@ -355,7 +355,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
       </a>
 
       <!-- Mobile Header -->
-      <header class="mobile-header" part="mobile-header" ?hidden="${!mobile}">
+      <header class="mobile-header" part="mobile-header" ?hidden="${!mobile || (bar !== nothing && this.config.mobileHeader === false)}">
         ${this.renderLogo()}
         <span class="title">
           <slot name="mobile-title">${this.config.title}</slot>${this.renderTitleBadge()}

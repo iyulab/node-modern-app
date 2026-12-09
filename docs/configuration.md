@@ -227,6 +227,9 @@ interface SidebarLayoutConfig {
   /** The bar at the bottom of the screen on a phone. Off by default. See `docs/layout.md` § "Bottom bar on a phone". */
   mobileBar?: boolean;
 
+  /** Whether a phone keeps the header across the top. `false` leaves it out while the bottom bar is shown. Default `true`. */
+  mobileHeader?: boolean;
+
   styles?: StyleMap<SidebarParts>;
 }
 ```

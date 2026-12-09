@@ -11,6 +11,8 @@
 - **`<u-attention-list selectable>` chooses a line.** Each line becomes one button across the row, `selected` holds the
   chosen index and `item-select` reports a change; the list is one Tab stop and `↑` `↓` `Home` `End` move the selection.
 - **`<u-attention-list appearance="lead">`** puts the count first in the urgency colour and draws no rail.
+- **`mobileHeader: false` on the sidebar layout leaves out the phone's top header while the bottom bar is shown** — the
+  menu button already stands in the bar, so the screen starts at its own title. Without a bar the header stays.
 - **`AttentionItem.trend` draws a short series over a line's closing remark** — small bars in the line's urgency colour,
   scaled to the largest value. The bars are decoration; the `remark` says what they mean.
 - **`<u-attention-list appearance="breakdown" stack-below="480">` stacks in a narrow place.** Below the given width

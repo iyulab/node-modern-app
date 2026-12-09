@@ -192,6 +192,14 @@ export interface SidebarLayoutConfig {
   mobileBar?: boolean;
 
   /**
+   * Whether a phone keeps the header across the top (logo, title, `mobile-actions`). With the bottom bar shown the
+   * menu button already stands there, so `false` gives that strip back to the screen. Without a bar the header holds
+   * the only way to the menu and stays whatever this says.
+   * @default true
+   */
+  mobileHeader?: boolean;
+
+  /**
    * Whether the sidebar may shrink to icons only. `false` keeps it open at every width above the phone — for a menu whose
    * words are the information — and leaves out the button that collapses it. `breakpoints[1]` then has no effect.
    * @default true

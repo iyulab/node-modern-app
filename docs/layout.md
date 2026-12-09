@@ -72,6 +72,9 @@ interface SidebarLayoutConfig {
   /** The bar at the bottom of the screen on a phone. Off by default (see "Bottom bar on a phone"). */
   mobileBar?: boolean;
 
+  /** Whether a phone keeps the header across the top. `false` leaves it out while the bottom bar is shown. Default `true`. */
+  mobileHeader?: boolean;
+
   /** Shell chrome icon source and names. Only the keys you set replace the defaults. */
   icons?: SidebarIconsConfig;
 
@@ -346,6 +349,8 @@ layout: { type: 'sidebar', mobileBar: true, main: [ /* … */ ] }
 - **One declaration.** Icon, count (`app.setNavCount`), count tone, permission and current-page matching are those of the
   menu item. Links inside a `group` usually have no icon of their own; give them one for the
   bar with `mobileBar: { icon: "folder", lib: "lucide" }` — without any, the cell shows the default navigation icon.
+- **The header can go.** With the bar shown, `mobileHeader: false` leaves out the strip across the top (logo, title,
+  `mobile-actions`) and the screen starts at its own title. Without a bar the header stays — it holds the menu button.
 - **The Menu button** replaces the one in the mobile header, and the panel opens between the header and the bar. It is not
   drawn when every item of the menu already stands in the bar (then up to five links do). It shows the sum of the counts of
   the links it hides, in the strongest of their tones — a dot when one of them is a word.

@@ -230,6 +230,18 @@ describe('건수 표지', () => {
     }
   });
 
+  it('mobileHeader: false — 하단 막대가 서 있으면 머리 줄이 없고, 막대가 없으면 머리 줄이 남는다(메뉴로 가는 길)', async () => {
+    const main = ['A', 'B', 'C'].map((l) => link(l));
+    const withBar = await mount('small', { mobileBar: true, mobileHeader: false, main });
+    expect(box($(withBar, '.mobile-header')!).height).toBe(0);
+    expect($(withBar, '.mobile-bar')).not.toBeNull();
+    const kept = await mount('small', { mobileBar: true, main });
+    expect(box($(kept, '.mobile-header')!).height).toBeGreaterThan(0);
+    const noBar = await mount('small', { mobileHeader: false, main });
+    expect(box($(noBar, '.mobile-header')!).height).toBeGreaterThan(0);
+    expect($(noBar, '.mobile-header .toggler')).not.toBeNull();
+  });
+
   it('하단 막대의 메뉴 칸이 막대 밖 링크의 건수를 합친다 — 실행 중에 준 값도', async () => {
     const el = await mount('small', {
       mobileBar: true,

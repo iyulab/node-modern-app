@@ -45,6 +45,9 @@ interface SidebarLayoutConfig {
   /** The bar at the bottom of the screen on a phone. Off by default (see "Bottom bar on a phone"). */
   mobileBar?: boolean;
 
+  /** Whether a phone keeps the header across the top. `false` leaves it out while the bottom bar is shown — the menu button already stands in the bar. Default `true`. */
+  mobileHeader?: boolean;
+
   /** Shell chrome icon source and names — `{ lib?, menu?, close?, sidebarToggle?, overlayClose? }`, only the keys you set replace the defaults. Defaults come from the bundled `internal` set, so the shell needs no network to draw its own toggles; give `lib` **and** the names to point it at your own set. */
   icons?: SidebarIconsConfig;
 
