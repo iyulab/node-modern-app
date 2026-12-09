@@ -1,4 +1,4 @@
-import { html, PropertyValues } from 'lit';
+import { html, nothing, PropertyValues } from 'lit';
 import { property, state, customElement } from 'lit/decorators.js';
 import '@iyulab/components/dist/components/button/UButton.js';
 import '@iyulab/components/dist/components/icon/UIcon.js';
@@ -11,7 +11,7 @@ import { delegate } from '@iyulab/components/dist/utilities/listenInShadow.js';
 import { enumeratedValues } from '@iyulab/components/dist/utilities/enumerated.js';
 import { setCustomState } from '@iyulab/components/dist/utilities/customState.js';
 
-type ElementParts = 'host' | 'master' | 'divider' | 'detail' | 'detail-close';
+type ElementParts = 'host' | 'master' | 'divider' | 'detail' | 'detail-header' | 'detail-body' | 'detail-footer' | 'detail-close';
 
 /** detail 이 서는 쪽(논리값). */
 export type MasterDetailPlacement = 'start' | 'end';
@@ -45,7 +45,11 @@ export type MasterDetailPlacement = 'start' | 'end';
  *   아니라 소비자가 화면마다 바꿀 구조 파라미터이기 때문에 생기는 필연적 차이이지,
  *   `PageHeader`/`GroupBox`/`ActionBar` 의 고정 중단점 관행을 벗어나려는 것이 아니다.
  *
- * 오버라이드: `part`(host·master·divider·detail·detail-close) + slot 치환.
+ * 상세 칸은 세 층이다 — `slot="detail-header"`(붙은 머리) · `slot="detail"`(혼자 스크롤하는 본문) ·
+ * `slot="detail-footer"`(붙은 발, 동작 줄). 머리 · 발은 비우면 자리를 갖지 않는다. 내용이 짧으면 발은 칸 바닥에 선다.
+ * 칸의 이름은 `detail-label` 로 준다(보조 구획 `complementary` 로 읽힌다).
+ *
+ * 오버라이드: `part`(host·master·divider·detail·detail-header·detail-body·detail-footer·detail-close) + slot 치환.
  *
  * detail 슬롯이 채워져 있는 동안 `:state(detail)` 커스텀 상태를 노출한다
  * (`ElementInternals.states`) — 속성으로 반사하지 않는다(`u-select:state(open)` 과 같은 관례).
@@ -83,6 +87,11 @@ export class MasterDetailLayout extends StyledElement<ElementParts> {
    * 동시에 설 자리가 있다.
    */
   @property({ type: Number, attribute: 'overlay-breakpoint' }) overlayBreakpoint = 760;
+
+  /**
+   * 상세 칸의 접근성 이름 — 주면 칸이 이름 있는 보조 구획(`complementary`)으로 읽힌다. 머리 · 본문 · 발이 한 이름 아래 묶인다.
+   */
+  @property({ type: String, attribute: 'detail-label' }) detailLabel = '';
 
   /**
    * 언어 태그 — 이 요소만 문서와 다른 언어로 쓸 때. 비우면 `Locale` 의 활성 로케일.
@@ -140,7 +149,19 @@ export class MasterDetailLayout extends StyledElement<ElementParts> {
    */
   private applyOverlay(width: number): void {
     if (width === 0) return;
-    this.toggleAttribute('overlay', width < this.overlayBreakpoint);
+    const overlay = width < this.overlayBreakpoint;
+    if (overlay === this.overlay) return;
+    this.toggleAttribute('overlay', overlay);
+    // 막을 동작이 없다(판정은 폭이 한다) — 취소 불가.
+    this.fire('overlay-change', { detail: { overlay }, cancelable: false });
+  }
+
+  /**
+   * 지금 좁은 폭 배치인가(자기 폭이 `overlayBreakpoint` 미만) — 호스트의 `overlay` 속성과 같은 값이다. 읽기 전용.
+   * 바뀔 때 `overlay-change` 가 난다. 좁을 때 상세를 다른 그릇(아래 시트 등)에 싣는 화면은 이 값 하나로 가른다.
+   */
+  get overlay(): boolean {
+    return this.hasAttribute('overlay');
   }
 
   disconnectedCallback(): void {
@@ -228,15 +249,20 @@ export class MasterDetailLayout extends StyledElement<ElementParts> {
     return html`
       <div class="master ${this.hasDetail ? 'covered' : ''} ${pane === 'empty' ? 'alone' : ''}" part="master"><slot></slot></div>
       <div class="divider ${pane}" part="divider"></div>
-      <div class="detail ${pane}" part="detail">
+      <div class="detail ${pane}" part="detail"
+        role=${this.detailLabel ? 'complementary' : nothing} aria-label=${this.detailLabel || nothing}>
         <u-button class="detail-close" part="detail-close" appearance="plain"
           aria-label=${getLocaleStrings(this.locale || undefined).detailClose}
           ${delegate('click', this.handleDetailClose)}
         >
           <u-icon lib="internal" name="x"></u-icon>
         </u-button>
-        <slot name="detail" @slotchange=${this.handleDetailSlotChange}></slot>
-        <slot name="detail-placeholder" ?hidden=${this.hasDetail} @slotchange=${this.handlePlaceholderSlotChange}></slot>
+        <div class="detail-header" part="detail-header"><slot name="detail-header"></slot></div>
+        <div class="detail-body" part="detail-body">
+          <slot name="detail" @slotchange=${this.handleDetailSlotChange}></slot>
+          <slot name="detail-placeholder" ?hidden=${this.hasDetail} @slotchange=${this.handlePlaceholderSlotChange}></slot>
+        </div>
+        <div class="detail-footer" part="detail-footer"><slot name="detail-footer"></slot></div>
       </div>
     `;
   }
@@ -262,6 +288,8 @@ function scrollParentOf(el: Element): Element | null {
 export interface MasterDetailLayoutEventMap {
   /** The detail pane's close button was pressed (narrow width, overlay mode). Clearing the `detail` slot is yours. */
   'detail-close': CustomEvent<null>;
+  /** The layout crossed `overlayBreakpoint` — `detail.overlay` is the new state (also the `overlay` property and attribute). */
+  'overlay-change': CustomEvent<{ overlay: boolean }>;
 }
 
 /** Typed listeners for {@link MasterDetailLayoutEventMap} — element-scoped, the DOM's own pattern (`HTMLMediaElementEventMap`). */

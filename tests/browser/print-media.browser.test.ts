@@ -391,6 +391,6 @@ describe('u-master-detail-layout — print: trailing margin of the last block', 
   it('screen is unchanged: the layout stays a flex shell with scrolling panes', async () => {
     await mount(500, true);
     expect(getComputedStyle(md).display).toBe('flex');
-    expect(getComputedStyle(md.shadowRoot!.querySelector('.detail')!).overflow).toBe('auto');
+    expect(getComputedStyle(md.shadowRoot!.querySelector('.detail-body')!).overflow).toBe('auto');
   });
 });

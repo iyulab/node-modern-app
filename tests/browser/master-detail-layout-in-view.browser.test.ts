@@ -62,7 +62,8 @@ describe('u-master-detail-layout — container without a height (the page scroll
     await frames();
     const pane = detailOf(el);
     expect(Math.round(pane.getBoundingClientRect().height)).toBe(scroller.clientHeight);
-    expect(pane.scrollHeight).toBeGreaterThan(pane.clientHeight);
+    const body = pane.querySelector<HTMLElement>('[part="detail-body"]')!;
+    expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
   });
 
   it('honours a top offset set through ::part(detail) — the cap leaves room for it', async () => {
@@ -220,7 +221,8 @@ describe('u-master-detail-layout — container with a height (unchanged shape)',
     await frames();
     const pane = detailOf(el);
     expect(Math.round(pane.getBoundingClientRect().height)).toBe(400);
-    expect(pane.scrollHeight).toBeGreaterThan(pane.clientHeight);
+    const body = pane.querySelector<HTMLElement>('[part="detail-body"]')!;
+    expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
   });
 
   it('covers the whole layout in overlay mode', async () => {

@@ -54,6 +54,40 @@ full overlay above the master pane, with a small close button that fires `detail
 Clearing the detail slot yourself (in response to the event) is what actually dismisses it —
 the component does not own the detail content, so it does not clear it for you.
 
+## Header, body, footer
+
+The detail pane has three layers. `slot="detail-header"` and `slot="detail-footer"` stay put; `slot="detail"` is the
+body and scrolls alone. An empty header or footer takes no room. With a short record the footer stands at the bottom
+of the pane, not under the record — where the pane has a height to fill.
+
+```html
+<u-master-detail-layout detail-size="25rem" detail-label="Order preview">
+  <flex-table …></flex-table>
+  <header slot="detail-header">…title…</header>
+  <div slot="detail">…facts, notes…</div>
+  <u-action-bar slot="detail-footer">…the one action…</u-action-bar>
+</u-master-detail-layout>
+```
+
+`detail-label` names the pane: the three layers are read as one complementary region with that name.
+
+## A different container when narrow
+
+The built-in narrow layout covers the list. When a screen wants something else there — a bottom sheet for a preview
+that is opened by a tap — read the mode from the layout and fill the `detail` slots only when wide:
+
+```ts
+html`<u-master-detail-layout @overlay-change=${(e) => { this.narrow = e.detail.overlay; }}>
+  …list…
+  ${this.narrow ? nothing : html`<div slot="detail">…</div>`}
+</u-master-detail-layout>
+${this.narrow ? html`<u-drawer placement="bottom" closable .open=${this.sheet}>…</u-drawer>` : nothing}`
+```
+
+`overlay-change` fires when the layout crosses `overlayBreakpoint` (also on the first measurement, when that is
+narrow); the `overlay` property holds the current state. One signal — the same self width the layout itself uses — so
+the two containers never disagree.
+
 ## Why `ResizeObserver`, not `@container`
 
 Every other primitive in this package (`u-page-header`, `u-group-box`, `u-action-bar`) folds at
@@ -73,7 +107,7 @@ height) there is nothing to do.
 Put it in a container with no height of its own and `height: 100%` has nothing to resolve against,
 so the panes fall back to their content's height rather than the available space. That renders
 fine — it simply is not the full-height split pane you asked for, and the independent per-pane
-scrolling (`overflow: auto` on `master` and `detail`) only means something once the height is
+scrolling (`overflow: auto` on `master` and on the detail body) only means something once the height is
 constrained.
 
 ```css
@@ -116,7 +150,9 @@ own margin; that is inherent to printing two columns.
 | Name | Description |
 |------|-------------|
 | *(default)* | Master area |
-| `detail` | Detail area — present ⇒ shown, empty ⇒ hidden (the master then takes the whole width) |
+| `detail` | Detail body — present ⇒ the pane is shown, empty ⇒ hidden (the master then takes the whole width). Scrolls alone |
+| `detail-header` | Stays at the top of the detail pane |
+| `detail-footer` | Stays at the bottom of the detail pane — the action row |
 | `detail-placeholder` | Shown in the detail place while `detail` is empty — side by side only |
 
 ## Properties
@@ -127,6 +163,8 @@ own margin; that is inherent to printing two columns.
 | `detailSize` | `string \| undefined` | `undefined` | ✓ | Fixed width of the detail pane (`detail-size`) — the master then fills the rest and `masterSize` is not used |
 | `detailPlacement` | `'start' \| 'end'` | `'end'` | ✓ | Side the detail pane stands on (`detail-placement`) — `start` docks it before the list; logical, so a right-to-left page mirrors it. The narrow-width overlay covers the list from either side |
 | `overlayBreakpoint` | `number` | `760` | | Below this self width in px, detail becomes a full overlay (`overlay-breakpoint`) |
+| `detailLabel` | `string` | `''` | | Accessible name of the detail pane (`detail-label`) — with it the pane is a named complementary region |
+| `overlay` | `(read-only)` | | | `true` below `overlayBreakpoint` — the same value as the host's `overlay` attribute |
 | `locale` | `string` | `''` | | Language tag for the close button's accessible label |
 
 ## Events
@@ -134,6 +172,7 @@ own margin; that is inherent to printing two columns.
 | Event | Detail | Cancelable | Description |
 |-------|--------|------------|--------------|
 | `detail-close` | — | No | Overlay-mode close button clicked. Clear the `detail` slot's content in response — the component does not do this for you |
+| `overlay-change` | `{ overlay: boolean }` | No | The layout crossed `overlayBreakpoint` |
 
 ## Custom States
 
@@ -151,7 +190,10 @@ u-master-detail-layout:state(detail)::part(master) { border-inline-end: 0; }
 |------|-------------|
 | `master` | Master pane |
 | `divider` | Hairline between panes — hidden when there's no detail, or in overlay mode |
-| `detail` | Detail pane |
+| `detail` | Detail pane — the sticky box that holds the three layers; it does not scroll |
+| `detail-header` | Header layer |
+| `detail-body` | Body layer — the scroller |
+| `detail-footer` | Footer layer |
 | `detail-close` | Overlay-mode close button — hidden outside overlay mode |
 
 ## CSS Custom Properties

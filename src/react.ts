@@ -242,6 +242,7 @@ declare module 'react' {
         'detail-size'?: string;
         'detail-placement'?: 'start' | 'end';
         'overlay-breakpoint'?: number | string;
+        'detail-label'?: string;
         locale?: string;
       };
       'u-side-panel': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {

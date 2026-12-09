@@ -87,6 +87,20 @@ export const styles = css`
     min-height: min(100%, var(--_detail-max, 100%));
     max-height: var(--_detail-max, none);
     box-sizing: border-box;
+    /* 세 층 — 머리와 발은 제 높이로 붙고 본문만 스크롤한다. 내용이 짧으면 본문이 늘어 발이 칸 바닥에 선다. */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .detail-header,
+  .detail-footer {
+    flex: none;
+    min-width: 0;
+  }
+  .detail-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
     overflow: auto;
   }
   .detail.empty {
@@ -157,6 +171,9 @@ export const styles = css`
     :host([overlay]) .detail {
       overflow: visible;
     }
+    .detail-body {
+      overflow: visible;
+    }
     :host(:not(:state(detail))) .master {
       overflow: visible;
     }
@@ -169,7 +186,9 @@ export const styles = css`
     :host([overlay]) .master.covered {
       display: none;
     }
+    /* 한 판만 찍힐 때는 세 층의 flex 도 걷는다 — 본문 끝의 여백이 칸 밖으로 접혀야 한다(위 설명). */
     :host([overlay]) .detail {
+      display: block;
       margin-inline-start: 0;
       max-height: none;
       box-shadow: none;
@@ -180,6 +199,7 @@ export const styles = css`
       align-self: stretch;
       min-height: 0;
       max-height: none;
+      overflow: visible;
     }
   }
 `;

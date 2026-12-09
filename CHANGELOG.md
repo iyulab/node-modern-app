@@ -4,6 +4,11 @@
 
 ### Added
 
+- **`<u-master-detail-layout>`: the detail pane has a header and a footer that stay put.** `slot="detail-header"` and
+  `slot="detail-footer"` stand above and below the `detail` slot, which now scrolls alone; an empty one takes no room.
+  `detail-label` names the pane (a complementary region). New parts `detail-header`, `detail-body`, `detail-footer`.
+- **`<u-master-detail-layout>` tells when it turns narrow**: the `overlay-change` event (`detail.overlay`) and the
+  read-only `overlay` property, for screens that put the detail in another container below the breakpoint.
 - **`<u-attention-list appearance="breakdown">` reads a total in parts.** The count stands first, a bar beside it shows
   the count's shares (`shares`, each with a tone and a label written under the bar), then what it is and the action. An
   `action` without `href` is done in place and fires `item-action`; `busy` shows it running, and `remark` writes a word
@@ -36,6 +41,9 @@
 
 ### Changed
 
+- **`<u-master-detail-layout>`: the scroller of the detail pane is `::part(detail-body)`, not `::part(detail)`.** The
+  pane is the sticky box around the three layers. A rule that set `overflow` or scroll padding on `::part(detail)`
+  moves to `::part(detail-body)`; `top` stays on `::part(detail)`.
 - **`<u-stage-flow appearance="cells">` as rows puts a stage's slot beside its second line**, above the pile — it sat
   under the pile. A row now reads name, then description and slot, then the pile; the wide layout is unchanged.
 - **A collapsed group in an open sidebar writes its whole count.** The sum of the links inside was cut to `99+` there as well as on the icon rail; the open sidebar has the row's width, so it now writes the number in full, grouped for the document's language (`1,020`). The icon rail and the phone's bottom bar still shorten it.
