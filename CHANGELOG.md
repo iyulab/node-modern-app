@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`<u-action-bar docked>` — a page's action bar on the edge of the content area.** It sticks to the bottom edge of the
+  scrolling area and reaches its sides, so on a phone it sits directly above the bottom navigation instead of floating
+  inside the page's padding; its content lines up with the page's. `u-sidebar-layout` tells the page how much padding
+  its content area has (`--u-page-inset-block-end`, `--u-page-inset-inline-start`, `--u-page-inset-inline-end`).
+  `sticky` is unchanged.
+
 ### Changed
 
 - **Runtime dependency range follows the current minor release** (`i18next` `^27.2.11`). No behaviour change.

@@ -355,6 +355,9 @@ layout: { type: 'sidebar', mobileBar: true, main: [ /* … */ ] }
 - **Toasts stand above it.** While the bar is at the bottom of the screen the shell sets `--u-viewport-inset-bottom` on
   `<html>` to its height, and toasts at a `bottom-*` position keep clear of it (`@iyulab/components` 3.11). The mobile
   header does the same for `top-*` toasts with `--u-viewport-inset-top`, with or without a bar.
+- **A page's own action bar stands on the bar's edge.** `<u-action-bar docked>` as the last element of a page reaches the
+  sides of the content area and its bottom edge, directly above the bar. The shell tells the page how much padding the
+  content area has (`--u-page-inset-block-end`, `--u-page-inset-inline-start`, `--u-page-inset-inline-end`), at every width.
 - **Places to go, not actions.** «New order» is not a menu item, so it does not stand in the bar. Put it in the page as a
   `position: sticky` button at the bottom — it stays above the bar without knowing its height — or, when every screen offers
   it, in `slot="actions"`.

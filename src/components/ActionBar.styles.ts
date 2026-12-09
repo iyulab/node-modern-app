@@ -81,4 +81,27 @@ export const styles = css`
   :host([sticky]) .base {
     border-top: 1px solid var(--u-border-color-weak, #EEEEEE);
   }
+
+  /* 붙박이 — 스크롤 상자의 아래 가장자리에 붙고 좌우 끝까지 닿는다. 셸이 알려 준 안쪽 여백만큼 되돌린다
+     (--u-page-inset-*). 위의 음수 마진 금지는 «여백을 가정하는 것» 을 막은 것이고, 여기서는 여백의 주인이 값을 말해 준다.
+     셸 밖(값 없음 = 0)에서는 sticky 와 같은 자리에 선다.
+     되돌리는 일은 호스트가 아니라 섀도 안 .base 가 한다(호스트의 여백은 문서 전역 리셋에 진다). 호스트는 여백 안쪽
+     아래(bottom: 0)에 붙고, .base 가 아래 여백만큼 내려가 그려진다 — 스크롤 중에도 끝에서도 같은 자리이고, 끝에서는
+     그 여백이 마지막 내용과 줄 사이에 남는다. 내리는 것은 상대 배치다(transform 은 줄 안 단추가 띄우는 것의 기준
+     상자를 바꾼다). 호스트의 원래 자리는 비어 있으므로 누름을 받지 않는다. */
+  :host([docked]) {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    pointer-events: none;
+  }
+  :host([docked]) .base {
+    position: relative;
+    inset-block-start: var(--u-page-inset-block-end, 0px);
+    margin-inline: calc(-1 * var(--u-page-inset-inline-start, 0px)) calc(-1 * var(--u-page-inset-inline-end, 0px));
+    padding-inline: max(var(--action-bar-padding-inline, 0px), var(--u-page-inset-inline-start, 0px)) max(var(--action-bar-padding-inline, 0px), var(--u-page-inset-inline-end, 0px));
+    background-color: var(--u-panel-bg-color, #FFFFFF);
+    border-top: 1px solid var(--u-border-color-weak, #EEEEEE);
+    pointer-events: auto;
+  }
 `;

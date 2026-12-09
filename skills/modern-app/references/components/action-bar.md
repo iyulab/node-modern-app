@@ -31,6 +31,7 @@ rather than negative margins (the bar cannot know its parent's padding).
 | Property | Type | Default | Reflect | Description |
 |----------|------|---------|---------|-------------|
 | `sticky` | `boolean` | `false` | ✓ | Pin to the bottom of the scroll container |
+| `docked` | `boolean` | `false` | ✓ | Stand on the bottom edge of the scrolling area and reach its sides. Put it last in the page |
 
 ## CSS Parts
 
@@ -48,10 +49,24 @@ The host only takes its place in the layout. Padding, borders and spacing live o
 | Property | Description |
 |----------|-------------|
 | `--u-bg-color` | Background when `sticky` |
+| `--u-panel-bg-color` | Background when `docked` |
+| `--u-page-inset-block-end`, `--u-page-inset-inline-start`, `--u-page-inset-inline-end` | Padding of the scrolling area that `docked` takes back — set by `u-sidebar-layout` |
 | `--u-border-color-weak` | Top border when `sticky` |
 | `--u-space-sm` | Gap between actions within a group |
 | `--u-space-md` | Host and sticky-mode vertical padding |
 | `--action-bar-padding-inline` | Inline padding (default `0`) — the sheet inset for a footer that runs edge to edge |
+
+`docked` is for the one action a screen is about, most of all on a phone: inside `u-sidebar-layout` the bar sits
+directly above the bottom navigation, edge to edge, and its content lines up with the page's. The shell tells it how
+much padding to take back (`--u-page-inset-block-end`, `--u-page-inset-inline-start`, `--u-page-inset-inline-end`);
+without a shell those are 0 and it stands where `sticky` does.
+
+```html
+<u-action-bar docked>
+  <u-button color="primary" size="lg" style="flex: 1">Assign 130</u-button>
+  <u-button appearance="outlined" size="lg" aria-label="Tell the customer">…</u-button>
+</u-action-bar>
+```
 
 ⚠ `sticky` adds **vertical** padding only. It deliberately does not stretch to the container
 edges with negative margins — that would assume the parent has exactly that much horizontal

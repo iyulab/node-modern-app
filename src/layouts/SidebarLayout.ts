@@ -298,6 +298,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     super.updated(changed);
     this.observeMainSize();
     this.observeMobileChrome();
+    this.syncPageInsets();
     if (changed.has('hasOverlay')) {
       setCustomState(this.internals, 'overlay', this.hasOverlay);
       if (this.hasOverlay) {
@@ -898,9 +899,31 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     if (this.mainSizeObserver || typeof ResizeObserver === 'undefined') return;
     const main = this.shadowRoot?.querySelector<HTMLElement>('.main');
     if (!main) return;
-    this.mainSizeObserver = new ResizeObserver(() => this.syncMainTabStop());
+    this.mainSizeObserver = new ResizeObserver(() => {
+      this.syncMainTabStop();
+      this.syncPageInsets();
+    });
     this.mainSizeObserver.observe(main);
     this.observeContentSize();
+  }
+
+  /**
+   * 본문 스크롤 상자의 안쪽 여백을 그 안의 화면에 알린다(`--u-page-inset-block-end` · `-inline-start` · `-inline-end`) —
+   * 스크롤 상자의 가장자리까지 닿아야 하는 것(`u-action-bar docked`)이 그만큼을 되돌린다. 화면은 셸의 여백을 알 수 없고
+   * (`--app-main-padding` 은 축약 한 값이라 CSS 로 쪼갤 수 없다) 셸만 안다. 값이 같으면 쓰지 않는다.
+   */
+  private syncPageInsets(): void {
+    const main = this.shadowRoot?.querySelector<HTMLElement>('.main');
+    if (!main) return;
+    const computed = getComputedStyle(main);
+    const insets = {
+      '--u-page-inset-block-end': computed.paddingBlockEnd,
+      '--u-page-inset-inline-start': computed.paddingInlineStart,
+      '--u-page-inset-inline-end': computed.paddingInlineEnd,
+    };
+    for (const [name, value] of Object.entries(insets)) {
+      if (main.style.getPropertyValue(name) !== value) main.style.setProperty(name, value);
+    }
   }
 
   /** 머리 줄과 하단 막대의 높이를 따라간다 — 패널이 그 사이에 선다. 막대는 설정 · 상태에 따라 생기고 사라지므로 그때마다 다시 건다. */

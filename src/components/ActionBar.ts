@@ -43,6 +43,13 @@ export class ActionBar extends StyledElement<ElementParts> {
   @property({ type: Boolean, reflect: true }) sticky = false;
 
   /**
+   * Sticks to the bottom edge of the scrolling area and reaches its sides — the bar stands on the edge, not inside the
+   * page's padding. Inside `u-sidebar-layout` the shell says how much padding to take back; elsewhere it stands where
+   * `sticky` does. Put it last in the page's content.
+   */
+  @property({ type: Boolean, reflect: true }) docked = false;
+
+  /**
    * 위험 액션 슬롯 배정 상태.
    * ★CSS `:has()` 로는 알 수 없다 — `<slot>` 자신이 자식이라 항상 참이다
    * (`internals/slotted.ts` 참조). 빈 래퍼가 남으면 주 액션이 가운데로 밀린다.
