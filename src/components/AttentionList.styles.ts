@@ -184,6 +184,33 @@ export const styles = css`
     padding-inline-start: var(--u-space-md, 12px);
   }
 
+  /* 좁은 자리의 lead — 앞머리 칸이 글 칸을 한 낱말 폭으로 줄인다. 건수(말과 막대)를 위에 한 줄로, 글을 그 아래 온 폭으로. */
+  :host([appearance='lead']) .base[data-stacked] {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  :host([appearance='lead']) .base[data-stacked] .item {
+    grid-template-areas: 'count action' 'text action';
+    row-gap: var(--u-space-3xs, 2px);
+  }
+  :host([appearance='lead']) .base[data-stacked] .count {
+    display: flex;
+    align-items: center;
+    gap: var(--u-space-sm, 8px);
+    min-inline-size: 0;
+    text-align: start;
+  }
+  :host([appearance='lead']) .base[data-stacked] .text {
+    padding-inline-start: var(--u-space-md, 12px);
+  }
+  :host([appearance='lead']) .base[data-stacked] .level {
+    flex: 0 0 4rem;
+    margin: 0;
+  }
+  /* 고르는 줄의 끝말은 옆 상세가 말한다 — 좁은 자리에서는 화살표만 남긴다. */
+  :host([appearance='lead'][selectable]) .base[data-stacked] .end {
+    display: none;
+  }
+
   /* 고를 수 있는 줄 — 줄 전체가 단추다. 칸은 그대로 나눠 쓰고(subgrid), 고른 줄은 면으로 선다. */
   :host([selectable]) .item {
     padding-block: 0;
@@ -204,6 +231,7 @@ export const styles = css`
     background: var(--u-bg-color-hover, #F5F5F5);
   }
   .item[data-selected] .row {
+    background: var(--attention-selected-bg, var(--u-bg-color-hover, #F5F5F5));
     box-shadow: inset var(--u-space-3xs, 2px) 0 0 var(--u-primary-color, #1976D2);
   }
   .row .action-cell {

@@ -4,11 +4,14 @@
 
 ### Added
 
+- **`<u-attention-list>`: `--attention-selected-bg`** — the surface of the selected line (default: the hover surface).
 - **`bindKeys(map, options?)`** — screen-level keys (`j`/`k`, `a`, `/`) in one call, with the guards written once:
   plain keys stay out of fields, IME composition and already-handled events. Returns the unbind function.
 - **`<u-attention-list>` reads as a work queue.** An item's `group` stands consecutive lines under a head (name and
   line count) that sticks while the list scrolls; `measure` writes words where the count stands ("9 days over"); `level`
-  (`0`–`1`) draws a thin bar under it in the urgency colour. The measure is written in its line's urgency colour. New parts `group`, `level`. Lists without them are unchanged.
+  (`0`–`1`) draws a thin bar under it in the urgency colour. The measure is written in its line's urgency colour.
+- **`<u-attention-list appearance="lead" stack-below>`** — below that width the count (or the measure and its bar) takes
+  a line of its own and the text runs under it at full width. A selectable line drops its remark there and keeps the chevron. `stack-below` did nothing in `lead` before. New parts `group`, `level`. Lists without them are unchanged.
 - **`<u-timeline time-position="start">` stands the times in a column before the rail** — a dated log read down its
   dates. The column is `--app-timeline-time-width` wide (`4.5em`); the default (`inline`) is unchanged.
 - **`<u-page-header>`: `--page-header-fold` moves the width at which the actions drop under the title** (`640px`).

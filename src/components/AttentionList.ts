@@ -93,6 +93,7 @@ export interface AttentionItem {
  * @event item-action - `href` 없는 행동을 눌렀다(`{ index, item }`)
  * @event item-select - `selectable` 에서 고른 줄이 바뀌었다(`{ index, item }`)
  * @cssprop --attention-mix-width - 몫 막대 칸의 폭(기본 `7.5rem`)
+ * @cssprop --attention-selected-bg - 고른 줄의 면(기본 hover 면)
  */
 @customElement('u-attention-list')
 // eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- typed event listeners (the DOM's own `HTMLMediaElementEventMap` pattern): the merged addEventListener/removeEventListener overloads
@@ -115,7 +116,7 @@ export class AttentionList extends StyledElement<ElementParts> {
   @property({ type: Boolean, reflect: true }) selectable = false;
   /** 고른 줄의 자리(0부터). 없으면 `-1`. */
   @property({ type: Number }) selected = -1;
-  /** `breakdown` 에서 요소가 이 폭(px)보다 좁으면 줄이 쌓인다 — 건수 옆에 글, 그 아래 몫 막대, 그 아래 행동. */
+  /** `breakdown` · `lead` 에서 요소가 이 폭(px)보다 좁으면 줄이 쌓인다 — `breakdown`: 건수 옆에 글, 그 아래 몫 막대, 그 아래 행동 · `lead`: 건수(또는 말과 막대)가 위, 글이 그 아래 온 폭으로. */
   @property({ type: Number, attribute: 'stack-below' }) stackBelow?: number;
 
   @state() private stacked = false;
@@ -150,7 +151,7 @@ export class AttentionList extends StyledElement<ElementParts> {
   }
 
   private measure(): void {
-    this.stacked = this.appearance === 'breakdown' && this.stackBelow !== undefined
+    this.stacked = this.appearance !== 'rail' && this.stackBelow !== undefined
       && this.getBoundingClientRect().width < this.stackBelow;
   }
 

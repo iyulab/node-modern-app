@@ -80,6 +80,17 @@ describe('u-attention-list — groups, measure, level', () => {
     expect(all(el, '.count')[0].hasAttribute('data-measure')).toBe(false);
   });
 
+  it('the selected line takes --attention-selected-bg when the page gives one', async () => {
+    const el = await mount();
+    el.selected = 2;
+    await el.updateComplete;
+    const row = () => getComputedStyle(all(el, '.item[data-selected] .row')[0]).backgroundColor;
+    const before = row();
+    el.style.setProperty('--attention-selected-bg', 'rgb(1, 2, 3)');
+    expect(before).not.toBe('rgb(1, 2, 3)');
+    expect(row()).toBe('rgb(1, 2, 3)');
+  });
+
   it('arrow keys walk the lines across groups, and the index counts from the first line of the list', async () => {
     const el = await mount();
     const seen: number[] = [];
@@ -121,5 +132,28 @@ describe('u-attention-list — groups, measure, level', () => {
     expect(chosen.map((t) => t.textContent)).toEqual(['Approve checkout']);
     expect(document.activeElement).toBe(el);
     expect((el.shadowRoot!.activeElement as HTMLElement | null)?.textContent ?? '').toContain('Approve checkout');
+  });
+});
+
+describe('u-attention-list — lead, stacked when narrow', () => {
+  it('below stack-below the measure and its bar take a line of their own and the text runs under them at full width', async () => {
+    const el = await mount(ITEMS, 'selectable appearance="lead" stack-below="480"', 'width:330px');
+    const row = all(el, '.item')[0];
+    const [count, text, bar, chev] = ['.count', '.text', '.level', '.chevron'].map((s) => row.querySelector(s)!);
+    expect(box(count).bottom).toBeLessThanOrEqual(box(text).top + 0.5);
+    expect(Math.abs(box(count).left - box(text).left)).toBeLessThanOrEqual(13);
+    // The bar stands beside the words, not under them.
+    expect(box(bar).left).toBeGreaterThan(box(count).left + 40);
+    expect(box(text).right).toBeLessThanOrEqual(box(chev).left);
+    expect(box(text).width).toBeGreaterThan(240);
+  });
+
+  it('at or above stack-below, and without it, the measure stays in its own column before the text', async () => {
+    for (const attrs of ['selectable appearance="lead" stack-below="480"', 'selectable appearance="lead"']) {
+      const el = await mount(ITEMS, attrs, attrs.includes('stack') ? 'width:560px' : 'width:330px');
+      const row = all(el, '.item')[0];
+      expect(box(row.querySelector('.count')!).right).toBeLessThanOrEqual(box(row.querySelector('.text')!).left);
+      document.body.innerHTML = '';
+    }
   });
 });
