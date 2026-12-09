@@ -26,4 +26,8 @@ export { AttentionList } from './components/AttentionList.js';
 export type { AttentionItem, AttentionTone } from './components/AttentionList.js';
 export type { WizardStep, WizardStepState, WizardStepChangeDetail, WizardEventMap } from './components/Wizard.js';
 
+// Screen-level keys with the typing guards written once.
+export { bindKeys } from './keys.js';
+export type { KeyHandler, KeyBindingOptions } from './keys.js';
+
 export default app;

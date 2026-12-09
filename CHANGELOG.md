@@ -4,6 +4,8 @@
 
 ### Added
 
+- **`bindKeys(map, options?)`** — screen-level keys (`j`/`k`, `a`, `/`) in one call, with the guards written once:
+  plain keys stay out of fields, IME composition and already-handled events. Returns the unbind function.
 - **`<u-attention-list>` reads as a work queue.** An item's `group` stands consecutive lines under a head (name and
   line count) that sticks while the list scrolls; `measure` writes words where the count stands ("9 days over"); `level`
   (`0`–`1`) draws a thin bar under it in the urgency colour. New parts `group`, `level`. Lists without them are unchanged.

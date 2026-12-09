@@ -413,3 +413,27 @@ interface AuthGateUnavailableContext {
 | `user` | `unknown` | Authenticated user when the `auth` boot gate is used; `undefined` if unauthenticated or unused |
 | `theme` | `Theme` (static) | Theme utility — `get()`, `set()`, `resolved()`, `accent()`, `isInitialized`. Branch on `resolved()` (always `'light'` or `'dark'`), not `get()`, which can be `'system'` |
 | `i18n` | `i18next` | Raw i18next instance |
+
+## `bindKeys(map, options?)`
+
+Screen-level keys (`j`/`k` through a list, `a` to act, `/` to search) bound in one call. Returns the function that
+unbinds — call it when the screen leaves.
+
+```ts
+import { bindKeys } from '@iyulab/modern-app';
+
+connectedCallback() {
+  super.connectedCallback();
+  this.unbind = bindKeys({ j: () => this.move(1), k: () => this.move(-1), a: () => this.act(), '/': () => this.search.focus() },
+    { when: () => !this.loading });
+}
+disconnectedCallback() { super.disconnectedCallback(); this.unbind?.(); }
+```
+
+- Keys are written like `CommandsConfig.shortcut`: `'j'`, `'shift+x'`, `'mod+enter'`, `'escape'`, `'/'`.
+- A plain key is left alone while the person types (input, textarea, select, contenteditable), during IME composition,
+  with an unlisted modifier held, and when something else already prevented the event. A key written with
+  `mod`/`ctrl`/`meta` also works from inside a field.
+- A symbol (`'?'`, `'/'`) matches by the character, whatever Shift it took on that keyboard.
+- The handler runs with the default action already prevented.
+- `options.target` — where to listen (default `document`). `options.when` — return `false` to leave keys alone.
