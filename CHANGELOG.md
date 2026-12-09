@@ -5,6 +5,9 @@
 ### Added
 
 - **`<u-attention-list>`: `--attention-selected-bg`** — the surface of the selected line (default: the hover surface).
+- **`<u-master-detail-layout detail-fit="master">`** — the detail pane is never taller than the list: a long record
+  scrolls in the pane's body and its footer stands at the list's bottom edge. `--detail-min-height` (default `20rem`)
+  is the floor beside a very short list. The default (`content`) is unchanged.
 - **`bindKeys(map, options?)`** — screen-level keys (`j`/`k`, `a`, `/`) in one call, with the guards written once:
   plain keys stay out of fields, IME composition and already-handled events. Returns the unbind function.
 - **`<u-attention-list>` reads as a work queue.** An item's `group` stands consecutive lines under a head (name and

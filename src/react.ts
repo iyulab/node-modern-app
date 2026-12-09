@@ -244,6 +244,7 @@ declare module 'react' {
         'master-size'?: string;
         'detail-size'?: string;
         'detail-placement'?: 'start' | 'end';
+        'detail-fit'?: 'content' | 'master';
         'overlay-breakpoint'?: number | string;
         'detail-label'?: string;
         locale?: string;

@@ -15,6 +15,8 @@ type ElementParts = 'host' | 'master' | 'divider' | 'detail' | 'detail-header' |
 
 /** detail 이 서는 쪽(논리값). */
 export type MasterDetailPlacement = 'start' | 'end';
+/** detail 칸의 높이 — `content`: 제 내용만큼 · `master`: 목록의 높이를 넘지 않는다. */
+export type MasterDetailFit = 'content' | 'master';
 
 /**
  * master›detail 반응형 split-pane 셸.
@@ -63,6 +65,7 @@ export class MasterDetailLayout extends StyledElement<ElementParts> {
   static override enumerated = {
     ...super.enumerated,
     detailPlacement: enumeratedValues<MasterDetailPlacement>()(['start', 'end']),
+    detailFit: enumeratedValues<MasterDetailFit>()(['content', 'master']),
   };
 
   /** master 영역의 고정 폭(CSS 길이). detail 은 나머지 공간을 채운다. detail 이 비면 master 가 전부 쓴다. */
@@ -80,6 +83,13 @@ export class MasterDetailLayout extends StyledElement<ElementParts> {
    * 오버레이는 어느 쪽이든 master 전체를 덮는다.
    */
   @property({ type: String, attribute: 'detail-placement', reflect: true }) detailPlacement: MasterDetailPlacement = 'end';
+
+  /**
+   * detail 칸의 높이 — `content`(기본 · 제 내용만큼, 보이는 높이에서 멈춘다)나 `master`(목록의 높이를 넘지 않는다:
+   * 내용이 길면 본문이 스크롤하고 발이 목록의 바닥에 선다 — 목록이 보이면 상세의 주 동작도 보인다). 목록이 아주 짧을 때의
+   * 바닥 높이는 `--detail-min-height`(기본 `20rem`). 오버레이(좁은 화면)에서는 뜻이 없다.
+   */
+  @property({ type: String, attribute: 'detail-fit', reflect: true }) detailFit: MasterDetailFit = 'content';
 
   /**
    * 이 값(px, 자기 폭 기준) 미만이면 detail 이 전체 오버레이로 전환된다.

@@ -162,6 +162,7 @@ own margin; that is inherent to printing two columns.
 | `masterSize` | `string` | `'22rem'` | | Fixed width of the master pane, a CSS length (`master-size`) |
 | `detailSize` | `string \| undefined` | `undefined` | ✓ | Fixed width of the detail pane (`detail-size`) — the master then fills the rest and `masterSize` is not used |
 | `detailPlacement` | `'start' \| 'end'` | `'end'` | ✓ | Side the detail pane stands on (`detail-placement`) — `start` docks it before the list; logical, so a right-to-left page mirrors it. The narrow-width overlay covers the list from either side |
+| `detailFit` | `'content' \| 'master'` | `'content'` | ✓ | Height of the detail pane (`detail-fit`) — `content`: as tall as what it holds, capped at the visible height; `master`: never taller than the list — a long record scrolls in the body and the footer stands at the list's bottom edge, so the pane's action is in view whenever the list is. `--detail-min-height` (default `20rem`) is its floor beside a very short list |
 | `overlayBreakpoint` | `number` | `760` | | Below this self width in px, detail becomes a full overlay (`overlay-breakpoint`) |
 | `detailLabel` | `string` | `''` | | Accessible name of the detail pane (`detail-label`) — with it the pane is a named complementary region |
 | `overlay` | `(read-only)` | | | `true` below `overlayBreakpoint` — the same value as the host's `overlay` attribute |

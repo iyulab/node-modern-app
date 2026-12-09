@@ -92,6 +92,13 @@ export const styles = css`
     flex-direction: column;
     overflow: hidden;
   }
+  /* detail-fit="master": 칸이 줄 높이를 정하지 않는다(contain: size) — 목록이 정한 높이까지 늘고(stretch), 넘치는 내용은 본문이 스크롤한다. */
+  :host([detail-fit='master']:not([overlay])) .detail {
+    align-self: stretch;
+    contain: size;
+    contain-intrinsic-block-size: var(--detail-min-height, 20rem);
+    min-height: 0;
+  }
   .detail-header,
   .detail-footer {
     flex: none;
