@@ -30,6 +30,7 @@ rail goes neutral, its text steps back, and it has no action.
 |----------|------|---------|---------|-------------|
 | `items` | `AttentionItem[]` | `[]` | | The lines, most urgent first. Property only |
 | `label` | `string` | `''` | | Accessible name of the list |
+| `appearance` | `'rail'\|'breakdown'` | `'rail'` | ✓ | `breakdown` reads a total in parts: the count first, a bar of its shares, the text, the action — no rail |
 
 ### `AttentionItem`
 
@@ -40,7 +41,23 @@ rail goes neutral, its text steps back, and it has no action.
 | `count` | `number` | How many. Formatted for the active locale. `0` makes the line idle |
 | `tone` | `'negative'\|'warning'\|'info'\|'neutral'` | `negative` already wrong (late) · `warning` about to be · `info` to check · `neutral` for reference |
 | `href` | `string` | Where the action goes |
-| `action` | `string` | The action's name ("Open", "Reconcile"); with `href`, draws the button |
+| `action` | `string` | The action's name ("Open", "Reconcile"); with `href`, draws a link button. Without `href` it is done in place: pressing it fires `item-action` |
+| `shares` | `AttentionShare[]` | The count in parts `{ count, tone?, label? }` — in `breakdown`, a bar whose pieces are sized by their counts, with the labelled parts written under it |
+| `sharesNote` | `string` | The caption under the share bar. Defaults to the labelled shares with their counts; set it for the case with none ("Nothing urgent") |
+| `remark` | `string` | Text at the end of a line that has no action ("Waiting") |
+| `busy` | `boolean` | The in-place action is running — its button shows progress and does not fire again |
+
+## Events
+
+| Event | Detail | Description |
+|-------|--------|-------------|
+| `item-action` | `{ index, item }` | An action without `href` was pressed |
+
+## CSS custom properties
+
+| Property | Default | Description |
+|----------|---------|-------------|
+| `--attention-mix-width` | `7.5rem` | Width of the share bar column (`breakdown`) |
 
 ## CSS parts
 
@@ -53,3 +70,5 @@ rail goes neutral, its text steps back, and it has no action.
 | `description` | Why |
 | `count` | How many |
 | `action` | The action button (`u-button`) |
+| `mix` | The share bar (`breakdown`) |
+| `remark` | The text at the end of a line without an action |

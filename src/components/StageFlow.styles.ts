@@ -296,7 +296,7 @@ export const styles = css`
     margin-block: var(--u-space-xs, 6px) 0;
   }
   :host([appearance='cells']) .base[data-stacked] .pile {
-    --unit-chart-mark-size: 6px;
+    --unit-chart-mark-size: var(--u-space-xs, 6px);
     block-size: auto;
   }
   :host([appearance='cells']) .base[data-stacked] .item[data-selected] .stage {

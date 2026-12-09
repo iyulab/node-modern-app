@@ -84,6 +84,57 @@ export const styles = css`
     --_tone: var(--u-info-color, #1976D2);
   }
 
+  .remark {
+    font-size: var(--u-text-caption-size, 12px);
+    font-weight: var(--u-text-caption-weight, 400);
+    color: var(--u-txt-color-weaker, #757575);
+  }
+
+  /* 나눠 읽는 줄 — 건수가 앞에 서고, 그 옆 몫 막대가 건수의 속을 보인다. 띠는 그리지 않는다(색은 막대가 진다). */
+  :host([appearance='breakdown']) .base {
+    grid-template-columns: auto var(--attention-mix-width, 7.5rem) minmax(0, 1fr) auto;
+  }
+  :host([appearance='breakdown']) .item {
+    grid-template-areas: 'count mix text action';
+    padding-block: var(--u-space-sm, 8px);
+  }
+  :host([appearance='breakdown']) .rail {
+    display: none;
+  }
+  :host([appearance='breakdown']) .count {
+    min-inline-size: 2.25rem;
+    font-size: var(--u-text-subtitle-size, 16px);
+    color: var(--u-txt-color, #212121);
+  }
+  .mix-cell {
+    grid-area: mix;
+    display: flex;
+    flex-direction: column;
+    gap: var(--u-space-3xs, 2px);
+    min-width: 0;
+  }
+  .mix {
+    display: flex;
+    block-size: 0.5rem;
+    border-radius: var(--u-radius-sm, 3px);
+    overflow: hidden;
+    background: var(--u-bg-color-active, #EEEEEE);
+  }
+  .share {
+    flex: 0 0 0;
+    background: color-mix(in srgb, var(--u-txt-color, #212121) 24%, transparent);
+  }
+  .share[data-tone='info'] { background: var(--u-info-color, #1976D2); }
+  .share[data-tone='success'] { background: var(--u-success-color, #2E7D32); }
+  .share[data-tone='warning'] { background: var(--u-warning-color, #FDD835); }
+  .share[data-tone='danger'] { background: var(--u-danger-color, #D32F2F); }
+  .mix-note {
+    font-size: var(--u-text-overline-size, 11px);
+    line-height: var(--u-text-overline-leading, 1.45);
+    color: var(--u-txt-color-weaker, #757575);
+    overflow-wrap: anywhere;
+  }
+
   /* 할 일이 없는 줄 — 남지만 물러선다: «없음» 도 사실이다. */
   .item[data-idle] .title,
   .item[data-idle] .count {

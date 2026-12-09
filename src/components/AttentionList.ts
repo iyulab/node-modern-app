@@ -2,11 +2,31 @@ import { html, nothing } from 'lit';
 import { property, customElement } from 'lit/decorators.js';
 import { formatNumber } from '@iyulab/components/dist/utilities/format.js';
 import '@iyulab/components/dist/components/button/UButton.js';
+import { enumeratedValues } from '@iyulab/components/dist/utilities/enumerated.js';
 
 import { StyledElement } from '../internals/StyledElement.js';
 import { styles } from './AttentionList.styles.js';
 
-type ElementParts = 'host' | 'base' | 'item' | 'rail' | 'title' | 'description' | 'count' | 'action';
+type ElementParts = 'host' | 'base' | 'item' | 'rail' | 'title' | 'description' | 'count' | 'action' | 'mix' | 'remark';
+
+/** 모양 — `rail`: 긴급도 띠 · 글 · 건수 · 행동(기본) · `breakdown`: 건수가 앞에 서고 그 건수의 속을 몫 막대로 — 합을 나눠 읽는 줄. */
+export type AttentionAppearance = 'rail' | 'breakdown';
+/** 건수의 한 몫 — 몫 막대의 한 토막. */
+export interface AttentionShare {
+  /** 이 몫의 건수. */
+  count: number;
+  /** 토막의 색. 없으면 중립. */
+  tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+  /** 막대 아래와 이름에 건수와 함께 적는 이름. 없으면 토막만 그린다. */
+  label?: string;
+}
+/** `item-action` 의 내용. */
+export interface AttentionActionDetail {
+  /** 줄의 자리(0부터). */
+  index: number;
+  /** 그 줄. */
+  item: AttentionItem;
+}
 
 /** 줄의 긴급도 — `negative` 지금 어긋남(지연) · `warning` 곧 어긋남(임박) · `info` 확인할 것 · `neutral` 참고. */
 export type AttentionTone = 'negative' | 'warning' | 'info' | 'neutral';
@@ -23,8 +43,16 @@ export interface AttentionItem {
   tone?: AttentionTone;
   /** 행동이 갈 곳. `action` 과 함께 주면 줄 끝에 그 버튼을 그린다. */
   href?: string;
-  /** 행동 이름(예: «처리하기», «대조하기»). */
+  /** 행동 이름(예: «처리하기», «대조하기»). `href` 없이 주면 그 자리에서 하는 행동이다 — 누르면 `item-action` 이 난다. */
   action?: string;
+  /** 건수를 몫으로 가른 것 — `breakdown` 모양에서 건수 옆 몫 막대가 된다. */
+  shares?: AttentionShare[];
+  /** 몫 막대 아래의 글. 없으면 이름 있는 몫을 건수와 함께 적는다 — 적을 몫이 없을 때의 말(예: «급한 것 없음»)을 여기에. */
+  sharesNote?: string;
+  /** 행동이 없는 줄의 끝에 적는 말(예: «기다리는 중»). */
+  remark?: string;
+  /** 그 자리 행동이 진행 중이다 — 버튼이 돌고 다시 눌리지 않는다. */
+  busy?: boolean;
 }
 
 /**
@@ -48,25 +76,57 @@ export interface AttentionItem {
  * @csspart description - 왜 · 기준
  * @csspart count - 건수
  * @csspart action - 행동 버튼(`u-button`)
+ * @csspart mix - 몫 막대(`breakdown`)
+ * @csspart remark - 행동이 없는 줄의 끝말
+ * @event item-action - `href` 없는 행동을 눌렀다(`{ index, item }`)
+ * @cssprop --attention-mix-width - 몫 막대 칸의 폭(기본 `7.5rem`)
  */
 @customElement('u-attention-list')
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- typed event listeners (the DOM's own `HTMLMediaElementEventMap` pattern): the merged addEventListener/removeEventListener overloads
 export class AttentionList extends StyledElement<ElementParts> {
+  /** 목록 밖의 값은 조용히 기본 모양이 된다 — 개발 모드에서 한 번 알린다(`UElement.enumerated`). */
+  static override enumerated = {
+    ...super.enumerated,
+    appearance: enumeratedValues<AttentionAppearance>()(['rail', 'breakdown']),
+  };
+
   static styles = [super.styles, styles];
 
+  /** 모양. */
+  @property({ type: String, reflect: true }) appearance: AttentionAppearance = 'rail';
   /** 줄들 — 급한 것부터. 속성으로만 준다. */
   @property({ attribute: false }) items: AttentionItem[] = [];
   /** 목록의 접근 가능한 이름(예: `'사람이 봐야 하는 것'`). */
   @property({ type: String }) label = '';
 
+  private act(index: number, item: AttentionItem): void {
+    if (item.busy) return;
+    this.fire<AttentionActionDetail>('item-action', { detail: { index, item }, cancelable: false });
+  }
+
+  /** 몫 막대 — 토막의 폭이 몫의 비율이고, 아래에 이름 있는 몫을 적는다. 보조기기에는 그 글이 간다. */
+  private renderMix(item: AttentionItem) {
+    const shares = (item.shares ?? []).filter((s) => s.count > 0);
+    const named = item.sharesNote ?? shares.filter((s) => s.label).map((s) => `${s.label} ${formatNumber(s.count)}`).join(' · ');
+    return html`
+      <span class="mix-cell">
+        ${shares.length ? html`<span class="mix" part="mix" aria-hidden="true">${shares.map((s) =>
+          html`<span class="share" data-tone=${s.tone ?? 'neutral'} style="flex-grow:${s.count}"></span>`)}</span>` : nothing}
+        ${named ? html`<span class="mix-note">${named}</span>` : nothing}
+      </span>
+    `;
+  }
+
   render() {
     return html`
       <ul class="base" part="base" aria-label=${this.label || nothing}>
-        ${(this.items ?? []).map((item) => {
+        ${(this.items ?? []).map((item, index) => {
           const idle = !(item.count > 0);
           const tone = idle ? 'neutral' : (item.tone ?? 'neutral');
           return html`
             <li class="item" part="item" data-tone=${tone} ?data-idle=${idle}>
               <span class="rail" part="rail" aria-hidden="true"></span>
+              ${this.appearance === 'breakdown' ? this.renderMix(item) : nothing}
               <span class="text">
                 <span class="title" part="title">${item.title}</span>
                 ${item.description ? html`<span class="description" part="description">${item.description}</span>` : nothing}
@@ -75,7 +135,10 @@ export class AttentionList extends StyledElement<ElementParts> {
               <span class="action-cell">
                 ${!idle && item.href && item.action
                   ? html`<u-button part="action" appearance="outlined" size="sm" href=${item.href}>${item.action}</u-button>`
-                  : nothing}
+                  : !idle && item.action
+                    ? html`<u-button part="action" appearance="outlined" size="sm" ?loading=${!!item.busy}
+                        @click=${() => this.act(index, item)}>${item.action}</u-button>`
+                    : item.remark ? html`<span class="remark" part="remark">${item.remark}</span>` : nothing}
               </span>
             </li>
           `;
@@ -83,6 +146,23 @@ export class AttentionList extends StyledElement<ElementParts> {
       </ul>
     `;
   }
+}
+
+/** Events `<u-attention-list>` dispatches — bubbling and composed. */
+export interface AttentionListEventMap {
+  /** An action without `href` was pressed. */
+  'item-action': CustomEvent<AttentionActionDetail>;
+}
+
+/** Typed listeners for {@link AttentionListEventMap} — element-scoped, the DOM's own pattern (`HTMLMediaElementEventMap`). */
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- typed event listeners (the DOM's own `HTMLMediaElementEventMap` pattern): the merged addEventListener/removeEventListener overloads
+export interface AttentionList {
+  addEventListener<K extends keyof AttentionListEventMap>(type: K, listener: (this: AttentionList, ev: AttentionListEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
+  addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: AttentionList, ev: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
+  addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+  removeEventListener<K extends keyof AttentionListEventMap>(type: K, listener: (this: AttentionList, ev: AttentionListEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
+  removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: AttentionList, ev: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
+  removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
 }
 
 declare global {

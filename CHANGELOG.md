@@ -4,6 +4,10 @@
 
 ### Added
 
+- **`<u-attention-list appearance="breakdown">` reads a total in parts.** The count stands first, a bar beside it shows
+  the count's shares (`shares`, each with a tone and a label written under the bar), then what it is and the action. An
+  `action` without `href` is done in place and fires `item-action`; `busy` shows it running, and `remark` writes a word
+  where a line has no action; `sharesNote` sets the caption under the bar. The default list is unchanged.
 - **`<u-stage-flow>` draws piles, lays out as cells and selects in place.** A stage with `groups` shows its count as a
   pile of marks, one per record (`per` for more), each group in its tone — how many wait and how many of them are late.
   `appearance="cells"` puts name, count, picture and a per-stage slot (`stage-N`) in a cell, and `stack-below` turns the

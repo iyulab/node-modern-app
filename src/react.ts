@@ -6,6 +6,7 @@ import type { WizardEventMap } from './components/Wizard.js';
 import { StageFlow as StageFlowElement } from './components/StageFlow.js';
 import type { StageFlowEventMap } from './components/StageFlow.js';
 import { AttentionList as AttentionListElement } from './components/AttentionList.js';
+import type { AttentionListEventMap } from './components/AttentionList.js';
 import type { GroupBoxLevel } from './components/GroupBox.js';
 import type { EmptyStateVariant } from './components/EmptyState.js';
 import type { TimelineItemColor } from './components/TimelineItem.js';
@@ -128,6 +129,9 @@ export const AttentionList = createComponent({
   react: React,
   tagName: 'u-attention-list',
   elementClass: AttentionListElement,
+  events: {
+    onItemAction: 'item-action' as EventName<AttentionListEventMap['item-action']>,
+  },
 });
 
 export type AttentionListProps = React.ComponentProps<typeof AttentionList>;
@@ -220,6 +224,7 @@ declare module 'react' {
       };
       'u-attention-list': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
         label?: string;
+        appearance?: 'rail' | 'breakdown';
       };
       'u-timeline-item': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
         heading?: string;
