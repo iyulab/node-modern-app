@@ -8,7 +8,7 @@ import { enumeratedValues } from '@iyulab/components/dist/utilities/enumerated.j
 import { StyledElement } from '../internals/StyledElement.js';
 import { styles } from './AttentionList.styles.js';
 
-type ElementParts = 'host' | 'base' | 'item' | 'rail' | 'title' | 'description' | 'count' | 'action' | 'mix' | 'remark' | 'trend';
+type ElementParts = 'host' | 'base' | 'item' | 'rail' | 'title' | 'description' | 'count' | 'action' | 'mix' | 'remark' | 'trend' | 'group' | 'level';
 
 /** 모양 — `rail`: 긴급도 띠 · 글 · 건수 · 행동(기본) · `breakdown`: 건수가 앞에 서고 그 건수의 속을 몫 막대로 — 합을 나눠 읽는 줄 · `lead`: 건수가 긴급도 색으로 앞에 선다(띠 없음) — 수를 먼저 읽는 목록. */
 export type AttentionAppearance = 'rail' | 'breakdown' | 'lead';
@@ -56,6 +56,12 @@ export interface AttentionItem {
   trend?: number[];
   /** 그 자리 행동이 진행 중이다 — 버튼이 돌고 다시 눌리지 않는다. */
   busy?: boolean;
+  /** 묶음 이름(예: «Overdue»). 같은 이름이 이어진 줄들이 한 머리(이름 + 줄 수) 아래 선다 — 머리는 스크롤에 붙는다. */
+  group?: string;
+  /** 건수 자리에 적는 말(예: «9 days over», «Due 17:00») — 얼마나 급한지를 수 대신 말로. `count` 는 그대로 «할 일이 있는가» 를 가른다. */
+  measure?: string;
+  /** `0`–`1`: 건수(또는 `measure`) 아래의 가는 막대 — 허락된 시간이 얼마나 찼는가. 긴급도 색. 뜻은 글이 말한다(막대는 읽어 주지 않는다). */
+  level?: number;
 }
 
 /**
@@ -82,6 +88,8 @@ export interface AttentionItem {
  * @csspart mix - 몫 막대(`breakdown`)
  * @csspart remark - 행동이 없는 줄의 끝말
  * @csspart trend - 끝말 위의 작은 막대들
+ * @csspart group - 묶음 머리(이름 + 줄 수)
+ * @csspart level - 건수 아래의 가는 막대
  * @event item-action - `href` 없는 행동을 눌렀다(`{ index, item }`)
  * @event item-select - `selectable` 에서 고른 줄이 바뀌었다(`{ index, item }`)
  * @cssprop --attention-mix-width - 몫 막대 칸의 폭(기본 `7.5rem`)
@@ -126,8 +134,19 @@ export class AttentionList extends StyledElement<ElementParts> {
     this.resizeObserver?.disconnect();
   }
 
+  /** 다시 그리기 직전에 초점이 줄 위에 있었는가 — 그 줄이 사라져도 초점은 목록에 남아야 한다. */
+  private heldFocus = false;
+
   protected willUpdate(): void {
     this.measure();
+    this.heldFocus = Boolean((this.renderRoot as ShadowRoot | undefined)?.activeElement?.closest?.('button.row'));
+  }
+
+  protected updated(): void {
+    // 고른 줄을 처리해 목록에서 빼면 그 단추가 사라진다 — 초점을 문서로 흘리지 않고 지금 Tab 이 닿는 줄(고른 줄)로 옮긴다.
+    if (this.heldFocus && !(this.renderRoot as ShadowRoot).activeElement) {
+      this.renderRoot.querySelector<HTMLElement>('button.row[tabindex="0"]')?.focus();
+    }
   }
 
   private measure(): void {
@@ -185,54 +204,94 @@ export class AttentionList extends StyledElement<ElementParts> {
     `;
   }
 
+  /** 건수 칸 — 수, 또는 그 자리의 말(`measure`), 그 아래 가는 막대(`level`). */
+  private renderCount(item: AttentionItem) {
+    const level = typeof item.level === 'number' ? Math.max(0, Math.min(1, item.level)) : undefined;
+    return html`
+      <span class="count" part="count" ?data-measure=${item.measure !== undefined}>
+        ${item.measure ?? formatNumber(item.count)}
+        ${level === undefined ? nothing : html`<span class="level" part="level" aria-hidden="true" style="--_level:${level}"></span>`}
+      </span>
+    `;
+  }
+
+  private renderItem(item: AttentionItem, index: number) {
+    const idle = !(item.count > 0);
+    const tone = idle ? 'neutral' : (item.tone ?? 'neutral');
+    const text = html`
+      <span class="text">
+        <span class="title" part="title">${item.title}</span>
+        ${item.description ? html`<span class="description" part="description">${item.description}</span>` : nothing}
+      </span>
+    `;
+    if (this.selectable) {
+      const on = index === this.selected;
+      const tabbable = on || (this.selected < 0 && index === 0) || (this.selected >= (this.items?.length ?? 0) && index === 0);
+      return html`
+        <li class="item" part="item" data-tone=${tone} ?data-idle=${idle} ?data-selected=${on}>
+          <button class="row" type="button" aria-pressed=${on ? 'true' : 'false'} tabindex=${tabbable ? 0 : -1}
+            @click=${() => this.select(index)} @keydown=${(e: KeyboardEvent) => this.onKey(e, index)}>
+            <span class="rail" part="rail" aria-hidden="true"></span>
+            ${this.appearance === 'breakdown' ? this.renderMix(item) : nothing}
+            ${text}
+            ${this.renderCount(item)}
+            <span class="action-cell">
+              ${this.renderEnd(item)}
+              <u-icon class="chevron" lib="internal" name="chevron-right" aria-hidden="true"></u-icon>
+            </span>
+          </button>
+        </li>
+      `;
+    }
+    return html`
+      <li class="item" part="item" data-tone=${tone} ?data-idle=${idle}>
+        <span class="rail" part="rail" aria-hidden="true"></span>
+        ${this.appearance === 'breakdown' ? this.renderMix(item) : nothing}
+        ${text}
+        ${this.renderCount(item)}
+        <span class="action-cell">
+          ${!idle && item.href && item.action
+            ? html`<u-button part="action" appearance="outlined" size="sm" href=${item.href}>${item.action}</u-button>`
+            : !idle && item.action
+              ? html`<u-button part="action" appearance="outlined" size="sm" ?loading=${!!item.busy}
+                  @click=${() => this.act(index, item)}>${item.action}</u-button>`
+              : this.renderEnd(item)}
+        </span>
+      </li>
+    `;
+  }
+
   render() {
+    const items = this.items ?? [];
+    if (!items.some((item) => item.group)) {
+      return html`
+        <ul class="base" part="base" ?data-stacked=${this.stacked} aria-label=${this.label || nothing}>
+          ${items.map((item, index) => this.renderItem(item, index))}
+        </ul>
+      `;
+    }
+    // 같은 이름이 이어진 줄들이 한 묶음 — 줄의 자리(index)는 묶음과 무관하게 처음부터 센다.
+    const groups: { name: string; from: number; rows: AttentionItem[] }[] = [];
+    items.forEach((item, index) => {
+      const name = item.group ?? '';
+      const last = groups[groups.length - 1];
+      if (last && last.name === name) last.rows.push(item);
+      else groups.push({ name, from: index, rows: [item] });
+    });
     return html`
       <ul class="base" part="base" ?data-stacked=${this.stacked} aria-label=${this.label || nothing}>
-        ${(this.items ?? []).map((item, index) => {
-          const idle = !(item.count > 0);
-          const tone = idle ? 'neutral' : (item.tone ?? 'neutral');
-          if (this.selectable) {
-            const on = index === this.selected;
-            const tabbable = on || (this.selected < 0 && index === 0) || (this.selected >= (this.items?.length ?? 0) && index === 0);
-            return html`
-              <li class="item" part="item" data-tone=${tone} ?data-idle=${idle} ?data-selected=${on}>
-                <button class="row" type="button" aria-pressed=${on ? 'true' : 'false'} tabindex=${tabbable ? 0 : -1}
-                  @click=${() => this.select(index)} @keydown=${(e: KeyboardEvent) => this.onKey(e, index)}>
-                  <span class="rail" part="rail" aria-hidden="true"></span>
-                  ${this.appearance === 'breakdown' ? this.renderMix(item) : nothing}
-                  <span class="text">
-                    <span class="title" part="title">${item.title}</span>
-                    ${item.description ? html`<span class="description" part="description">${item.description}</span>` : nothing}
-                  </span>
-                  <span class="count" part="count">${formatNumber(item.count)}</span>
-                  <span class="action-cell">
-                    ${this.renderEnd(item)}
-                    <u-icon class="chevron" lib="internal" name="chevron-right" aria-hidden="true"></u-icon>
-                  </span>
-                </button>
-              </li>
-            `;
-          }
-          return html`
-            <li class="item" part="item" data-tone=${tone} ?data-idle=${idle}>
-              <span class="rail" part="rail" aria-hidden="true"></span>
-              ${this.appearance === 'breakdown' ? this.renderMix(item) : nothing}
-              <span class="text">
-                <span class="title" part="title">${item.title}</span>
-                ${item.description ? html`<span class="description" part="description">${item.description}</span>` : nothing}
-              </span>
-              <span class="count" part="count">${formatNumber(item.count)}</span>
-              <span class="action-cell">
-                ${!idle && item.href && item.action
-                  ? html`<u-button part="action" appearance="outlined" size="sm" href=${item.href}>${item.action}</u-button>`
-                  : !idle && item.action
-                    ? html`<u-button part="action" appearance="outlined" size="sm" ?loading=${!!item.busy}
-                        @click=${() => this.act(index, item)}>${item.action}</u-button>`
-                    : this.renderEnd(item)}
-              </span>
-            </li>
-          `;
-        })}
+        ${groups.map((g, gi) => html`
+          <li class="group">
+            ${g.name ? html`
+              <div class="group-head" part="group" id="group-${gi}">
+                <span class="group-name">${g.name}</span>
+                <span class="group-count">${formatNumber(g.rows.length)}</span>
+              </div>` : nothing}
+            <ul class="group-items" aria-labelledby=${g.name ? `group-${gi}` : nothing}>
+              ${g.rows.map((item, k) => this.renderItem(item, g.from + k))}
+            </ul>
+          </li>
+        `)}
       </ul>
     `;
   }

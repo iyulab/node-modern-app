@@ -50,6 +50,21 @@ rail goes neutral, its text steps back, and it has no action.
 | `remark` | `string` | Text at the end of a line that has no action ("Waiting") |
 | `trend` | `number[]` | A short series drawn as small bars over the `remark`, in the line's urgency colour and scaled to the largest value. Decoration — the `remark` says what it means |
 | `busy` | `boolean` | The in-place action is running — its button shows progress and does not fire again |
+| `group` | `string` | Lines with the same `group`, one after another, stand under one head: the name and how many lines. The head sticks to the top of whatever scrolls the list. `index` in events still counts from the first line of the whole list |
+| `measure` | `string` | Words in the count's place ("9 days over", "Due 17:00") — how urgent, said in words and at text size. `count` still decides whether the line is idle |
+| `level` | `number` | `0`–`1`: a thin bar under the count or `measure`, filled that far in the urgency colour — how much of the allowed time has gone. Decoration; the words say it |
+
+**A work queue.** With `selectable`, `appearance="lead"`, `group`, `measure` and `level` the list reads by urgency:
+headed groups ("Overdue", "Due today"), each line led by how long it has waited. Handle the chosen line in a detail
+beside the list; when it is done, give `items` without it — `selected` is an index, so the next line is chosen already,
+and keyboard focus moves to it rather than falling out of the list.
+
+```html
+<u-attention-list selectable appearance="lead" label="To do" .selected=${0} .items=${[
+  { group: 'Overdue', title: 'Returns overdue from Procurement', count: 5, tone: 'negative', measure: '9 days over', level: 1, remark: 'Send reminders' },
+  { group: 'Due today', title: 'Approve checkout of 3 records', count: 3, tone: 'warning', measure: '2 h waiting', level: 0.66, remark: 'Approve' },
+]}></u-attention-list>
+```
 
 ## Events
 
@@ -78,3 +93,5 @@ rail goes neutral, its text steps back, and it has no action.
 | `mix` | The share bar (`breakdown`) |
 | `remark` | The text at the end of a line without an action |
 | `trend` | The small bars over the remark |
+| `group` | A group's head — its name and line count |
+| `level` | The thin bar under the count or measure |

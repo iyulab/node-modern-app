@@ -4,6 +4,9 @@
 
 ### Added
 
+- **`<u-attention-list>` reads as a work queue.** An item's `group` stands consecutive lines under a head (name and
+  line count) that sticks while the list scrolls; `measure` writes words where the count stands ("9 days over"); `level`
+  (`0`–`1`) draws a thin bar under it in the urgency colour. New parts `group`, `level`. Lists without them are unchanged.
 - **`<u-timeline time-position="start">` stands the times in a column before the rail** — a dated log read down its
   dates. The column is `--app-timeline-time-width` wide (`4.5em`); the default (`inline`) is unchanged.
 - **`<u-page-header>`: `--page-header-fold` moves the width at which the actions drop under the title** (`640px`).
@@ -52,6 +55,11 @@
   under the pile. A row now reads name, then description and slot, then the pile; the wide layout is unchanged.
 - **A collapsed group in an open sidebar writes its whole count.** The sum of the links inside was cut to `99+` there as well as on the icon rail; the open sidebar has the row's width, so it now writes the number in full, grouped for the document's language (`1,020`). The icon rail and the phone's bottom bar still shorten it.
 - **Runtime dependency range follows the current minor release** (`i18next` `^27.2.11`). No behaviour change.
+
+### Fixed
+
+- **`<u-attention-list selectable>` keeps keyboard focus when the focused line is taken out of `items`** — focus moves
+  to the line now chosen instead of falling to the document.
 
 ## [0.69.0] - 2026-12-09
 

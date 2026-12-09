@@ -219,6 +219,61 @@ export const styles = css`
     color: var(--u-txt-color-weaker, #757575);
   }
 
+  /* 묶음 — 같은 이름의 줄들이 한 머리 아래. 칸은 그대로 나눠 쓴다(subgrid). 머리는 스크롤하는 조상에 붙는다. */
+  .group,
+  .group-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .group-head {
+    grid-column: 1 / -1;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    gap: var(--u-space-sm, 8px);
+    padding: var(--u-space-xs, 6px) var(--u-space-md, 12px);
+    background: var(--u-bg-color-raised, #FAFAFA);
+    border-block: 1px solid var(--u-border-color-weak, #EEEEEE);
+    font-size: var(--u-text-caption-size, 12px);
+    line-height: var(--u-text-caption-leading, 1.5);
+  }
+  .group:first-child .group-head {
+    border-block-start: 0;
+  }
+  .group-name {
+    font-weight: var(--u-text-subtitle-weight, 600);
+    color: var(--u-txt-color, #212121);
+  }
+  .group-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--u-txt-color-weak, #616161);
+  }
+
+  /* 건수 자리의 말 — 수의 크기가 아니라 글의 크기로, 앞에서부터 읽힌다. */
+  .count[data-measure] {
+    font-size: var(--u-text-label-size, 13px);
+    font-weight: var(--u-text-label-weight, 600);
+    line-height: var(--u-text-label-leading, 1.5);
+    text-align: start;
+  }
+  /* 가는 막대 — 얼마나 찼는가. */
+  .level {
+    display: block;
+    block-size: var(--u-space-3xs, 2px);
+    margin-block-start: var(--u-space-2xs, 4px);
+    border-radius: var(--u-radius-pill, 9999px);
+    background: linear-gradient(to right, var(--_tone, var(--u-txt-color-weaker, #757575)) calc(var(--_level, 0) * 100%), var(--u-border-color-weak, #EEEEEE) 0);
+  }
+  :host(:dir(rtl)) .level {
+    background: linear-gradient(to left, var(--_tone, var(--u-txt-color-weaker, #757575)) calc(var(--_level, 0) * 100%), var(--u-border-color-weak, #EEEEEE) 0);
+  }
+
   /* 할 일이 없는 줄 — 남지만 물러선다: «없음» 도 사실이다. */
   .item[data-idle] .title,
   .item[data-idle] .count {
