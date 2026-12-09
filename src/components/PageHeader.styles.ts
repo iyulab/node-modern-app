@@ -49,6 +49,21 @@ export const styles = css`
     color: var(--u-txt-color, #212121);
   }
 
+  /* 로딩 — 제목과 부제 자리의 뼈대. 높이는 그 글의 줄 상자와 같아 자료가 오면 머리가 움직이지 않는다. */
+  .title-bar {
+    display: block;
+    /* 길이는 em 이다 — 제목 줄은 내용 폭으로 줄어드는 상자라 % 는 0 이 된다. */
+    inline-size: 9em;
+    max-inline-size: 100%;
+    block-size: calc(1em * var(--u-text-display-leading, 1.4));
+  }
+  .subtitle-bar {
+    display: block;
+    inline-size: min(36em, 80%);
+    block-size: calc(var(--u-text-body-size, 14px) * var(--u-text-body-leading, 1.6));
+    margin: var(--u-space-2xs, 4px) 0 0;
+  }
+
   .subtitle {
     margin: var(--u-space-2xs, 4px) 0 0;
     font-size: var(--u-text-body-size, 14px);

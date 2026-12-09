@@ -1,6 +1,8 @@
 import { html, nothing, type PropertyValues } from 'lit';
 import { property, state, customElement } from 'lit/decorators.js';
 
+import '@iyulab/components/dist/components/skeleton/USkeleton.js';
+
 import { StyledElement } from '../internals/StyledElement.js';
 import { getLocaleStrings } from '../internals/locale.js';
 import { slotHasContent } from '../internals/slotted.js';
@@ -58,6 +60,12 @@ export class PageHeader extends StyledElement<ElementParts> {
   @property({ type: String, attribute: 'back-label' }) backLabel = '';
   /** 언어 태그 — 이 요소만 문서와 다른 언어로 쓸 때. 비우면 `Locale` 의 활성 로케일. */
   @property({ type: String }) locale = '';
+  /**
+   * The page is still fetching what the header says: the title, the status and the subtitle are drawn as placeholder
+   * bars and the heading is marked busy. The eyebrow and the actions stay — they do not wait for the record.
+   * A `title` given while loading is the heading's name for assistive technology; without one it says the page is loading.
+   */
+  @property({ type: Boolean, reflect: true }) loading = false;
 
   /**
    * 슬롯 배정 상태. ★CSS 로는 알 수 없다 — `<slot>` 자신이 자식이라 `:has(*)` 가
@@ -128,17 +136,21 @@ export class PageHeader extends StyledElement<ElementParts> {
             >${this.eyebrow ?? nothing}</slot>
           </div>
           <div class="title-row">
-            <h1 class="title" part="title">${this.title}</h1>
-            <span class="status ${this.hasStatus ? '' : 'empty'}" part="status">
+            ${this.loading
+              ? html`<h1 class="title" part="title" aria-busy="true" aria-label=${this.title || strings.pageLoading}><u-skeleton class="title-bar" aria-hidden="true"></u-skeleton></h1>`
+              : html`<h1 class="title" part="title">${this.title}</h1>`}
+            <span class="status ${this.hasStatus && !this.loading ? '' : 'empty'}" part="status">
               <slot name="status"
                 @slotchange=${(e: Event) => (this.hasStatus = slotHasContent(e.target as HTMLSlotElement))}
               ></slot>
             </span>
           </div>
-          ${this.subtitle
-            ? html`<p class="subtitle ${this.folds && !this.subtitleOpen ? 'fold' : ''}" part="subtitle">${this.subtitle}</p>`
-            : nothing}
-          ${this.subtitle && this.subtitleCut
+          ${this.loading
+            ? html`<u-skeleton class="subtitle-bar" aria-hidden="true"></u-skeleton>`
+            : this.subtitle
+              ? html`<p class="subtitle ${this.folds && !this.subtitleOpen ? 'fold' : ''}" part="subtitle">${this.subtitle}</p>`
+              : nothing}
+          ${!this.loading && this.subtitle && this.subtitleCut
             ? html`<button class="subtitle-toggle" part="subtitle-toggle" type="button"
                 aria-expanded=${String(this.subtitleOpen)}
                 @click=${() => { this.subtitleOpen = !this.subtitleOpen; }}

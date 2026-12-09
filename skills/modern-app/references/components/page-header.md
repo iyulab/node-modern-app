@@ -34,6 +34,7 @@ screens nobody opens.
 | `back` | `string` | — | | Back-link href; renders a back affordance before the title |
 | `backLabel` | `string` | `''` | | Back-link text (`back-label`). Empty falls back to the locale registry, then English |
 | `locale` | `string` | `''` | | Locale tag override for built-in strings |
+| `loading` | `boolean` | `false` | ✓ | The page is still fetching: the title and the subtitle are placeholder bars of the same height, the status is hidden, the heading is marked busy. The eyebrow and the actions stay |
 
 ## CSS Parts
 

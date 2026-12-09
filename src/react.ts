@@ -242,6 +242,7 @@ declare module 'react' {
         back?: string;
         'back-label'?: string;
         locale?: string;
+        loading?: boolean;
       };
     }
   }

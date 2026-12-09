@@ -9,6 +9,9 @@
   inside the page's padding; its content lines up with the page's. `u-sidebar-layout` tells the page how much padding
   its content area has (`--u-page-inset-block-end`, `--u-page-inset-inline-start`, `--u-page-inset-inline-end`).
   `sticky` is unchanged.
+- **`<u-page-header loading>`.** While a page fetches its record the title and the subtitle are placeholder bars of the
+  same height (the header does not move when the data arrives), the status is hidden, and the heading stays a level-1
+  heading marked busy — named by `title` if one is given. The eyebrow and the actions stay.
 
 ### Changed
 
