@@ -56,6 +56,9 @@
 
 ### Changed
 
+- **Needs `@iyulab/components` 3.12.0 or later** (peer `>=3.12.0`) — `<u-stage-flow>` draws its piles with
+  `u-unit-chart`, new in that release.
+
 - **`<u-master-detail-layout>`: the scroller of the detail pane is `::part(detail-body)`, not `::part(detail)`.** The
   pane is the sticky box around the three layers. A rule that set `overflow` or scroll padding on `::part(detail)`
   moves to `::part(detail-body)`; `top` stays on `::part(detail)`.
