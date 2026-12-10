@@ -12,7 +12,9 @@ export const styles = css`
     align-items: flex-start;
     gap: var(--u-space-md, 12px);
     flex-wrap: wrap;
-    margin-bottom: var(--u-space-2xl, 24px);
+    /* 머리 아래 간격 — 머리를 섹션 간격(gap)을 가진 세로 흐름 안에 두는 테마는 0 을 주어 간격을 한 규칙이 갖게 한다
+       (여백과 gap 이 더해지면 둘 다의 합이 된다). */
+    margin-bottom: var(--app-page-header-gap, var(--u-space-2xl, 24px));
   }
 
   /* 좁을 때(자기 폭 640px 미만): 액션이 제목 아래로 내려가고 **왼쪽 정렬**로 폭을 채운다.
@@ -57,15 +59,18 @@ export const styles = css`
     max-inline-size: 100%;
     block-size: calc(1em * var(--u-text-display-leading, 1.4));
   }
+  /* 부제의 줄 길이 — 넓은 화면에서 한 줄이 폭 끝까지 가면 읽는 눈이 다음 줄을 놓친다. 뼈대도 같은 한도 안에 선다
+     (자료가 와도 머리가 움직이지 않게). */
   .subtitle-bar {
     display: block;
-    inline-size: min(36em, 80%);
+    inline-size: min(36em, 80%, var(--app-page-header-subtitle-measure, 100%));
     block-size: calc(var(--u-text-body-size, 14px) * var(--u-text-body-leading, 1.6));
     margin: var(--u-space-2xs, 4px) 0 0;
   }
 
   .subtitle {
     margin: var(--u-space-2xs, 4px) 0 0;
+    max-inline-size: var(--app-page-header-subtitle-measure, 100%);
     font-size: var(--u-text-body-size, 14px);
     font-weight: var(--u-text-body-weight, 400);
     line-height: var(--u-text-body-leading, 1.6);

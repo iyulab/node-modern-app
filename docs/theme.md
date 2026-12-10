@@ -116,6 +116,8 @@ optional** — when unset it derives from a role token, so an app that only sets
 | `--app-mobile-bar-active-bg` | `color-mix(--u-primary-color 18%, transparent)` | Pill behind the current screen's icon |
 | `--app-main-padding` | `32px` | Padding around the routed page. The page itself sits on `--u-canvas-bg-color` (the application background), so cards and tables on it keep `--u-bg-color` as their face |
 | `--app-page-header-subtitle-lines` | `none` | Lines a `u-page-header` narrower than 640px keeps of its subtitle, with a button for the rest when text is cut. Set it once on the app root, e.g. `2` |
+| `--app-page-header-gap` | `--u-space-2xl` | Space below a `u-page-header` (24px by default). Set it to `0` where the header sits in a column spaced by `gap` — the margin and the gap would add up |
+| `--app-page-header-subtitle-measure` | `100%` | Longest line of a `u-page-header` subtitle, e.g. `72ch`; the loading bar stays inside it |
 | `--app-sidebar-item-radius` | `8px` | Corner radius of a navigation item — links, group headers and buttons alike |
 | `--app-sidebar-item-gap` | `12px` | Gap between a navigation item's icon and label — links, group headers and buttons alike |
 | `--app-sidebar-item-padding` | `8px 12px` | Padding of a navigation item — links, group headers and buttons alike |

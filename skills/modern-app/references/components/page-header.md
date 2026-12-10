@@ -60,6 +60,8 @@ The host only takes its place in the layout. Padding, borders and spacing live o
 | `--u-text-overline-size` / `-weight` / `-leading` / `-tracking` | Eyebrow typography |
 | `--u-txt-color-weak` | Subtitle and eyebrow color |
 | `--u-link-txt-color` | Back-link color |
+| `--app-page-header-gap` | Space below the header (default `--u-space-2xl`, 24px). Set it to `0` when the header sits in a column that already spaces its children with `gap` — margin and gap add up |
+| `--app-page-header-subtitle-measure` | Longest line of the subtitle, e.g. `72ch` (default: the header's width). The loading bar stays inside it too |
 | `--page-header-fold` | Own width below which the actions drop under the title and align to the start — `640px`. Give the narrowest width at which your title and actions still share a row (a header with one short action: about `300px`); above it the title shrinks and the actions stay, so too small a value squeezes the title |
 | `--u-text-label-size` / `-weight` | Back-link typography |
 | `--u-space-2xl` | Host bottom margin |

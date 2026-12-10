@@ -1,5 +1,26 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **`<u-page-header>`: `--app-page-header-gap` and `--app-page-header-subtitle-measure`.** The space below the header
+  (default 24px, as before) and the longest line of the subtitle (default: the header's width, as before). A theme that
+  stacks the header in a column spaced by `gap` sets the first to `0`, so the space below the header is the column's gap
+  alone instead of the two added together. The loading bar of the subtitle stays inside the measure, so the header does
+  not move when the data arrives.
+- **`<u-empty-state>`: `--empty-state-icon-bg` and `--empty-state-icon-color`** — the colours of the circle behind the
+  icon and of the icon.
+
+### Changed
+
+- **`<u-empty-state>` draws its default icons as line icons on a soft circle, not emoji.** Emoji differ by font and
+  platform and ignore the theme's colours and dark mode. The five variants keep a distinct icon each (a file, a magnifier,
+  a warning triangle, a lock, a compass); `error` puts its icon on the soft danger colour, the others on a soft neutral.
+  The circle is drawn by the icon area, so an icon given through `slot="icon"` sits in the same circle — an app that drew
+  its own circle around a slotted icon removes it. `--empty-state-icon-size` is now the icon's size inside the circle
+  (default 20px, the circle 44px); it was the size of the emoji (32px).
+
 ## [0.70.0] - 2026-12-10
 
 ### Added

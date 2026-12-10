@@ -5,6 +5,7 @@ import { StyledElement } from '../internals/StyledElement.js';
 import { slotHasContent } from '../internals/slotted.js';
 import { getLocaleStrings } from '../internals/locale.js';
 import { styles } from './EmptyState.styles.js';
+import { EMPTY_STATE_ICONS } from '../internals/empty-state-icons.js';
 import { enumeratedValues } from "@iyulab/components/dist/utilities/enumerated.js";
 
 type ElementParts = 'host' | 'icon' | 'message' | 'title' | 'description' | 'actions';
@@ -85,11 +86,11 @@ export class EmptyState extends StyledElement<ElementParts> {
   private get defaults() {
     const t = getLocaleStrings(this.locale || undefined);
     switch (this.variant) {
-      case 'error': return { icon: '⚠️', title: t.errorTitle, description: t.errorDescription };
-      case 'no-access': return { icon: '🔒', title: t.noAccessTitle, description: t.noAccessDescription };
-      case 'not-found': return { icon: '🧭', title: t.notFoundTitle, description: t.notFoundDescription };
-      case 'no-results': return { icon: '🔍', title: t.noResultsTitle, description: t.noResultsDescription };
-      default: return { icon: '📄', title: t.noDataTitle, description: t.noDataDescription };
+      case 'error': return { icon: EMPTY_STATE_ICONS['error'], title: t.errorTitle, description: t.errorDescription };
+      case 'no-access': return { icon: EMPTY_STATE_ICONS['no-access'], title: t.noAccessTitle, description: t.noAccessDescription };
+      case 'not-found': return { icon: EMPTY_STATE_ICONS['not-found'], title: t.notFoundTitle, description: t.notFoundDescription };
+      case 'no-results': return { icon: EMPTY_STATE_ICONS['no-results'], title: t.noResultsTitle, description: t.noResultsDescription };
+      default: return { icon: EMPTY_STATE_ICONS['no-data'], title: t.noDataTitle, description: t.noDataDescription };
     }
   }
 

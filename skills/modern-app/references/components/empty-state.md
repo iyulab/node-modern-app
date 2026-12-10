@@ -60,7 +60,9 @@ The host only takes its place in the layout. Padding, borders and spacing live o
 
 | Property | Description |
 |----------|-------------|
-| `--empty-state-icon-size` | Icon slot font size |
+| `--empty-state-icon-size` | Icon size (default 20px); the circle behind it is 2.2 times that |
+| `--empty-state-icon-bg` | Circle colour (default: a soft neutral; `error` uses the soft danger colour) |
+| `--empty-state-icon-color` | Icon colour (default: the weak text colour; `error` uses the danger colour) |
 | `--u-txt-color` | Title color |
 | `--u-txt-color-weak` | Host and description text color |
 | `--u-text-subtitle-size` / `-weight` / `-leading` | Title typography |

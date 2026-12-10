@@ -16,13 +16,34 @@ export const styles = css`
     color: var(--u-txt-color-weak, #616161);
   }
 
+  /* 그림 자리 — 옅은 원 안의 선 아이콘. 원은 이 자리가 그리므로 슬롯에 넣은 아이콘도 같은 원 안에 선다.
+     색은 사실을 따른다: 오류는 위험색, 나머지는 중립(아래 :host([variant='error'])). 앱은 두 변수로 덮는다.
+     크기는 타입 스케일 밖이다 — 글자가 아니라 장식이라서. 원은 아이콘의 2.2배. */
   .icon {
-    /* 타입 스케일 밖이다 — 글자가 아니라 장식이라서. 대신 소비자 훅을 연다
-       (아이콘을 SVG 로 갈아 끼우는 소비자가 크기를 맞출 수 있어야 한다). */
-    font-size: var(--empty-state-icon-size, 32px);
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: calc(var(--empty-state-icon-size, 20px) * 2.2);
+    block-size: calc(var(--empty-state-icon-size, 20px) * 2.2);
+    border-radius: 50%;
+    font-size: var(--empty-state-icon-size, 20px);
     line-height: 1;
     margin-bottom: var(--u-space-md, 12px);
-    opacity: 0.7;
+    background: var(--empty-state-icon-bg, var(--u-bg-color-active, #EEEEEE));
+    color: var(--empty-state-icon-color, var(--u-txt-color-weak, #616161));
+  }
+  :host([variant='error']) .icon {
+    background: var(--empty-state-icon-bg, var(--u-danger-bg-color, #FFEBEE));
+    color: var(--empty-state-icon-color, var(--u-danger-color, #D32F2F));
+  }
+  .glyph {
+    display: block;
+    inline-size: 1em;
+    block-size: 1em;
+  }
+  /* 강제 색 모드는 바탕을 지운다 — 원의 윤곽을 선으로 남긴다. */
+  @media (forced-colors: active) {
+    .icon { border: 1px solid CanvasText; }
   }
 
   /* 제목과 사유의 묶음 — 오류 변형의 경보 범위. 배치는 호스트와 같은 가운데 세로 줄. */
