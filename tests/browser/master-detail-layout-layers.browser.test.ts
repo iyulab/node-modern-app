@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { server } from 'vitest/browser';
 import '@iyulab/components/styles/tokens.css';
 import '../../src/components/MasterDetailLayout.js';
 import type { MasterDetailLayout } from '../../src/components/MasterDetailLayout.js';
@@ -79,7 +80,8 @@ describe('u-master-detail-layout — detail layers, the rest', () => {
     expect(Math.round(part(el, 'detail-body').getBoundingClientRect().height)).toBe(500);
   });
 
-  it('detail-label names the pane as one complementary region; without it there is no such region', async () => {
+  // 접근성 트리는 CDP 로 읽는다 — Chromium 에서만 열린다(WebKit 표본에서는 건너뛴다).
+  it.skipIf(server.browser !== 'chromium')('detail-label names the pane as one complementary region; without it there is no such region', async () => {
     const el = mount({ fixed: true, body: 60, label: 'Order preview' });
     await frames();
     const named = (await axTree()).filter(n => !n.ignored && n.role?.value === 'complementary');
