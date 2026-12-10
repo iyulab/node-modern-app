@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { LitElement, html } from 'lit';
 import '@iyulab/components/styles/tokens.css';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 import '../../src/layouts/SidebarLayout.js';
 import type { SidebarLayout } from '../../src/layouts/SidebarLayout.js';
 

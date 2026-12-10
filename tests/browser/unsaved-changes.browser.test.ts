@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { LitElement, html } from 'lit';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 import { app } from '../../src/App.js';
 import {
   trackUnsavedChanges,

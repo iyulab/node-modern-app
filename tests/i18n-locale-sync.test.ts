@@ -2,7 +2,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { app } from '../src/App.js';
 import i18next from 'i18next';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 /**
  * `i18n` 을 설정한 앱에서 i18next 가 언어의 정본이다 — 그 언어가 components `Locale`(셸·컴포넌트 chrome)과 `<html lang>` 으로 간다.

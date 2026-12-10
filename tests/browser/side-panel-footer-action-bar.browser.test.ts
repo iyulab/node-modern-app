@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import '../../src/components/SidePanel.js';
 import '../../src/components/ActionBar.js';
-import '@iyulab/components/dist/components/button/UButton.js';
+import '@iyulab/components/button';
 
 /**
  * 사이드 패널 바닥(`footer` 슬롯)에 둔 `u-action-bar` 가 패널 폭을 쓰는가.

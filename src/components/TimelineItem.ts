@@ -1,12 +1,12 @@
 import { html, nothing } from 'lit';
 import { property, state, customElement } from 'lit/decorators.js';
 
-import '@iyulab/components/dist/components/icon/UIcon.js';
-import { formatDate } from '@iyulab/components/dist/utilities/format.js';
+import '@iyulab/components/icon';
+import { formatDate } from '@iyulab/components/utilities/format';
 import { StyledElement } from '../internals/StyledElement.js';
 import { slotHasContent } from '../internals/slotted.js';
 import { styles } from './TimelineItem.styles.js';
-import { enumeratedValues } from "@iyulab/components/dist/utilities/enumerated.js";
+import { enumeratedValues } from "@iyulab/components/utilities/enumerated";
 
 type TimelineItemParts = 'host' | 'rail' | 'marker' | 'line' | 'content' | 'header' | 'heading' | 'time' | 'body';
 

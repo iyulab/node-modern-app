@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { app } from '../../src/App.js';
 import type { SidebarLayout } from '../../src/layouts/SidebarLayout.js';
-import type { UCommandPalette } from '@iyulab/components/dist/components/command-palette/UCommandPalette.js';
+import type { UCommandPalette } from '@iyulab/components/command-palette';
 import { parseShortcut, documentNavigation } from '../../src/internals/commands.js';
 
 /**

@@ -1,7 +1,7 @@
 ﻿import { PropertyValues } from "lit";
 import { property } from "lit/decorators.js";
 
-import { UElement } from "@iyulab/components/dist/components/UElement.js";
+import { UElement } from "@iyulab/components/base";
 
 /** 스타일 값 타입 */
 export type StyleValue = Record<string, string> | Partial<CSSStyleDeclaration>;

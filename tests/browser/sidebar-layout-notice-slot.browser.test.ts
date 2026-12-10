@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import '@iyulab/components/styles/tokens.css';
-import '@iyulab/components/dist/components/alert/UAlert.js';
+import '@iyulab/components/alert';
 import '../../src/layouts/SidebarLayout.js';
 import type { SidebarLayout } from '../../src/layouts/SidebarLayout.js';
 

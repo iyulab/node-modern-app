@@ -4,8 +4,8 @@ import '@iyulab/components/styles/tokens.css';
 import '../../src/layouts/SidebarLayout.js';
 import type { SidebarLayout } from '../../src/layouts/SidebarLayout.js';
 import { RouteDoneEvent, type RouteContext } from '@iyulab/router';
-import '@iyulab/components/dist/components/input/UInput.js';
-import '@iyulab/components/dist/components/select/USelect.js';
+import '@iyulab/components/input';
+import '@iyulab/components/select';
 
 /**
  * Where focus lands when a route finishes (docket iyulab/node-modern-app#517).

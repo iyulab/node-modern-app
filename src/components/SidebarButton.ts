@@ -3,8 +3,8 @@ import { customElement, property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import type { DirectiveResult } from 'lit/directive.js';
 
-import '@iyulab/components/dist/components/icon/UIcon.js';
-import '@iyulab/components/dist/components/avatar/UAvatar.js';
+import '@iyulab/components/icon';
+import '@iyulab/components/avatar';
 import { DEFAULT_NAV_ICON } from '../internals/nav-icon.js';
 import { ariaShortcut, shortcutText } from '../internals/shortcut.js';
 import { StyledElement, StyleMap } from '../internals/StyledElement.js';

@@ -6,7 +6,7 @@ import { slotHasContent } from '../internals/slotted.js';
 import { getLocaleStrings } from '../internals/locale.js';
 import { styles } from './EmptyState.styles.js';
 import { EMPTY_STATE_ICONS } from '../internals/empty-state-icons.js';
-import { enumeratedValues } from "@iyulab/components/dist/utilities/enumerated.js";
+import { enumeratedValues } from "@iyulab/components/utilities/enumerated";
 
 type ElementParts = 'host' | 'icon' | 'message' | 'title' | 'description' | 'actions';
 

@@ -1,5 +1,5 @@
 import { customElement } from 'lit/decorators.js';
-import { UDrawer } from '@iyulab/components/dist/components/drawer/UDrawer.js';
+import { UDrawer } from '@iyulab/components/drawer';
 
 /**
  * 오른쪽 사이드 패널 — 편집 폼 · 선택한 항목의 상세를 본문 위에 띄우는 정본 형태.

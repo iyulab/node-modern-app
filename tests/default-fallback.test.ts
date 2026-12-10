@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, afterEach } from 'vitest';
 import { app } from '../src/App.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 import type { EmptyState } from '../src/components/EmptyState.js';
 import { variantOf } from '../src/defaultFallback.js';
 import { NotFoundError, defaultFallback } from '../src/index.js';

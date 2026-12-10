@@ -4,7 +4,7 @@ import '../src/layouts/SidebarLayout.js';
 import type { SidebarLayout } from '../src/layouts/SidebarLayout.js';
 import type { SidebarLayoutConfig } from '../src/layouts/SidebarLayout.types';
 import { modernAppLocale } from '../src/internals/locale.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 /**
  * 모바일 헤더·사이드바 헤더의 토글 버튼 둘 다 아이콘 전용인데 `aria-label`이 없었다 —

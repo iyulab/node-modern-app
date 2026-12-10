@@ -3,7 +3,7 @@ import '@iyulab/components/styles/tokens.css';
 import '../../src/layouts/SidebarLayout.js';
 import type { SidebarLayout } from '../../src/layouts/SidebarLayout.js';
 import { RouteDoneEvent, type RouteContext } from '@iyulab/router';
-import { Theme } from '@iyulab/components/dist/utilities/Theme.js';
+import { Theme } from '@iyulab/components/utilities/theme';
 
 /**
  * A screen can take the whole viewport — a wall display, a kiosk — by asking for it in its route

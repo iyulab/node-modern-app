@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { getLocaleStrings, getDefaultLocale, modernAppLocale } from '../src/internals/locale.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 /**
  * 🔴**`Locale.set('ko')` 한 번이면 셸 문구가 한국어다 — 소비자가 표를 등록하지 않아도**.

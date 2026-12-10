@@ -1,11 +1,11 @@
 import type { DirectiveResult } from 'lit/directive.js';
 import i18next, { type TOptions } from 'i18next';
-import { filterCommands } from '@iyulab/components/dist/components/command-palette/UCommandPalette.js';
+import { filterCommands } from '@iyulab/components/command-palette';
 import type {
   CommandItem,
   CommandSource,
   UCommandPalette,
-} from '@iyulab/components/dist/components/command-palette/UCommandPalette.js';
+} from '@iyulab/components/command-palette';
 import type { SidebarItem, SidebarLayoutConfig } from '../layouts/SidebarLayout.types';
 import { filterSidebarItems } from '../layouts/filterSidebarItems';
 import { getLocaleStrings } from './locale';
@@ -180,7 +180,7 @@ export class CommandShell {
   ) {}
 
   async attach(root: Element): Promise<void> {
-    await import('@iyulab/components/dist/components/command-palette/UCommandPalette.js');
+    await import('@iyulab/components/command-palette');
     const palette = document.createElement('u-command-palette');
     palette.addEventListener('command', this.handleCommand);
     palette.addEventListener('show', this.refreshSources);

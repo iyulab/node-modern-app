@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import '@iyulab/components/styles/tokens.css';
-import { IconRegistry } from '@iyulab/components/dist/utilities/icons.js';
+import { IconRegistry } from '@iyulab/components/utilities/icons';
 import '../../src/layouts/SidebarLayout.js';
 import type { SidebarLayout } from '../../src/layouts/SidebarLayout.js';
 import type { SidebarLayoutConfig } from '../../src/layouts/SidebarLayout.types';

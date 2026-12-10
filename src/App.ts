@@ -1,10 +1,10 @@
 import i18next from 'i18next';
 
 import { Router } from '@iyulab/router';
-import { setDefaultBaseUrl } from '@iyulab/components/dist/utilities/icons.js';
-import { Theme } from '@iyulab/components/dist/utilities/Theme.js';
-import { Toast, type ToastHandle } from '@iyulab/components/dist/utilities/Toast.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { setDefaultBaseUrl } from '@iyulab/components/utilities/icons';
+import { Theme } from '@iyulab/components/utilities/theme';
+import { Toast, type ToastHandle } from '@iyulab/components/utilities/toast';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 import { ScreenObserver, type ScreenSize } from './internals/ScreenObserver';
 import { defaultFallback } from './defaultFallback.js';

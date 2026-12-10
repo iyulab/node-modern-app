@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, afterEach } from 'vitest';
 import { app } from '../src/App.js';
-import { Theme } from '@iyulab/components/dist/utilities/Theme.js';
+import { Theme } from '@iyulab/components/utilities/theme';
 
 describe('AppConfig.auth — 미인증 상태(renderLogin 경로)에서도 테마가 적용된다', () => {
   afterEach(() => {

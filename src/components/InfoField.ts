@@ -1,11 +1,11 @@
 import { html, type PropertyValues } from 'lit';
 import { property, state, customElement } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { formatNumber, formatCurrency, formatDate } from '@iyulab/components/dist/utilities/format.js';
+import { formatNumber, formatCurrency, formatDate } from '@iyulab/components/utilities/format';
 
 import { StyledElement } from '../internals/StyledElement.js';
 import { styles } from './InfoField.styles.js';
-import { enumeratedValues } from "@iyulab/components/dist/utilities/enumerated.js";
+import { enumeratedValues } from "@iyulab/components/utilities/enumerated";
 
 type ElementParts = 'host' | 'label' | 'value' | 'unit' | 'trend';
 export type InfoFieldFormat = 'number' | 'currency' | 'date';

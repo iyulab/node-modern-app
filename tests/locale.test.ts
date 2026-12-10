@@ -6,7 +6,7 @@ import {
   getDefaultLocale,
   modernAppLocale,
 } from '../src/internals/locale.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 const root = resolve(__dirname, '..');
 

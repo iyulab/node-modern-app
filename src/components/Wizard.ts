@@ -1,12 +1,12 @@
 import { html, nothing, PropertyValues } from 'lit';
 import { property, state, customElement } from 'lit/decorators.js';
-import '@iyulab/components/dist/components/button/UButton.js';
+import '@iyulab/components/button';
 
 import { StyledElement } from '../internals/StyledElement.js';
 import { getLocaleStrings } from '../internals/locale.js';
 import { styles } from './Wizard.styles.js';
-import { delegate } from '@iyulab/components/dist/utilities/listenInShadow.js';
-import { enumeratedValues } from "@iyulab/components/dist/utilities/enumerated.js";
+import { delegate } from '@iyulab/components/utilities/listen-in-shadow';
+import { enumeratedValues } from "@iyulab/components/utilities/enumerated";
 
 type ElementParts = 'host' | 'indicator' | 'step' | 'panel' | 'actions';
 

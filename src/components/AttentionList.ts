@@ -1,9 +1,9 @@
 import { html, nothing } from 'lit';
 import { property, customElement, state } from 'lit/decorators.js';
-import { formatNumber } from '@iyulab/components/dist/utilities/format.js';
-import '@iyulab/components/dist/components/button/UButton.js';
-import '@iyulab/components/dist/components/icon/UIcon.js';
-import { enumeratedValues } from '@iyulab/components/dist/utilities/enumerated.js';
+import { formatNumber } from '@iyulab/components/utilities/format';
+import '@iyulab/components/button';
+import '@iyulab/components/icon';
+import { enumeratedValues } from '@iyulab/components/utilities/enumerated';
 
 import { StyledElement } from '../internals/StyledElement.js';
 import { styles } from './AttentionList.styles.js';

@@ -2,8 +2,8 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { LitElement, html } from 'lit';
 import { createElement } from 'react';
 import '@iyulab/components/styles/tokens.css';
-import '@iyulab/components/dist/components/input/UInput.js';
-import '@iyulab/components/dist/components/select/USelect.js';
+import '@iyulab/components/input';
+import '@iyulab/components/select';
 import { app } from '../../src/index.js';
 
 /**

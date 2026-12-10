@@ -3,7 +3,7 @@ import { property, customElement } from 'lit/decorators.js';
 
 import { StyledElement } from '../internals/StyledElement.js';
 import { styles } from './InfoSection.styles.js';
-import { enumeratedValues } from "@iyulab/components/dist/utilities/enumerated.js";
+import { enumeratedValues } from "@iyulab/components/utilities/enumerated";
 
 type ElementParts = 'host' | 'grid';
 

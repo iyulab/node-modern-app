@@ -22,7 +22,7 @@
  * Resolution for one element: its own `locale` attribute → the active `Locale`. Each step walks the
  * `components` lookup chain (exact → shortened tag → the language's default regional table → English).
  */
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 export interface ModernAppLocaleStrings {
   /** Back button label in the page header. */

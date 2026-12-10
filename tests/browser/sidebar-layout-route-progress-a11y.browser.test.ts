@@ -4,7 +4,7 @@ import '@iyulab/components/styles/tokens.css';
 import '../../src/layouts/SidebarLayout.js';
 import type { SidebarLayout } from '../../src/layouts/SidebarLayout.js';
 import { RouteBeginEvent, RouteDoneEvent, type RouteContext } from '@iyulab/router';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 /**
  * The shell's route-loading bar is a named progress bar while a route loads, and absent from assistive technology

@@ -1,6 +1,6 @@
 import type { InitOptions, Module, Newable, NewableModule } from "i18next";
 import type { RouteConfig, FallbackRouteConfig, RouteContext, RouteLeaveContext } from "@iyulab/router";
-import type { ThemeInitOptions } from "@iyulab/components/dist/utilities/Theme.js";
+import type { ThemeInitOptions } from "@iyulab/components/utilities/theme";
 import type { SidebarLayoutConfig } from "../layouts/SidebarLayout.types";
 import type { AuthGateConfig } from "./AuthConfig";
 import type { CommandsConfig } from "../internals/commands";

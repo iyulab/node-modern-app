@@ -1,7 +1,7 @@
 import { html, nothing, type PropertyValues } from 'lit';
 import { property, state, customElement } from 'lit/decorators.js';
 
-import '@iyulab/components/dist/components/skeleton/USkeleton.js';
+import '@iyulab/components/skeleton';
 
 import { StyledElement } from '../internals/StyledElement.js';
 import { getLocaleStrings } from '../internals/locale.js';

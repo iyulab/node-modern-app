@@ -1,15 +1,15 @@
 import { html, nothing, PropertyValues } from 'lit';
 import { property, state, customElement } from 'lit/decorators.js';
-import '@iyulab/components/dist/components/button/UButton.js';
-import '@iyulab/components/dist/components/icon/UIcon.js';
+import '@iyulab/components/button';
+import '@iyulab/components/icon';
 
 import { StyledElement } from '../internals/StyledElement.js';
 import { slotHasContent } from '../internals/slotted.js';
 import { getLocaleStrings } from '../internals/locale.js';
 import { styles } from './MasterDetailLayout.styles.js';
-import { delegate } from '@iyulab/components/dist/utilities/listenInShadow.js';
-import { enumeratedValues } from '@iyulab/components/dist/utilities/enumerated.js';
-import { setCustomState } from '@iyulab/components/dist/utilities/customState.js';
+import { delegate } from '@iyulab/components/utilities/listen-in-shadow';
+import { enumeratedValues } from '@iyulab/components/utilities/enumerated';
+import { setCustomState } from '@iyulab/components/utilities/custom-state';
 
 type ElementParts = 'host' | 'master' | 'divider' | 'detail' | 'detail-header' | 'detail-body' | 'detail-footer' | 'detail-close';
 

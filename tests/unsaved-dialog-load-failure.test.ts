@@ -7,7 +7,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
  * rejection reached the router as «the guard threw», the router stayed put, and every navigation was silently blocked.
  */
 
-vi.mock('@iyulab/components/dist/utilities/Dialog.js', () => {
+vi.mock('@iyulab/components/utilities/dialog', () => {
   throw new Error('Failed to fetch dynamically imported module (404)');
 });
 

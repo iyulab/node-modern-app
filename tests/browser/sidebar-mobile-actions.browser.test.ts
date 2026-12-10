@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import '@iyulab/components/styles/tokens.css';
-import '@iyulab/components/dist/components/button/UButton.js';
-import '@iyulab/components/dist/components/popover/UPopover.js';
+import '@iyulab/components/button';
+import '@iyulab/components/popover';
 import '../../src/layouts/SidebarLayout.js';
 import type { SidebarLayout } from '../../src/layouts/SidebarLayout.js';
 import type { SidebarLayoutConfig } from '../../src/layouts/SidebarLayout.types.js';

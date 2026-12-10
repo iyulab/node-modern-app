@@ -1,8 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { page } from 'vitest/browser';
 import '@iyulab/components/styles/tokens.css';
-import '@iyulab/components/dist/components/progress-bar/UProgressBar.js';
-import '@iyulab/components/dist/components/spinner/USpinner.js';
+import '@iyulab/components/progress-bar';
+import '@iyulab/components/spinner';
 import '../../src/components/InfoField.js';
 import type { InfoField } from '../../src/components/InfoField.js';
 

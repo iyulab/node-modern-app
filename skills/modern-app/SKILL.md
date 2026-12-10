@@ -165,7 +165,7 @@ language once, with `Locale.set()` — the primitives and `@iyulab/flex-table` f
 Register other languages, or your own wording, in the same namespace:
 
 ```typescript
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js'; // the barrel would register every component
+import { Locale } from '@iyulab/components/utilities/locale'; // the barrel would register every component
 import { modernAppLocale } from '@iyulab/modern-app';
 
 Locale.set('ko');                       // built-in Korean — nothing to register

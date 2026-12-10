@@ -2,7 +2,7 @@
 import { customElement, property, state } from 'lit/decorators.js';
 import { DirectiveResult } from 'lit/directive.js';
 
-import '@iyulab/components/dist/components/icon/UIcon.js';
+import '@iyulab/components/icon';
 // `<u-link>` 의 등록 — 셸이 먼저 라우터를 싣는 것에 기대지 않는다(이 요소만 쓰면 정의되지 않은 채 남았다).
 import '@iyulab/router';
 import { DEFAULT_NAV_ICON } from '../internals/nav-icon.js';
@@ -11,7 +11,7 @@ import { countMark, countMarkStyles, renderCountMark } from '../internals/navCou
 import { StyledElement, StyleMap } from '../internals/StyledElement.js';
 import type { SidebarPermissionGuard } from '../layouts/SidebarPermission.js';
 import { styles } from './SidebarLink.styles.js';
-import { enumeratedValues } from "@iyulab/components/dist/utilities/enumerated.js";
+import { enumeratedValues } from "@iyulab/components/utilities/enumerated";
 
 type ElementParts = 'host' | 'base' | 'icon' | 'label' | 'count' | 'count-mark';
 

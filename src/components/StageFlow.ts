@@ -1,9 +1,9 @@
 import { html, nothing } from 'lit';
 import { property, customElement, state } from 'lit/decorators.js';
-import { formatNumber } from '@iyulab/components/dist/utilities/format.js';
-import { enumeratedValues } from '@iyulab/components/dist/utilities/enumerated.js';
-import '@iyulab/components/dist/components/unit-chart/UUnitChart.js';
-import type { UnitChartGroup } from '@iyulab/components/dist/components/unit-chart/UUnitChart.js';
+import { formatNumber } from '@iyulab/components/utilities/format';
+import { enumeratedValues } from '@iyulab/components/utilities/enumerated';
+import '@iyulab/components/unit-chart';
+import type { UnitChartGroup } from '@iyulab/components/unit-chart';
 
 import { StyledElement } from '../internals/StyledElement.js';
 import { styles } from './StageFlow.styles.js';

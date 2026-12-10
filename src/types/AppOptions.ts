@@ -1,4 +1,4 @@
-import type { ToastAction, ToastPosition } from "@iyulab/components/dist/utilities/Toast.js";
+import type { ToastAction, ToastPosition } from "@iyulab/components/utilities/toast";
 
 // 알림 옵션
 export interface NotificationOptions {

@@ -4,9 +4,9 @@ import '@iyulab/components/styles/tokens.css';
 import '../../src/layouts/SidebarLayout.js';
 import type { SidebarLayout } from '../../src/layouts/SidebarLayout.js';
 import { RouteDoneEvent, type RouteContext } from '@iyulab/router';
-import '@iyulab/components/dist/components/drawer/UDrawer.js';
+import '@iyulab/components/drawer';
 import { LitElement, html } from 'lit';
-import '@iyulab/components/dist/components/select/USelect.js';
+import '@iyulab/components/select';
 
 /** A panel that is a component — its controls live in its own shadow root. */
 class DetailPanel extends LitElement {

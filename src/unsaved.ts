@@ -140,7 +140,7 @@ export async function confirmDiscardChanges(options?: DiscardChangesOptions): Pr
   });
 }
 
-type DialogApi = typeof import('@iyulab/components/dist/utilities/Dialog.js')['Dialog'];
+type DialogApi = typeof import('@iyulab/components/utilities/dialog')['Dialog'];
 let dialogModule: Promise<{ Dialog: DialogApi }> | undefined;
 
 /**
@@ -148,7 +148,7 @@ let dialogModule: Promise<{ Dialog: DialogApi }> | undefined;
  * 다음에 다시 싣는다.
  */
 function loadDialog(): Promise<{ Dialog: DialogApi }> {
-  dialogModule ??= import('@iyulab/components/dist/utilities/Dialog.js').catch((error: unknown) => {
+  dialogModule ??= import('@iyulab/components/utilities/dialog').catch((error: unknown) => {
     dialogModule = undefined;
     throw error;
   });

@@ -2,7 +2,7 @@
 import { customElement, property } from 'lit/decorators.js';
 import { DirectiveResult } from 'lit/directive.js';
 
-import '@iyulab/components/dist/components/icon/UIcon.js';
+import '@iyulab/components/icon';
 import { DEFAULT_NAV_ICON } from '../internals/nav-icon.js';
 import { countMarkStyles, renderCountMark, type NavCountSummary } from '../internals/navCount.js';
 import { StyledElement, StyleMap } from '../internals/StyledElement.js';
