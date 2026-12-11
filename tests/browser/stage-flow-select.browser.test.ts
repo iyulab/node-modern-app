@@ -26,11 +26,37 @@ const mount = async (attrs = '', items = ITEMS): Promise<StageFlow> => {
 const all = (el: StageFlow, sel: string) => [...el.shadowRoot!.querySelectorAll(sel)] as HTMLElement[];
 const box = (e: Element) => e.getBoundingClientRect();
 const active = (el: StageFlow) => el.shadowRoot!.activeElement as HTMLElement | null;
+/** Relative luminance of an `rgb()`/`rgba()` colour — 0 black, 1 white. */
+const lum = (c: string) => {
+  const [r, g, b] = (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number).map((v) => {
+    const x = v / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
 
 beforeEach(() => { window.scrollTo(0, 0); });
 afterEach(() => { document.body.innerHTML = ''; });
 
 describe('u-stage-flow — piles, cells and selection', () => {
+  it('reads an empty stage, a reason and the selected cell at a glance: faint zero, soft toned note, tinted selection', async () => {
+    const el = await mount('appearance="cells" selectable');
+    el.selected = 2;
+    await el.updateComplete;
+    const counts = all(el, '.count');
+    // the zero is fainter than a stage with orders
+    expect(lum(getComputedStyle(counts[1]).color)).toBeGreaterThan(lum(getComputedStyle(counts[0]).color) + 0.05);
+    // the note: tone-coloured words on a pale tone ground — not the solid ink the bar is painted with
+    const note = el.shadowRoot!.querySelector('[part="note"]') as HTMLElement;
+    expect(getComputedStyle(note).color).toBe(getComputedStyle(counts[2]).color);
+    expect(lum(getComputedStyle(note).backgroundColor)).toBeGreaterThan(0.6);
+    // the selected cell stands on its own ground, not the panel's
+    const stages = all(el, 'button.stage');
+    const ground = getComputedStyle(stages[2]).backgroundColor;
+    expect(ground).not.toBe('rgba(0, 0, 0, 0)');
+    expect(ground).not.toBe('rgb(255, 255, 255)');
+  });
+
   it('draws a pile of marks for a stage with groups, and the bar for a stage without', async () => {
     const el = await mount();
     const piles = all(el, 'u-unit-chart');

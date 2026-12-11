@@ -23,7 +23,8 @@ A stage with `href` is a single link — its name is the label, count, descripti
 app router follows it like any other in-app link. A stage without `href` is plain content.
 
 ⚠ **Colour is never the only carrier.** When you tone a stage, say why in `note` ("bottleneck",
-"2.1× usual"); the note is drawn as a pill and is part of the link's name.
+"2.1× usual"); the note is drawn as a pale pill in the tone's strong colour and is part of the link's name. A stage
+with a count of 0 shows its count fainter, so an empty stage reads as empty before its number is read.
 
 Narrow containers wrap the stages onto more rows; each stage keeps at least
 `--stage-flow-min-width`.
@@ -37,7 +38,7 @@ Narrow containers wrap the stages onto more rows; each stage keeps at least
 | `label` | `string` | `''` | | Accessible name of the list (e.g. `'Order flow'`) |
 | `numbered` | `boolean` | `false` | ✓ | Puts a sequence number (01, 02 …) before each label — when the order itself is information. The number is not part of the accessible name |
 | `max` | `number` | — | | Value the bars are scaled against; unset uses the largest stage. Set it to put several flows on one scale |
-| `appearance` | `'bars'\|'cells'` | `'bars'` | ✓ | `cells` gives each stage a cell — name, count, supporting line, picture, slot — with a rule between cells and a top rule on the selected one |
+| `appearance` | `'bars'\|'cells'` | `'bars'` | ✓ | `cells` gives each stage a cell — name, count, supporting line, picture, slot — with a rule between cells; the selected one stands on a raised ground with a top rule (a side rule when the cells are rows) |
 | `per` | `number` | `1` | | Records one mark stands for, in stages drawn as a pile (`groups`) |
 | `selectable` | `boolean` | `false` | ✓ | Stages are selected in place: each is a pressed-state button (`href` is not used), one tab stop, moved with the arrow keys, Home and End |
 | `selected` | `number` | — | | Index of the selected stage |

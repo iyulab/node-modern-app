@@ -142,24 +142,31 @@ export const styles = css`
     font-size: var(--u-text-caption-size, 12px);
     font-weight: var(--u-text-label-weight, 600);
     line-height: var(--u-text-caption-leading, 1.5);
-    background: var(--_ink, var(--u-txt-color, #212121));
-    color: var(--_on-ink, var(--u-bg-color, #FFFFFF));
+    /* 옅은 톤 바탕 위 진한 톤 글자 — 칸의 수 · 막대가 이미 톤을 칠하므로 표지는 그것을 이기지 않고 까닭을 읽힌다. */
+    background: var(--_soft, var(--u-bg-color-hover, #F5F5F5));
+    color: var(--_strong, var(--u-txt-color, #212121));
   }
 
   /* 톤 — 막대 · 기준선 · 수 · 알약이 함께 바뀐다. 알약 글자가 색만으로 전하지 않게 이유를 말한다. */
   .item[data-tone='warning'] {
     --_ink: var(--u-warning-color, #FDD835);
-    --_on-ink: var(--u-warning-txt-color, #000000);
+    --_soft: var(--u-warning-bg-color, #FFF59D);
+    --_strong: var(--u-warning-color-strong, #8A4A00);
   }
   .item[data-tone='warning'] .count {
     color: var(--u-warning-color-strong, #8A4A00);
   }
   .item[data-tone='negative'] {
     --_ink: var(--u-danger-color, #D32F2F);
-    --_on-ink: var(--u-danger-txt-color, #FFFFFF);
+    --_soft: var(--u-danger-bg-color, #FFEBEE);
+    --_strong: var(--u-danger-color-strong, #C62828);
   }
   .item[data-tone='negative'] .count {
     color: var(--u-danger-color-strong, #C62828);
+  }
+  /* 빈 단계 — 수가 옅어져 «여기는 비었다» 가 먼저 읽힌다(0 도 자리는 그대로). 톤보다 뒤에 둬 이긴다. */
+  .item[data-empty] .count {
+    color: var(--u-txt-color-weaker, #757575);
   }
 
   /* 표의 더미 — 막대 칸과 같은 높이 안에서 바닥부터 쌓인다. 기준선은 긋지 않는다(더미가 스스로 바닥을 만든다). */
@@ -250,7 +257,7 @@ export const styles = css`
   }
   :host([appearance='cells']) .item[data-selected] .stage {
     border-block-start-color: var(--u-txt-color, #212121);
-    background: var(--u-panel-bg-color, #FFFFFF);
+    background: var(--u-bg-color-raised, #FAFAFA);
   }
   :host([appearance='cells']) .item[data-selected] .label {
     text-decoration: none;

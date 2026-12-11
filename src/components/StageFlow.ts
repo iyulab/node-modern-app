@@ -187,14 +187,14 @@ export class StageFlow extends StyledElement<ElementParts> {
             const on = i === this.selected;
             const tabbable = this.selected == null || !items[this.selected] ? i === 0 : on;
             return html`
-              <li class="item" data-tone=${tone} ?data-selected=${on}>
+              <li class="item" data-tone=${tone} ?data-selected=${on} ?data-empty=${item.count === 0}>
                 <button class="stage" part="stage" type="button" aria-pressed=${on ? 'true' : 'false'}
                   tabindex=${tabbable ? 0 : -1} @click=${() => this.select(i)} @keydown=${(e: KeyboardEvent) => this.onKey(e, i)}>${body}</button>
               </li>
             `;
           }
           return html`
-            <li class="item" data-tone=${tone}>
+            <li class="item" data-tone=${tone} ?data-empty=${item.count === 0}>
               ${item.href
                 ? html`<a class="stage" part="stage" href=${item.href}>${body}</a>`
                 : html`<div class="stage" part="stage">${body}</div>`}

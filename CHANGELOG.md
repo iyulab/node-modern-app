@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- **`<u-stage-flow>`: an empty stage, a reason and the selected cell read at a glance.** A stage with a count of 0
+  draws its count in the fainter text colour. The `note` pill is now the tone's strong colour on its pale ground
+  (`--u-danger-bg-color` · `--u-warning-bg-color`; neutral: the hover ground) instead of white on the solid tone, so it
+  no longer competes with the count and bar that already carry the tone. In `appearance="cells"` the selected stage
+  stands on the raised ground (`--u-bg-color-raised`) instead of the panel's own colour, so it is visible when the
+  cells are rows, where the side rule is the only other mark.
+
 ## [0.71.0] - 2026-12-10
 
 ### Added
