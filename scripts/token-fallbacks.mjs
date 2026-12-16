@@ -85,8 +85,8 @@ function walkFiles(pattern, { cwd }) {
  */
 const SHEET_CANDIDATES = [
   '../components/src/assets/styles/light.css',
-  'node_modules/@iyulab/components/styles/light.css',
-  '../../node_modules/@iyulab/components/styles/light.css',
+  'node_modules/@iyulab/components/dist/styles/light.css',
+  '../../node_modules/@iyulab/components/dist/styles/light.css',
 ];
 
 export function resolveSheet(root) {
