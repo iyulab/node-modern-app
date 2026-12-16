@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Changed — breaking
+
+- **`@iyulab/components` 4 is required** (peer `^4.0.0`). This package imports components through the named subpaths that
+  4.0 introduced, so 3.x no longer works with it; move both in the same install. The 4.0 changelog has the migration
+  table for an app's own imports.
+- **`@iyulab/router` 0.28 is required** (peer `^0.28.0`). Its `useRoute()` reads the current route from your own React tree.
+
 ### Changed
 
 - **`<u-stage-flow>`: an empty stage, a reason and the selected cell read at a glance.** A stage with a count of 0
