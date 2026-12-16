@@ -293,6 +293,14 @@ export const styles = css`
     text-align: start;
     color: var(--_measure, var(--_count, var(--u-txt-color, #212121)));
   }
+  /* 고른 줄의 면은 바탕보다 짙다 — 색을 띤 글자를 본문 글자 쪽으로 조금 옮겨 대비를 지킨다(밝은 · 어두운 테마 모두). */
+  .item[data-selected] .count {
+    color: color-mix(in oklab, var(--_count, var(--u-txt-color, #212121)) 80%, var(--u-txt-color, #212121));
+  }
+  .item[data-selected]:not([data-idle]) .count[data-measure] {
+    color: color-mix(in oklab, var(--_measure, var(--_count, var(--u-txt-color, #212121))) 80%, var(--u-txt-color, #212121));
+  }
+
   /* 가는 막대 — 얼마나 찼는가. */
   .level {
     display: block;

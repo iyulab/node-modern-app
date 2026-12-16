@@ -86,4 +86,35 @@ describe('u-attention-list — selectable', () => {
     expect(rows(el)).toHaveLength(0);
     expect(el.shadowRoot!.querySelectorAll('u-button')).toHaveLength(1);
   });
+
+  // The selected face is darker (lighter in a dark theme) than the page, so a tone that just passes on the page misses on it.
+  for (const [theme, vars] of [
+    ['light', '--attention-selected-bg:#E6EDF9;--u-txt-color:#1B1F26;--u-warning-color-strong:#A15C00;--u-danger-color-strong:#C62828'],
+    ['dark', '--attention-selected-bg:#1C2B45;--u-txt-color:#E8EAED;--u-warning-color-strong:#B07A20;--u-danger-color-strong:#DE6A5D'],
+  ]) {
+    it(`keeps 4.5:1 for the toned words of the selected line (${theme})`, async () => {
+      const el = await mount(`selectable style="${vars}"`);
+      el.items = [{ title: 'a', tone: 'warning', measure: '3 h left', count: 1 }, { title: 'b', tone: 'negative', count: 2 }];
+      for (const index of [0, 1]) {
+        el.selected = index;
+        await el.updateComplete;
+        const row = rows(el)[index];
+        const ratio = contrast(getComputedStyle(row.querySelector('.count')!).color, getComputedStyle(row).backgroundColor);
+        expect(ratio, `line ${index}`).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+  }
 });
+
+/** WCAG contrast of two computed colours — resolved to sRGB through a canvas (a `color-mix()` computes to `oklab()`). */
+function contrast(a: string, b: string): number {
+  const ctx = document.createElement('canvas').getContext('2d')!;
+  const luminance = (color: string) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, bl] = [...ctx.getImageData(0, 0, 1, 1).data].map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
