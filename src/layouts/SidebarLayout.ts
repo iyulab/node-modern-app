@@ -17,6 +17,7 @@ import { createDevWarner } from '@iyulab/components/utilities/dev-warning';
 import { isFocusCandidate, querySelectorDeep } from '@iyulab/components/utilities/elements';
 import { OverlayManager } from '@iyulab/components/utilities/overlay-manager';
 import { Theme } from '@iyulab/components/utilities/theme';
+import { BrowserStorage } from '@iyulab/components/utilities/browser-storage';
 // 부수효과 import — 이 모듈이 그리는 `<u-progress-bar>` 을 등록한다(타입으로만 가져오면 빌드가 import 를 지운다 — 데코레이터 메타데이터가 우연히 붙잡고 있었다).
 import '@iyulab/components/progress-bar';
 import type { UProgressBar } from '@iyulab/components/progress-bar';
@@ -45,6 +46,8 @@ let instanceSeq = 0;
 /** 화면 위 · 아래 끝에 붙은 것의 높이 — components 의 `Toast` 가 읽는다. */
 const VIEWPORT_INSET = { top: '--u-viewport-inset-top', bottom: '--u-viewport-inset-bottom' } as const;
 type ViewportEdge = keyof typeof VIEWPORT_INSET;
+/** `config.store` 에 넓은 폭의 선택을 두는 이름(앞에 `prefix` 가 붙는다). */
+const SIDEBAR_STORE_KEY = 'sidebar';
 
 /**
  * 해당 요소가 키 입력을 소비하는 편집/입력 컨트롤인지 판정한다.
@@ -289,6 +292,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
 
     if (changedProperties.has('config')) {
       this.styles = this.config?.styles;
+      this.connectStore();
       // 화면 크기가 설정보다 먼저 왔으면 이미 접혀 있다 — 접힘 단계가 없는 셸은 펼친 채로 선다.
       if (this.config?.slim === false && (this.state === 'slim' || this.state === 'modal')) this.state = 'default';
     }
@@ -378,7 +382,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
 
       <!-- Sidebar -->
       <aside class="sidebar ${this.settling ? 'settling' : ''}" part="sidebar" state="${this.state}"
-        style="--_mobile-header-block-size: ${this.mobileHeaderBlockSize}px; --_mobile-bar-block-size: ${bar === nothing ? 0 : this.mobileBarBlockSize}px">
+        .style=${`--_mobile-header-block-size: ${this.mobileHeaderBlockSize}px; --_mobile-bar-block-size: ${bar === nothing ? 0 : this.mobileBarBlockSize}px`}>
         <!-- Sidebar Header -->
         <div class="sidebar-header" part="sidebar-header">
           ${this.renderLogo()}
@@ -820,11 +824,47 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
    */
   @state() private settling = false;
 
+  /**
+   * 넓은 폭에서 사용자가 고른 «펼침 / 접힘». 폭이 정하는 상태(중간 폭의 slim · modal, 모바일)는 여기에 들지 않는다 —
+   * 창을 좁혔다 넓히면 이 선택으로 돌아온다.
+   */
+  private wideChoice?: 'default' | 'slim';
+  private storage?: BrowserStorage;
+  /** 지금 `storage` 를 만든 옵션 — 설정 객체가 같은 저장 위치로 다시 오면(언어 바꿈 등) 다시 읽지 않는다. */
+  private storeSignature?: string;
+
+  /**
+   * `config.store` 를 잇고 남겨 둔 선택을 되살린다. `localStorage` 읽기는 마이크로태스크 안에서 끝나므로 첫 그림 전에
+   * 자리를 잡는다. 읽는 사이에 사용자가 이미 골랐으면 그 선택이 이긴다.
+   */
+  private connectStore(): void {
+    const options = this.config?.slim === false ? undefined : this.config?.store || undefined;
+    const signature = options && JSON.stringify(options);
+    if (signature === this.storeSignature) return;
+    this.storeSignature = signature;
+    this.storage = undefined;
+    if (!options) return;
+    try {
+      this.storage = new BrowserStorage(options);
+    } catch (error) {
+      console.warn('[@iyulab/modern-app] <u-sidebar-layout>: the sidebar choice is not kept:', error);
+      return;
+    }
+    const storage = this.storage;
+    void storage.get(SIDEBAR_STORE_KEY).then((saved) => {
+      if (storage !== this.storage || this.wideChoice || (saved !== 'slim' && saved !== 'default')) return;
+      this.wideChoice = saved;
+      if ((this.screenSize ?? app.screen) === 'large') this.state = saved;
+    });
+  }
+
   /** 사이드바 토글 핸들러 */
   private handleToggleButtonClick = () => {
     const size = this.screenSize ?? app.screen ?? 'large';
     if (size === 'large') {
       this.state = this.state === 'default' ? 'slim' : 'default';
+      this.wideChoice = this.state === 'slim' ? 'slim' : 'default';
+      void this.storage?.set(SIDEBAR_STORE_KEY, this.wideChoice);
     } else if (size === 'medium') {
       this.state = this.state === 'slim' ? 'modal' : 'slim';
     } else if (size === 'small') {
@@ -1193,7 +1233,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     }
     this.screenSize = size;
     if (size === 'large') {
-      this.state = 'default';
+      this.state = this.config?.slim === false ? 'default' : (this.wideChoice ?? 'default');
     } else if (size === 'medium') {
       this.state = this.config?.slim === false ? 'default' : 'slim';
     } else if (size === 'small') {

@@ -32,6 +32,9 @@ interface SidebarLayoutConfig {
   /** `false` — the sidebar never shrinks to icons and has no collapse button. Default `true`. */
   slim?: boolean;
 
+  /** Where the user's collapsed/expanded choice is kept, with the same options as `theme.store`. Default `false` — a reload opens the sidebar expanded. */
+  store?: false | BrowserStorageOptions;
+
   /** Main (top) navigation items. */
   main?: SidebarItem[];
 
@@ -323,6 +326,17 @@ Renders arbitrary content inside the sidebar. Receives the current `SidebarState
 | < `breakpoints[0]` | `mobile` / `mobile-open` (overlay) |
 | `breakpoints[0]` – `breakpoints[1]` | `slim` (icons only, no labels) |
 | ≥ `breakpoints[1]` | `default` (full labels) |
+
+On a wide screen the collapse button switches between `default` and `slim`. To keep that choice across a reload, say where:
+
+```typescript
+layout: {
+  type: 'sidebar',
+  store: { type: 'localStorage', prefix: 'my-app-' },   // key: my-app-sidebar
+}
+```
+
+Only the choice made on a wide screen is kept; the medium and phone states follow the width.
 
 ### Bottom bar on a phone
 

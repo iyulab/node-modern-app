@@ -192,7 +192,7 @@ export class StageFlow extends StyledElement<ElementParts> {
             <span class="well" ?data-pile=${!!groups} aria-hidden=${groups ? nothing : 'true'}>
               ${groups
                 ? html`<u-unit-chart class="pile" part="pile" flow=${this.stacked ? 'row' : 'up'} .groups=${groups} .per=${this.per}></u-unit-chart>`
-                : html`<span class="bar" part="bar" style="--_ratio:${ratio}" ?data-empty=${ratio === 0}></span>`}
+                : html`<span class="bar" part="bar" .style=${`--_ratio:${ratio}`} ?data-empty=${ratio === 0}></span>`}
             </span>
             ${beside ? nothing : description}
             ${item.note ? html`<span class="note" part="note" data-tone=${item.noteTone ?? tone}>${item.note}</span>` : nothing}

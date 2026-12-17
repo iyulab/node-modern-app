@@ -51,7 +51,7 @@ export class InfoSection extends StyledElement<ElementParts> {
     // ⚠인라인 스타일은 이 한 값뿐이다 — 그리드 트랙은 CSS 변수로 계산해야 하고
     //   `repeat(auto-fit, minmax(var(--x), 1fr))` 는 변수를 받을 수 있다.
     return html`
-      <div class="grid" part="grid" style="--info-min: ${this.min}px"><slot></slot></div>
+      <div class="grid" part="grid" .style=${`--info-min: ${this.min}px`}><slot></slot></div>
     `;
   }
 }

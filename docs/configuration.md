@@ -197,6 +197,9 @@ interface SidebarLayoutConfig {
   titleBadge?: string;
   /** `false` — the sidebar never shrinks to icons and has no collapse button. Default `true`. */
   slim?: boolean;
+
+  /** Where the user's collapsed/expanded choice is kept, with the same options as `theme.store`. Default `false` — a reload opens the sidebar expanded. */
+  store?: false | BrowserStorageOptions;
   main?: SidebarItem[];
   footer?: SidebarItem[];
 

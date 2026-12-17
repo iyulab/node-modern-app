@@ -24,6 +24,9 @@ interface SidebarLayoutConfig {
   /** `false` — the sidebar never shrinks to icons and has no collapse button. Default `true`. */
   slim?: boolean;
 
+  /** Where the user's collapsed/expanded choice is kept — `{ type: 'localStorage', prefix? }`, the same options as `theme.store`. Default `false` (see "Keeping the collapsed choice"). */
+  store?: false | BrowserStorageOptions;
+
   /** Main (top) navigation items. */
   main?: SidebarItem[];
 
@@ -730,6 +733,26 @@ Part: `mobile-actions`.
 | < breakpoints[0] | `mobile` / `mobile-open` |
 | breakpoints[0] – breakpoints[1] | `slim` (icons only) |
 | > breakpoints[1] | `default` (full labels) |
+
+On a wide screen the collapse button switches between `default` and `slim`. That choice comes back when the window is
+narrowed and widened again.
+
+#### Keeping the collapsed choice
+
+Without `store` a reload opens the sidebar expanded. Give it a place and the choice stays on that device:
+
+```typescript
+layout: {
+  type: 'sidebar',
+  store: { type: 'localStorage', prefix: 'my-app-' },   // key: my-app-sidebar
+  // ...
+}
+```
+
+- Only what the user chose on a wide screen is kept. The medium and phone states follow the width, as before.
+- With `localStorage` the first picture is already collapsed. `type: 'cookie'` is read later, so the first frame may
+  show the sidebar expanded.
+- Use a `prefix` when several apps share one origin.
 
 Default breakpoints: `[768, 1024]` px.
 Override per app:

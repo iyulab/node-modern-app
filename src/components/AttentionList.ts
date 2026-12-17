@@ -185,7 +185,7 @@ export class AttentionList extends StyledElement<ElementParts> {
     return html`
       <span class="mix-cell">
         ${shares.length ? html`<span class="mix" part="mix" aria-hidden="true">${shares.map((s) =>
-          html`<span class="share" data-tone=${s.tone ?? 'neutral'} style="flex-grow:${s.count}"></span>`)}</span>` : nothing}
+          html`<span class="share" data-tone=${s.tone ?? 'neutral'} .style=${`flex-grow:${s.count}`}></span>`)}</span>` : nothing}
         ${named ? html`<span class="mix-note">${named}</span>` : nothing}
       </span>
     `;
@@ -199,7 +199,7 @@ export class AttentionList extends StyledElement<ElementParts> {
     return html`
       <span class="end">
         ${trend ? html`<span class="trend" part="trend" aria-hidden="true">${trend.map((v) =>
-          html`<span class="tick" style="--_v:${top > 0 ? Math.max(0, v) / top : 0}"></span>`)}</span>` : nothing}
+          html`<span class="tick" .style=${`--_v:${top > 0 ? Math.max(0, v) / top : 0}`}></span>`)}</span>` : nothing}
         ${item.remark ? html`<span class="remark" part="remark">${item.remark}</span>` : nothing}
       </span>
     `;
@@ -211,7 +211,7 @@ export class AttentionList extends StyledElement<ElementParts> {
     return html`
       <span class="count" part="count" ?data-measure=${item.measure !== undefined}>
         ${item.measure ?? formatNumber(item.count)}
-        ${level === undefined ? nothing : html`<span class="level" part="level" aria-hidden="true" style="--_level:${level}"></span>`}
+        ${level === undefined ? nothing : html`<span class="level" part="level" aria-hidden="true" .style=${`--_level:${level}`}></span>`}
       </span>
     `;
   }

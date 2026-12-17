@@ -13,8 +13,15 @@
 - **`<u-empty-state>`: `--empty-state-description-size` and `--empty-state-description-measure`** — the description's type
   size (default: the caption step, as before) and its longest line (default: none, as before).
 
+- **The sidebar keeps the user's collapsed choice.** `layout.store` takes the same options as `theme.store`
+  (`{ type: 'localStorage', prefix }`); the sidebar then opens the way the user left it on a wide screen, from the first
+  picture on. Off by default. The states the width decides are not kept.
+
 ### Fixed
 
+- **The elements work under a strict `style-src`.** `<u-attention-list>`, `<u-stage-flow>`, `<u-info-section>` and the sidebar
+  wrote `style` attributes, which a content security policy without `unsafe-inline` refuses; bars lost their length.
+- **A collapsed sidebar stays collapsed when the window is narrowed and widened again.** It came back expanded.
 - **`<u-page-header>`: several badges in the `status` slot stand apart.** Badges written one after another touched each other.
 - **`<u-attention-list selectable>`: the coloured count or words of the selected line keep their contrast.** On the selected
   face a warning tone that passed on the page fell to 4.4:1; the tone is now set a little closer to the text colour there.

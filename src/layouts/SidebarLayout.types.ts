@@ -1,6 +1,7 @@
 import type { TemplateResult } from "lit";
 import type { DirectiveResult } from "lit/directive.js";
 import type { RouteContext } from "@iyulab/router";
+import type { BrowserStorageOptions } from "@iyulab/components/utilities/browser-storage";
 import type { StyleMap } from "../internals/StyledElement";
 import type { SidebarLinkConfig } from "../components/SidebarLink";
 import type { SidebarSectionConfig } from "../components/SidebarSection";
@@ -205,6 +206,15 @@ export interface SidebarLayoutConfig {
    * @default true
    */
   slim?: boolean;
+
+  /**
+   * Where the user's choice to collapse or expand the sidebar is kept, so it is still there after a reload — the same
+   * options as `theme.store`. Only the choice made on a wide screen is kept; the states the width decides (icons on a
+   * medium screen, the phone panel) are not. `false` or unset keeps it until the page is left. Has no effect with
+   * `slim: false`.
+   * @default false
+   */
+  store?: false | BrowserStorageOptions;
 
   /** 사이드바 스타일 맵 */
   styles?: StyleMap<SidebarParts>;
