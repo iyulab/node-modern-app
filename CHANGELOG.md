@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- **`<u-page-header>`: several badges in the `status` slot stand apart.** Badges written one after another touched each other.
 - **`<u-attention-list selectable>`: the coloured count or words of the selected line keep their contrast.** On the selected
   face a warning tone that passed on the page fell to 4.4:1; the tone is now set a little closer to the text colour there.
 
