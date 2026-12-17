@@ -21,7 +21,7 @@ export type { MasterDetailLayoutEventMap } from './components/MasterDetailLayout
 export { SidePanel } from './components/SidePanel.js';
 export { Wizard } from './components/Wizard.js';
 export { StageFlow } from './components/StageFlow.js';
-export type { StageFlowItem, StageFlowTone } from './components/StageFlow.js';
+export type { StageFlowItem, StageFlowTone, StageFlowDescriptionPlacement } from './components/StageFlow.js';
 export { AttentionList } from './components/AttentionList.js';
 export type { AttentionItem, AttentionTone } from './components/AttentionList.js';
 export type { WizardStep, WizardStepState, WizardStepChangeDetail, WizardEventMap } from './components/Wizard.js';

@@ -220,6 +220,7 @@ declare module 'react' {
         numbered?: boolean;
         max?: number | string;
         appearance?: 'bars' | 'cells';
+        'description-placement'?: 'below' | 'beside';
         per?: number | string;
         selectable?: boolean;
         selected?: number | string;

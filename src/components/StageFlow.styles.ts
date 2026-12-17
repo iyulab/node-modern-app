@@ -48,8 +48,9 @@ export const styles = css`
       'label'
       'description'
       'note'
+      'remark'
       'extra';
-    grid-template-rows: var(--_count-block) var(--stage-flow-bar-height, 6.5rem) auto auto auto auto;
+    grid-template-rows: var(--_count-block) var(--stage-flow-bar-height, 6.5rem) auto auto auto auto auto;
     min-width: 0;
     color: inherit;
     text-decoration: none;
@@ -147,19 +148,44 @@ export const styles = css`
     color: var(--_strong, var(--u-txt-color, #212121));
   }
 
+  .remark {
+    grid-area: remark;
+    margin-block-start: var(--u-space-3xs, 2px);
+    font-size: var(--u-text-caption-size, 12px);
+    line-height: var(--u-text-caption-leading, 1.5);
+    font-variant-numeric: tabular-nums;
+    color: var(--u-txt-color-weak, #616161);
+  }
+  .remark[data-tone='warning'] {
+    font-weight: var(--u-text-label-weight, 600);
+    color: var(--u-warning-color-strong, #8A4A00);
+  }
+  .remark[data-tone='negative'] {
+    font-weight: var(--u-text-label-weight, 600);
+    color: var(--u-danger-color-strong, #C62828);
+  }
+
   /* 톤 — 막대 · 기준선 · 수 · 알약이 함께 바뀐다. 알약 글자가 색만으로 전하지 않게 이유를 말한다. */
   .item[data-tone='warning'] {
     --_ink: var(--u-warning-color, #FDD835);
+  }
+  .note[data-tone='neutral'] {
+    --_soft: var(--u-bg-color-hover, #F5F5F5);
+    --_strong: var(--u-txt-color, #212121);
+  }
+  .note[data-tone='warning'] {
     --_soft: var(--u-warning-bg-color, #FFF59D);
     --_strong: var(--u-warning-color-strong, #8A4A00);
+  }
+  .note[data-tone='negative'] {
+    --_soft: var(--u-danger-bg-color, #FFEBEE);
+    --_strong: var(--u-danger-color-strong, #C62828);
   }
   .item[data-tone='warning'] .count {
     color: var(--u-warning-color-strong, #8A4A00);
   }
   .item[data-tone='negative'] {
     --_ink: var(--u-danger-color, #D32F2F);
-    --_soft: var(--u-danger-bg-color, #FFEBEE);
-    --_strong: var(--u-danger-color-strong, #C62828);
   }
   .item[data-tone='negative'] .count {
     color: var(--u-danger-color-strong, #C62828);
@@ -219,24 +245,65 @@ export const styles = css`
     content: none;
   }
   :host([appearance='cells']) .stage {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas:
-      'label note'
-      'count count'
-      'description description'
-      'well well'
-      'extra extra';
+      'label note remark'
+      'count count count'
+      'description description description'
+      'well well well'
+      'extra extra extra';
     grid-template-rows: auto auto minmax(calc(var(--u-text-caption-size, 12px) * var(--u-text-caption-leading, 1.5)), auto) auto auto;
     align-content: start;
-    column-gap: var(--u-space-xs, 6px);
     box-sizing: border-box;
     block-size: 100%;
     padding: var(--u-space-md, 12px) var(--u-space-lg, 16px);
     border-block-start: 0.125rem solid transparent;
     border-radius: 0;
   }
+  /* 높이가 0 이면 여백도 0 — 그림이 통째로 접힌다(min). */
   :host([appearance='cells']) .well {
-    margin-block: var(--u-space-md, 12px);
+    margin-block: min(var(--u-space-md, 12px), var(--stage-flow-bar-height, 6.5rem));
+  }
+  /* 높이가 0 일 때만 표를 잘라 감춘다 — 0 보다 크면 위쪽 값이 큰 음수라 아무것도 자르지 않는다.
+     display 로 감추지 않는 것은 더미의 읽히는 이름을 남기기 위해서다. */
+  :host([appearance='cells']) .pile {
+    clip-path: inset(calc(100% - var(--stage-flow-bar-height, 6.5rem) * 9999) -100vmax -100vmax);
+  }
+  /* 덧말이 있으면 알약은 이름 곁으로 오고 덧말이 줄 끝에 선다. */
+  :host([appearance='cells']) .item[data-remark] .stage {
+    grid-template-columns: minmax(min-content, max-content) auto minmax(min-content, 1fr);
+  }
+  /* 줄 전체를 쓰는 것(수 · 보조 줄 · 슬롯)은 열 폭에 자기 폭을 보태지 않는다 — 보태면 이름이 글자 하나 폭까지 밀린다. */
+  :host([appearance='cells']) .base:not([data-stacked]) .item[data-remark] .stage > :is(.count, .figures, .description, .extra) {
+    inline-size: 0;
+    min-inline-size: 100%;
+  }
+  :host([appearance='cells']) .remark {
+    align-self: center;
+    margin: 0;
+    margin-inline-start: var(--u-space-xs, 6px);
+    text-align: end;
+  }
+  /* 수 옆의 보조 줄 — 좁으면 다음 줄로 넘어간다. */
+  .figures {
+    grid-area: count;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--u-space-2xs, 4px);
+    min-width: 0;
+  }
+  :host([appearance='cells'][description-placement='beside']) .stage {
+    grid-template-areas:
+      'label note remark'
+      'count count count'
+      'well well well'
+      'extra extra extra';
+    grid-template-rows: auto auto auto auto;
+  }
+  .figures .description::before {
+    content: '· ';
+    content: '· ' / '';
   }
   :host([appearance='cells']) .count {
     align-self: auto;
@@ -246,6 +313,7 @@ export const styles = css`
     align-self: center;
     justify-self: end;
     margin: 0;
+    margin-inline-start: var(--u-space-xs, 6px);
     padding-block: 0;
   }
   :host([appearance='cells']) .well {
@@ -283,14 +351,21 @@ export const styles = css`
   }
   :host([appearance='cells']) .base[data-stacked] .stage {
     grid-template-areas:
-      'label note count'
-      'description extra count'
-      'well well well';
-    grid-template-columns: auto minmax(0, 1fr) auto;
+      'label note remark count'
+      'description extra extra count'
+      'well well well well';
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
     grid-template-rows: auto auto auto;
     padding: var(--u-space-sm, 8px) var(--u-space-lg, 16px);
     border-block-start: 0;
     border-inline-start: 0.1875rem solid transparent;
+  }
+  :host([appearance='cells']) .base[data-stacked] .remark {
+    text-align: start;
+  }
+  :host([appearance='cells']) .base[data-stacked] .figures {
+    align-self: center;
+    justify-content: flex-end;
   }
   :host([appearance='cells']) .base[data-stacked] .note {
     justify-self: start;
@@ -300,13 +375,15 @@ export const styles = css`
   }
   :host([appearance='cells']) .base[data-stacked] .extra {
     align-self: baseline;
+    margin-inline-start: var(--u-space-xs, 6px);
   }
   :host([appearance='cells']) .base[data-stacked] .description {
     align-self: baseline;
   }
   :host([appearance='cells']) .base[data-stacked] .well {
     block-size: auto;
-    margin-block: var(--u-space-xs, 6px) 0;
+    max-block-size: calc(var(--stage-flow-bar-height, 6.5rem) * 9999);
+    margin-block: min(var(--u-space-xs, 6px), var(--stage-flow-bar-height, 6.5rem)) 0;
   }
   :host([appearance='cells']) .base[data-stacked] .pile {
     --unit-chart-mark-size: var(--u-space-xs, 6px);

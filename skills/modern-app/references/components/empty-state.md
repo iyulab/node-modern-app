@@ -62,6 +62,8 @@ The host only takes its place in the layout. Padding, borders and spacing live o
 |----------|-------------|
 | `--empty-state-icon-size` | Icon size (default 20px); the circle behind it is 2.2 times that |
 | `--empty-state-icon-bg` | Circle colour (default: a soft neutral; `error` uses the soft danger colour) |
+| `--empty-state-description-size` | Type size of the description (default: the caption step, 12px) |
+| `--empty-state-description-measure` | Longest line of the description, e.g. `46ch` (default: no limit) |
 | `--empty-state-icon-color` | Icon colour (default: the weak text colour; `error` uses the danger colour) |
 | `--u-txt-color` | Title color |
 | `--u-txt-color-weak` | Host and description text color |

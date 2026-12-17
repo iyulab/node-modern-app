@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`<u-stage-flow>`: a cell can say more on fewer lines.** `StageFlowItem.remark` (with `remarkTone`) is a short aside at
+  the end of the stage's name line — how it changed since yesterday; `noteTone` colours the `note` pill alone, leaving the
+  count neutral; and `description-placement="beside"` sets the supporting line next to the count in `cells`. New part:
+  `remark`.
+- **`<u-stage-flow>`: `--stage-flow-bar-height: 0px` folds the picture away** in `cells`, its margins included, so a narrow
+  screen can keep name, count and slot only. The pile's accessible name stays.
+- **`<u-empty-state>`: `--empty-state-description-size` and `--empty-state-description-measure`** — the description's type
+  size (default: the caption step, as before) and its longest line (default: none, as before).
+
 ### Fixed
 
 - **`<u-attention-list selectable>`: the coloured count or words of the selected line keep their contrast.** On the selected

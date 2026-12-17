@@ -64,7 +64,8 @@ export const styles = css`
 
   .description {
     margin: var(--u-space-2xs, 4px) 0 0;
-    font-size: var(--u-text-caption-size, 12px);
+    max-inline-size: var(--empty-state-description-measure, none);
+    font-size: var(--empty-state-description-size, var(--u-text-caption-size, 12px));
     line-height: var(--u-text-caption-leading, 1.5);
   }
 

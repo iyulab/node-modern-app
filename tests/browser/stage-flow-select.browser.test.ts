@@ -201,3 +201,74 @@ describe('u-stage-flow — cells in a narrow place', () => {
     expect(el.selected).toBe(1);
   });
 });
+
+describe('u-stage-flow — what else a cell says', () => {
+  const SAID: StageFlowItem[] = [
+    { label: 'Cutting', count: 78, description: '32,330 pcs', note: 'Longest pile', noteTone: 'warning', remark: '+58 today', remarkTone: 'warning', groups: [{ count: 78, label: 'On time' }] },
+    { label: 'Folding', count: 20, description: '9,100 pcs', remark: '-4 today', groups: [{ count: 20, label: 'On time' }] },
+    { label: 'Binding', count: 12, description: '4,000 pcs', note: 'Waiting', groups: [{ count: 12, label: 'On time' }] },
+  ];
+  const at = (el: StageFlow, i: number, sel: string) => all(el, '.item')[i].querySelector(sel) as HTMLElement;
+
+  it('colours the note alone: the count stays the colour of its neighbours', async () => {
+    const el = await mount('appearance="cells"', SAID);
+    expect(getComputedStyle(at(el, 0, '.count')).color).toBe(getComputedStyle(at(el, 1, '.count')).color);
+    expect(getComputedStyle(at(el, 0, '.note')).backgroundColor).not.toBe(getComputedStyle(at(el, 2, '.note')).backgroundColor);
+  });
+
+  it('sets the remark at the end of the name line and the note beside the name, at the same height in every cell', async () => {
+    const el = await mount('appearance="cells"', SAID);
+    const stage = box(at(el, 0, '.stage')), label = box(at(el, 0, '.label')), note = box(at(el, 0, '.note')), remark = box(at(el, 0, '.remark'));
+    expect(note.left).toBeGreaterThanOrEqual(label.right);
+    expect(note.left - label.right).toBeLessThan(12);
+    expect(remark.left).toBeGreaterThanOrEqual(note.right);
+    expect(remark.right).toBeCloseTo(stage.right - 16, 0);
+    expect(Math.abs(remark.top + remark.height / 2 - (label.top + label.height / 2))).toBeLessThan(1);
+    expect(box(at(el, 1, '.count')).top).toBeCloseTo(box(at(el, 0, '.count')).top, 0);
+    // Without a remark the note keeps the end of the line.
+    expect(box(at(el, 2, '.note')).right).toBeCloseTo(box(at(el, 2, '.stage')).right - 16, 0);
+  });
+
+  it('keeps the name on one line when the slot is wider than the cell', async () => {
+    const el = await mount('appearance="cells"', [SAID[1], SAID[2], SAID[0]]);
+    const one = box(at(el, 2, '.label')).height;
+    const extra = document.getElementById('extra')!;
+    extra.style.cssText = 'display:block;white-space:nowrap';
+    extra.textContent = 'A line that is longer than the cell it stands in. '.repeat(3);
+    await el.updateComplete;
+    expect(box(at(el, 2, '.label')).height).toBe(one);
+    expect(one).toBeLessThan(24);
+  });
+
+  it('keeps the supporting line under the count unless told to set it beside', async () => {
+    const el = await mount('appearance="cells"', SAID);
+    expect(box(at(el, 0, '.description')).top).toBeGreaterThanOrEqual(box(at(el, 0, '.count')).bottom - 0.5);
+    const tall = box(at(el, 0, '.stage')).height;
+    el.descriptionPlacement = 'beside';
+    await el.updateComplete;
+    const count = box(at(el, 0, '.count')), description = box(at(el, 0, '.description'));
+    expect(description.left).toBeGreaterThanOrEqual(count.right);
+    expect(description.bottom).toBeLessThanOrEqual(count.bottom + 0.5);
+    expect(box(at(el, 0, '.stage')).height).toBeLessThan(tall - 12);
+  });
+
+  it.each(['', 'stack-below="2000"'])('folds the picture and its margins at height 0px, and keeps the name of the pile (%s)', async (attrs) => {
+    const el = await mount('appearance="cells" ' + attrs, SAID);
+    el.style.setProperty('--stage-flow-bar-height', '0px');
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('.base')!.hasAttribute('data-stacked')).toBe(!!attrs);
+    const well = at(el, 0, '.well');
+    const cs = getComputedStyle(well);
+    expect([box(well).height, parseFloat(cs.marginTop), parseFloat(cs.marginBottom)]).toEqual([0, 0, 0]);
+    const pile = at(el, 0, '.pile');
+    expect(getComputedStyle(pile).clipPath).toMatch(/^inset\((100%|calc\(100%)/);
+    expect(getComputedStyle(pile).display).not.toBe('none');
+    expect(getComputedStyle(pile).visibility).toBe('visible');
+  });
+
+  it('cuts nothing off the pile at any height above zero', async () => {
+    const el = await mount('appearance="cells"', SAID);
+    expect(getComputedStyle(at(el, 0, '.pile')).clipPath).toMatch(/100% - [\d.]+(e\+\d+|\d{4,})px/);
+  });
+});

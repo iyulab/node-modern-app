@@ -39,6 +39,7 @@ Narrow containers wrap the stages onto more rows; each stage keeps at least
 | `numbered` | `boolean` | `false` | ✓ | Puts a sequence number (01, 02 …) before each label — when the order itself is information. The number is not part of the accessible name |
 | `max` | `number` | — | | Value the bars are scaled against; unset uses the largest stage. Set it to put several flows on one scale |
 | `appearance` | `'bars'\|'cells'` | `'bars'` | ✓ | `cells` gives each stage a cell — name, count, supporting line, picture, slot — with a rule between cells; the selected one stands on a raised ground with a top rule (a side rule when the cells are rows) |
+| `descriptionPlacement` | `'below'\|'beside'` | `'below'` | ✓ | In `cells`: `beside` sets the supporting line next to the count, so the cell is one line shorter (attribute `description-placement`) |
 | `per` | `number` | `1` | | Records one mark stands for, in stages drawn as a pile (`groups`) |
 | `selectable` | `boolean` | `false` | ✓ | Stages are selected in place: each is a pressed-state button (`href` is not used), one tab stop, moved with the arrow keys, Home and End |
 | `selected` | `number` | — | | Index of the selected stage |
@@ -54,6 +55,9 @@ Narrow containers wrap the stages onto more rows; each stage keeps at least
 | `href` | `string` | Where the stage leads — makes the whole stage a link |
 | `tone` | `'neutral'\|'warning'\|'negative'` | `warning` for a stage starting to back up, `negative` for a blocked one. Colours the bar, baseline, count and note |
 | `note` | `string` | Why the stage is toned — a pill under the stage, read with it |
+| `noteTone` | `'neutral'\|'warning'\|'negative'` | Tone of the pill alone; unset follows `tone`. Use it to mark a stage without colouring its count |
+| `remark` | `string` | A short aside ("+58 since yesterday") — at the end of the name line in `cells`, under the pill in `bars` |
+| `remarkTone` | `'neutral'\|'warning'\|'negative'` | Tone of the remark; `neutral` is the fainter text colour |
 | `groups` | `StageFlowGroup[]` | The count split into groups `{ count, tone?, label?, hollow? }` — draws a pile of marks (`u-unit-chart`, one mark per `per` records, each group in its tone) in place of the bar. The pile is read as the total and each labelled group |
 
 ## Selecting a stage
@@ -83,7 +87,7 @@ With `selectable` the flow is the index of something beside it — the reasons a
 
 | Property | Default | Description |
 |----------|---------|-------------|
-| `--stage-flow-bar-height` | `6.5rem` | Height of the bar well |
+| `--stage-flow-bar-height` | `6.5rem` | Height of the bar well. `0px` (with the unit) folds the picture and its margins away in `cells`; the pile keeps its accessible name |
 | `--stage-flow-min-width` | `7rem` | Narrowest a stage gets before the stages wrap |
 
 ## CSS parts
@@ -98,3 +102,4 @@ With `selectable` the flow is the index of something beside it — the reasons a
 | `label` | The stage name, with its number |
 | `description` | The supporting line |
 | `note` | The pill that says why a stage is toned |
+| `remark` | The short aside of a stage |
