@@ -85,7 +85,7 @@ export class MasterDetailLayout extends StyledElement<ElementParts> {
   @property({ type: String, attribute: 'detail-placement', reflect: true }) detailPlacement: MasterDetailPlacement = 'end';
 
   /**
-   * detail 칸의 높이 — `content`(기본 · 제 내용만큼, 보이는 높이에서 멈춘다)나 `master`(목록의 높이를 넘지 않는다:
+   * detail 칸의 높이 — `content`(기본 · 제 내용만큼, 화면의 보이는 아래 끝에서 멈춘다)나 `master`(목록의 높이를 넘지 않는다:
    * 내용이 길면 본문이 스크롤하고 발이 목록의 바닥에 선다 — 목록이 보이면 상세의 주 동작도 보인다). 목록이 아주 짧을 때의
    * 바닥 높이는 `--detail-min-height`(기본 `20rem`). 오버레이(좁은 화면)에서는 뜻이 없다.
    */
@@ -127,6 +127,10 @@ export class MasterDetailLayout extends StyledElement<ElementParts> {
   /** 상세 칸이 붙는 스크롤 영역 — 없으면(문서가 스크롤한다) 뷰포트. */
   private scroller: Element | null = null;
   private detailFrame = 0;
+  /** 레이아웃 위에 무엇이 끼어들거나 빠지는가(늦게 온 알림 줄) — 크기만 보면 새 줄을 모른다. */
+  private aboveObserver?: MutationObserver;
+  /** 스크롤마다 다시 재지 않는 것 — 붙은 칸이 가질 수 있는 높이와 그릇이 허락하는 높이(`measureDetail`). */
+  private detailRoom?: { stuckTop: number; height: number };
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -142,6 +146,12 @@ export class MasterDetailLayout extends StyledElement<ElementParts> {
     this.scroller = scrollParentOf(this);
     if (this.scroller) this.resizeObserver.observe(this.scroller);
     else window.addEventListener('resize', this.scheduleDetailMax);
+    this.aboveObserver = new MutationObserver(() => this.watchAbove());
+    for (const el of layersOf(this, this.scroller)) {
+      if (el.parentNode) this.aboveObserver.observe(el.parentNode, { childList: true });
+    }
+    this.watchAbove();
+    (this.scroller ?? window).addEventListener('scroll', this.scheduleDetailScroll, { passive: true });
   }
 
   /**
@@ -177,14 +187,18 @@ export class MasterDetailLayout extends StyledElement<ElementParts> {
   disconnectedCallback(): void {
     super.disconnectedCallback();
     this.resizeObserver?.disconnect();
+    this.aboveObserver?.disconnect();
     window.removeEventListener('resize', this.scheduleDetailMax);
+    (this.scroller ?? window).removeEventListener('scroll', this.scheduleDetailScroll);
+    this.detailRoom = undefined;
     cancelAnimationFrame(this.detailFrame);
     this.scroller = null;
   }
 
   /**
-   * 상세 칸의 높이 상한 — 스크롤 영역 높이 − 칸의 top. 칸은 스크롤 영역 위에 붙으므로(sticky) 그 영역의 보이는 높이가
-   * 칸이 보일 수 있는 전부다. 밖에서 정해진 그릇 높이가 그보다 낮으면 그릇 안에 머문다.
+   * 상세 칸의 높이 상한 — 스크롤 영역의 보이는 아래 끝 − 칸이 지금 시작하는 자리. 레이아웃이 화면 머리 · 탭 아래에서 시작하면
+   * 칸은 아직 위에 붙지(sticky) 않았고, 붙은 뒤의 높이를 주면 발(주 동작)이 화면 아래로 밀린다. 스크롤해 붙으면 그 영역의
+   * 보이는 높이 − 칸의 top 이 된다. 시작하는 자리가 화면 바닥 가까이면 `--detail-min-height` 아래로는 줄지 않는다. 밖에서 정해진 그릇 높이가 그보다 낮으면 그릇 안에 머문다.
    * ⚠높이가 내용에서 나오는 그릇의 높이는 상한이 아니다 — 그 높이에는 이 칸이 들어 있어, 나중에 채워진 상세가 처음 높이에 묶인다.
    * 다음 프레임에 쓴다 — 크기 관찰 콜백 안에서 크기를 바꾸면 관찰 루프 경고가 난다.
    */
@@ -196,10 +210,41 @@ export class MasterDetailLayout extends StyledElement<ElementParts> {
       const viewport = this.scroller ? this.scroller.clientHeight : document.documentElement.clientHeight;
       const top = parseFloat(getComputedStyle(detail).top) || 0;
       const visible = Math.max(0, viewport - top);
-      const max = Math.min(this.heightFor(visible), visible);
-      this.style.setProperty('--_detail-max', `${max}px`);
+      const height = Math.min(this.heightFor(visible), visible);
+      this.detailRoom = { stuckTop: top, height };
+      this.style.setProperty('--_detail-stuck-max', `${height}px`);
+      this.placeDetail();
     });
   };
+
+  /**
+   * 위의 내용(머리 · 탭 · 알림 줄)이 커지면 레이아웃이 밀려 시작 위치가 바뀐다. 스크롤 영역도 조상도 크기가 그대로일 수 있어
+   * (높이가 정해진 그릇), 층마다 앞선 형제의 크기를 본다. 관찰을 다시 걸면 첫 알림이 와 높이도 다시 잰다.
+   */
+  private watchAbove(): void {
+    for (const el of layersOf(this, this.scroller)) {
+      for (let above = el.previousElementSibling; above; above = above.previousElementSibling) this.resizeObserver?.observe(above);
+    }
+    this.scheduleDetailMax();
+  }
+
+  /** 스크롤은 시작 위치만 바꾼다 — 그릇 높이는 다시 재지 않는다(재려면 배치를 한 번 더 돌린다). */
+  private scheduleDetailScroll = (): void => {
+    if (!this.detailRoom) return;
+    cancelAnimationFrame(this.detailFrame);
+    this.detailFrame = requestAnimationFrame(() => { if (this.isConnected) this.placeDetail(); });
+  };
+
+  /** 지금 시작하는 자리에서 보이는 아래 끝까지 — 칸이 아니라 호스트의 위를 잰다(칸의 높이가 자기를 정하지 않게). */
+  private placeDetail(): void {
+    if (!this.detailRoom) return;
+    const { stuckTop, height } = this.detailRoom;
+    const area = this.scroller ? this.scroller.getBoundingClientRect().top + this.scroller.clientTop : 0;
+    const viewport = this.scroller ? this.scroller.clientHeight : document.documentElement.clientHeight;
+    const start = Math.max(stuckTop, this.getBoundingClientRect().top - area);
+    const max = `${Math.max(0, Math.min(height, viewport - start))}px`;
+    if (this.style.getPropertyValue('--_detail-max') !== max) this.style.setProperty('--_detail-max', max);
+  }
 
   /**
    * 내용이 `content` 만큼 클 때 그릇이 갖는 높이 — 그 높이의 빈 상자를 넣어 한 번 재고, 그려지기 전에 걷는다.
@@ -283,15 +328,23 @@ export class MasterDetailLayout extends StyledElement<ElementParts> {
  * 문서 자신이 스크롤하면 null(뷰포트).
  */
 function scrollParentOf(el: Element): Element | null {
-  let node: Node | null = el;
-  for (;;) {
-    const current: Node = node;
-    node = current instanceof Element && current.assignedSlot
-      ? current.assignedSlot
-      : current.parentNode instanceof ShadowRoot ? current.parentNode.host : current.parentNode;
-    if (!(node instanceof Element) || node === document.documentElement || node === document.body) return null;
+  for (let node = parentOf(el); node; node = parentOf(node)) {
     if (/(auto|scroll|hidden|overlay)/.test(getComputedStyle(node).overflowY)) return node;
   }
+  return null;
+}
+
+/** 자신과, 스크롤 영역 앞까지의 조상. */
+function layersOf(el: Element, scroller: Element | null): Element[] {
+  const layers = [el];
+  for (let node = parentOf(el); node && node !== scroller; node = parentOf(node)) layers.push(node);
+  return layers;
+}
+
+/** 그려지는 트리의 부모 — 슬롯과 섀도 경계를 넘는다. `body` 부터는 없다(뷰포트의 일이다). */
+function parentOf(el: Element): Element | null {
+  const node = el.assignedSlot ?? (el.parentNode instanceof ShadowRoot ? el.parentNode.host : el.parentNode);
+  return node instanceof Element && node !== document.documentElement && node !== document.body ? node : null;
 }
 
 /** Events `<u-master-detail-layout>` dispatches — bubbling and composed. */

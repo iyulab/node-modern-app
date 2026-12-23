@@ -275,3 +275,92 @@ describe('u-master-detail-layout — overlay paint order', () => {
     expect({ r: r > 200, g: g > 200, b: b < 60 }).toEqual({ r: false, g: true, b: true });
   });
 });
+
+/**
+ * Below a page header and tabs the pane starts lower than it will stick — its height limit used to be the stuck one, so
+ * the footer with the main action began below the fold.
+ */
+describe('u-master-detail-layout — below a header (the pane is not stuck yet)', () => {
+  const below = (header: number, { width = 1000, list = 1500, detail = 2000, style = '' } = {}) => {
+    scroller.style.width = `${width}px`;
+    scroller.innerHTML = `<div class="header" style="height: ${header}px">header</div>
+      <u-master-detail-layout detail-size="300px" style="height: auto; ${style}">
+        <div style="height: ${list}px">list</div>
+        <div slot="detail" style="height: ${detail}px">record</div>
+        <div slot="detail-footer" style="height: 40px">actions</div>
+      </u-master-detail-layout>`;
+    return scroller.querySelector('u-master-detail-layout') as MasterDetailLayout;
+  };
+  const bottom = (el: Element) => Math.round(detailOf(el).getBoundingClientRect().bottom - scroller.getBoundingClientRect().top);
+
+  for (const [name, width] of [['beside the list', 1000], ['over the list (narrow)', 420]] as const) {
+    it(`${name}: the pane ends where the visible area ends — before, while and after scrolling`, async () => {
+      const el = below(180, { width });
+      await frames();
+      expect(el.overlay).toBe(width === 420);
+      expect(bottom(el)).toBe(500);
+      scroller.scrollTop = 100;
+      await frames();
+      expect(bottom(el)).toBe(500);
+      expect(Math.round(detailOf(el).getBoundingClientRect().height)).toBe(420);
+      scroller.scrollTop = 600;
+      await frames();
+      expect(bottom(el)).toBe(500);
+      expect(Math.round(detailOf(el).getBoundingClientRect().height)).toBe(500);
+      scroller.scrollTop = 0;
+      await frames();
+      expect(bottom(el)).toBe(500);
+    });
+  }
+
+  it('a header that grows after the layout is drawn moves the limit with it', async () => {
+    const el = below(60);
+    await frames();
+    scroller.querySelector<HTMLElement>('.header')!.style.height = '150px';
+    await frames();
+    expect(bottom(el)).toBe(500);
+  });
+
+  it('so does a line that appears above it later, or goes away', async () => {
+    const el = below(60);
+    await frames();
+    const alert = Object.assign(document.createElement('div'), { style: 'height: 70px' });
+    el.before(alert);
+    await frames();
+    expect(bottom(el)).toBe(500);
+    expect(Math.round(detailOf(el).getBoundingClientRect().height)).toBe(370);
+    alert.remove();
+    await frames();
+    expect(Math.round(detailOf(el).getBoundingClientRect().height)).toBe(440);
+  });
+
+  it('starting near the end of the visible area it keeps a floor — 20rem, or --detail-min-height', async () => {
+    const el = below(450);
+    await frames();
+    expect(Math.round(detailOf(el).getBoundingClientRect().height)).toBe(320);
+    el.style.setProperty('--detail-min-height', '200px');
+    await frames();
+    expect(Math.round(detailOf(el).getBoundingClientRect().height)).toBe(200);
+  });
+
+  it('a short record is as tall as its content', async () => {
+    const el = below(100, { detail: 80 });
+    await frames();
+    expect(Math.round(detailOf(el).getBoundingClientRect().height)).toBe(120);
+  });
+
+  it('works the same when the page itself scrolls', async () => {
+    const el = below(180);
+    scroller.style.height = 'auto';
+    scroller.style.overflow = 'visible';
+    // The scroll container is found when the layout connects.
+    scroller.append(el);
+    await frames();
+    const end = () => Math.round(detailOf(el).getBoundingClientRect().bottom);
+    expect(end()).toBe(document.documentElement.clientHeight);
+    window.scrollTo(0, 90);
+    await frames();
+    expect(end()).toBe(document.documentElement.clientHeight);
+    window.scrollTo(0, 0);
+  });
+});

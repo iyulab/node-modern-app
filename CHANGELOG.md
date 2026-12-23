@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **`<u-master-detail-layout>`: the detail pane's footer is on screen before the page is scrolled.** The pane's height limit
+  was the one it has once it sticks to the top, so under a page header or tabs its last part — the footer with the main
+  action — began below the visible area. The limit now follows where the pane starts, while scrolling and when the content
+  above changes. Starting close to the bottom, the pane keeps `--detail-min-height` (default `20rem`). An override of
+  `max-height` on `::part(detail)` made for this can go.
+
 ## [0.73.0] - 2026-12-23
 
 ### Added
