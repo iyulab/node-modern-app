@@ -87,6 +87,7 @@ npx skills add ./node_modules/@iyulab/modern-app
 
 ```typescript
 app.navigate('/users/42');     // push a route
+app.navigate('/users?role=admin', { keepScroll: true });   // a filter of the same screen: a new entry, the same place on the page
 app.router?.go('/users/42');   // via router instance
 app.router?.context;           // current RouteContext
 ```

@@ -74,6 +74,7 @@ app.unload();
 
 ```typescript
 app.navigate('/users/42');       // push route
+app.navigate('/users?role=admin', { keepScroll: true });   // filter/sort of the same screen: new entry, position kept
 app.router?.go('/users/42');     // same via router instance
 app.router?.basepath;            // base path string
 app.router?.context;             // current RouteContext

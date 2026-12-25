@@ -1,6 +1,6 @@
 import i18next from 'i18next';
 
-import { Router } from '@iyulab/router';
+import { Router, type NavigateOptions } from '@iyulab/router';
 import { setDefaultBaseUrl } from '@iyulab/components/utilities/icons';
 import { Theme } from '@iyulab/components/utilities/theme';
 import { Toast, type ToastHandle } from '@iyulab/components/utilities/toast';
@@ -290,9 +290,12 @@ class App {
     this._commands?.open();
   }
 
-  /** 페이지 이동 */
-  public navigate(path: string): void {
-    this._router?.go(path);
+  /**
+   * 페이지 이동. `options` 는 라우터의 `NavigateOptions` — 현재 항목을 바꾸면 `replace`, 같은 화면의 거름 · 정렬을 주소에
+   * 적는 이동이면 `keepScroll`(보던 자리를 지킨다).
+   */
+  public navigate(path: string, options?: NavigateOptions): void {
+    void this._router?.go(path, options);
   }
 
   /**

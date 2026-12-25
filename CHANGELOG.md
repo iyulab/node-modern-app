@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`app.navigate(path, options)` takes the router's navigation options.** `{ keepScroll: true }` writes a filter or a sort of
+  the same screen to the address without sending the reader back to the top; `{ replace: true }` replaces the current entry.
+
 ### Fixed
 
 - **`<u-master-detail-layout>`: the detail pane's footer is on screen before the page is scrolled.** The pane's height limit
