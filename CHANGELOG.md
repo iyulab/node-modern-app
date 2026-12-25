@@ -5,7 +5,8 @@
 ### Added
 
 - **A sidebar menu can show which of its entries is in force.** `checked` on an entry of a `type: 'menu'` item (a role, a
-  workspace) draws a check mark at the chosen one and makes the entry a `menuitemradio`.
+  workspace) draws a check mark at the chosen one; with a `@iyulab/components` whose menu items keep the role written on them it is also
+  said to a screen reader (`menuitemradio`, `aria-checked`).
 - **`app.navigate(path, options)` takes the router's navigation options.** `{ keepScroll: true }` writes a filter or a sort of
   the same screen to the address without sending the reader back to the top; `{ replace: true }` replaces the current entry.
 
