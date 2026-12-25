@@ -4,6 +4,8 @@
 
 ### Added
 
+- **`u-attention-list`: `--attention-warning-count-color`** colours the count of a `warning` line in `appearance="lead"`. Not set, the count
+  keeps the text colour, as before.
 - **A sidebar menu can show which of its entries is in force.** `checked` on an entry of a `type: 'menu'` item (a role, a
   workspace) draws a check mark at the chosen one; with a `@iyulab/components` whose menu items keep the role written on them it is also
   said to a screen reader (`menuitemradio`, `aria-checked`).

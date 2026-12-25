@@ -37,6 +37,18 @@ describe('u-attention-list — selectable', () => {
     expect(box(first.querySelector('.text')!).right).toBeLessThanOrEqual(box(first.querySelector('.count')!).left + 0.5);
   });
 
+  it('colours the count of a warning line only when asked, and only in lead', async () => {
+    const el = await mount('appearance="lead"');
+    const counts = () => [...el.shadowRoot!.querySelectorAll('.count')].map((c) => getComputedStyle(c).color);
+    const [, soon, plain] = counts();
+    expect(soon).toBe(plain);
+    el.style.setProperty('--attention-warning-count-color', 'rgb(1, 2, 3)');
+    expect(counts()[1]).toBe('rgb(1, 2, 3)');
+    expect(counts()[2]).toBe(plain);
+    el.setAttribute('appearance', 'actions');
+    expect(counts()[1]).not.toBe('rgb(1, 2, 3)');
+  });
+
   it('selects on click, says which line, and does not repeat for the same line', async () => {
     const el = await mount();
     const seen: AttentionActionDetail[] = [];

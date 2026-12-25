@@ -179,6 +179,9 @@ export const styles = css`
   :host([appearance='lead']) .rail {
     display: none;
   }
+  :host([appearance='lead']) .item[data-tone='warning'] {
+    --_count: var(--attention-warning-count-color, var(--u-txt-color, #212121));
+  }
   :host([appearance='lead']) .count {
     min-inline-size: 2.5rem;
     padding-inline-start: var(--u-space-md, 12px);

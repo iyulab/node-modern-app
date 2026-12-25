@@ -78,6 +78,7 @@ and keyboard focus moves to it rather than falling out of the list.
 | Property | Default | Description |
 |----------|---------|-------------|
 | `--attention-mix-width` | `7.5rem` | Width of the share bar column (`breakdown`) |
+| `--attention-warning-count-color` | the text colour | Count of a `warning` line (`appearance="lead"`) |
 | `--attention-selected-bg` | the hover surface | Surface of the selected line (`selectable`) |
 
 ## CSS parts

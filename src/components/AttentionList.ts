@@ -93,6 +93,7 @@ export interface AttentionItem {
  * @event item-action - `href` 없는 행동을 눌렀다(`{ index, item }`)
  * @event item-select - `selectable` 에서 고른 줄이 바뀌었다(`{ index, item }`)
  * @cssprop --attention-mix-width - 몫 막대 칸의 폭(기본 `7.5rem`)
+ * @cssprop --attention-warning-count-color - `lead` 에서 `warning` 줄의 건수 색(기본 본문색)
  * @cssprop --attention-selected-bg - 고른 줄의 면(기본 hover 면)
  */
 @customElement('u-attention-list')
