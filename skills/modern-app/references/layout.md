@@ -267,6 +267,7 @@ interface SidebarMenuItemConfig {
   icon?: string;
   lib?: string;
   disabled?: boolean;
+  checked?: boolean;                   // one of several, and whether it is the one in force — drawn as a check mark
   onClick?: (event?: Event) => void;   // runs when chosen; the menu closes
 }
 ```

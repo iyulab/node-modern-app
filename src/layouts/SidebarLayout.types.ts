@@ -86,6 +86,11 @@ export interface SidebarMenuItemConfig extends SidebarPermissionGuard {
   /** Icon library for `icon` (see `SidebarButtonConfig.lib`). */
   lib?: string;
   disabled?: boolean;
+  /**
+   * This entry is one of several, and whether it is the one in force (a role, a workspace). A menu with such entries draws a
+   * check mark at the chosen one and says so to a screen reader. Entries without it stay plain actions.
+   */
+  checked?: boolean;
   /** Runs when the entry is chosen (click, Enter or Space). The menu closes and focus returns to its trigger. */
   onClick?: (event?: Event) => void;
 }

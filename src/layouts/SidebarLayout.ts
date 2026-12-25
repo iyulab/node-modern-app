@@ -585,9 +585,9 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
         @show=${() => { this.openMenu = menuId; }}
         @hide=${(e: Event) => this.handleMenuHide(e, menuId)}
         @pick=${(e: CustomEvent<{ value: string }>) => this.handleMenuPick(e, item)}>
-        <u-menu>
+        <u-menu indicator=${item.items.some((entry) => entry.checked !== undefined) ? 'check' : 'highlight'}>
           ${repeat(item.items, (_, idx) => idx, (entry, idx) => html`
-            <u-menu-item value=${String(idx)} ?disabled=${entry.disabled === true}>
+            <u-menu-item value=${String(idx)} role=${entry.checked === undefined ? 'menuitem' : 'menuitemradio'} ?selected=${entry.checked === true} ?disabled=${entry.disabled === true}>
               ${entry.icon ? html`<u-icon slot="prefix" .lib=${entry.lib} .name=${entry.icon}></u-icon>` : nothing}
               ${entry.label}
             </u-menu-item>

@@ -75,4 +75,19 @@ describe("type: 'menu' — account trigger", () => {
     expect(root.querySelector('u-icon')).not.toBeNull();
     expect(root.querySelector('[part="description"]')).toBeNull();
   });
+
+  it('entries that are one of several show and say which is in force; an action does not', async () => {
+    const trigger = await mount({
+      type: 'sidebar', main: [],
+      footer: [{ type: 'menu', label: 'Kim Minji', items: [{ label: 'Operator', checked: false }, { label: 'Lead', checked: true }, { label: 'Sign out' }] }],
+    });
+    trigger.click();
+    const items = [...(trigger.getRootNode() as ShadowRoot).querySelectorAll('u-menu-item')];
+    await expect.poll(() => items.map((i) => [i.getAttribute('role'), i.getAttribute('aria-checked')])).toEqual([
+      ['menuitemradio', 'false'], ['menuitemradio', 'true'], ['menuitem', null],
+    ]);
+    const mark = (i: number) => items[i].shadowRoot!.querySelector<HTMLElement>('.check, [part~="check"], u-icon');
+    expect(mark(1)!.checkVisibility()).toBe(true);
+    expect(mark(0)!.checkVisibility()).toBe(false);
+  });
 });
