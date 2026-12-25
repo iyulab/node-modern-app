@@ -36,10 +36,12 @@ describe('SidebarLayout — the first screen size is not animated', () => {
     const sidebar = await mount();
     resize('small');
     await el.updateComplete;
-    await new Promise((r) => setTimeout(r, 120));
+    // The shell gives motion back two frames after the first state is drawn; how long that takes depends on the machine.
+    await expect.poll(() => sidebar.classList.contains('settling')).toBe(false);
+    sidebar.getBoundingClientRect();
+    let moved = 0;
+    sidebar.addEventListener('transitionrun', () => moved++);
     resize('large');
-    await el.updateComplete;
-    await new Promise((r) => requestAnimationFrame(r));
-    expect(sidebar.getAnimations().length).toBeGreaterThan(0);
+    await expect.poll(() => moved).toBeGreaterThan(0);
   });
 });
