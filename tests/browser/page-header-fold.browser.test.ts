@@ -54,3 +54,29 @@ describe('u-page-header — where the actions fold', () => {
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
   });
 });
+
+describe('u-page-header — where the back link stands', () => {
+  async function parts(width: number, style = '') {
+    document.body.innerHTML = `<div style="inline-size: ${width}px"><u-page-header back="/orders" back-label="Orders" eyebrow="Sales" title="Order 2026-0629" subtitle="Received on 24 February" style="${style}"><button slot="actions">Edit</button></u-page-header></div>`;
+    const el = document.querySelector('u-page-header') as PageHeader;
+    await el.updateComplete;
+    await new Promise((r) => setTimeout(r, 80));
+    const rect = (sel: string) => el.shadowRoot!.querySelector(sel)!.getBoundingClientRect();
+    return { back: rect('.back'), eyebrow: rect('.eyebrow'), heading: rect('.heading'), host: el.getBoundingClientRect() };
+  }
+
+  it('in a narrow header on its own line above the eyebrow and the title, which take the whole width', async () => {
+    const { back, eyebrow, heading, host } = await parts(360);
+    expect(back.bottom).toBeLessThanOrEqual(eyebrow.top);
+    expect([Math.round(back.left), Math.round(heading.left), Math.round(heading.width)]).toEqual([Math.round(host.left), Math.round(host.left), 360]);
+    // 누르는 면은 글만큼이다 — 줄의 빈 곳을 눌러 화면을 떠나지 않는다.
+    expect(back.width).toBeLessThan(120);
+  });
+
+  it('beside the title in a wide header, and down to --page-header-fold', async () => {
+    for (const { back, heading } of [await parts(900), await parts(360, '--page-header-fold: 300px')]) {
+      expect(heading.left).toBeGreaterThan(back.right);
+      expect(Math.abs((back.top + back.bottom) / 2 - (heading.top + heading.bottom) / 2)).toBeLessThanOrEqual(1);
+    }
+  });
+});

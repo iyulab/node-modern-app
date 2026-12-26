@@ -15,7 +15,7 @@ interface SidebarLayoutConfig {
   type: 'sidebar';
 
   /** Icon name (string) | icon from a registered library ({ icon, lib? }) | image ({ src, alt?, href? }) | custom render function. */
-  logo?: string | { icon: string; lib?: string } | { src: string; alt?: string; href?: string } | ((state: SidebarState) => TemplateResult<1> | HTMLElement | string);
+  logo?: string | { icon: string; lib?: string } | { text: string; href?: string } | { src: string; alt?: string; href?: string } | ((state: SidebarState) => TemplateResult<1> | HTMLElement | string | null | undefined);
 
   /** Application title displayed beside the logo. */
   title?: string;
@@ -126,11 +126,13 @@ icons: { lib: 'app', menu: 'list', close: 'x-lg', sidebarToggle: 'layout-sidebar
 
 Clicking the logo navigates to `/` by default (override with `href` on the image variant). An icon
 name that fails to resolve (a 404 or an unknown name) draws the default navigation icon instead, so the
-home target never collapses to nothing; leaving `logo` out draws no logo at all.
+home target never collapses to nothing; leaving `logo` out draws no logo at all. A function that returns `''` or `null` for a
+state draws neither logo nor link there. The colours of a text logo are `--app-logo-bg` and `--app-logo-color`.
 
 ```typescript
 logo: 'rocket',                                          // icon name (u-icon, its default path)
 logo: { icon: 'files', lib: 'lucide' },                  // icon from a registered library
+logo: { text: 'MES' },                                   // two or three letters in a square of the brand colour
 logo: { src: '/assets/logo.svg', alt: 'Acme' },           // image, click → home
 logo: { src: '/assets/logo.svg', href: '/dashboard' },    // image, click → custom route
 logo: (state) => html`<img src=${state === 'slim' ? '/mark.svg' : '/logo.svg'} />`, // custom render
@@ -360,6 +362,9 @@ layout: { type: 'sidebar', mobileBar: true, main: [ /* … */ ] }
   ```
 
   `mobileBar: false` on a link keeps it out of the automatic pick.
+- **A cell can stand for a wider area than its menu row.** `mobileBar: { pattern: '/(overview|work|purchases)' }` keeps the
+  cell current on every address the pattern matches, while the menu still marks the row of the screen itself. Without it
+  the cell follows the link's own `pattern`, or its `href`.
 - **One declaration.** Icon, count (`app.setNavCount`), count tone, permission and current-page matching are those of the
   menu item. Links inside a `group` usually have no icon of their own; give them one for the
   bar with `mobileBar: { icon: "folder", lib: "lucide" }` — without any, the cell shows the default navigation icon.
@@ -489,6 +494,7 @@ Available parts:
 | `mobile-bar` | Bottom bar shown on mobile |
 | `sidebar` | Sidebar panel |
 | `sidebar-header` | Logo + title area |
+| `logo` | The link around the logo, in the sidebar and in the mobile header |
 | `sidebar-main` | Scrollable main navigation area |
 | `sidebar-footer` | Pinned footer area |
 | `main` | Main content area (the scroll container) |

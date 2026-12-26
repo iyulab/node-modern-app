@@ -50,6 +50,23 @@ export const styles = css`
     padding: var(--_logo-pad);
     margin: calc(-1 * var(--_logo-pad));
   }
+  /* 글자 로고 — 다른 로고와 같은 24px 높이의 브랜드색 네모. 글자가 길면 옆으로 자란다. */
+  .logo-text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: 24px;
+    block-size: 24px;
+    padding-inline: 5px;
+    border-radius: var(--u-radius-sm, 3px);
+    background: var(--app-logo-bg, var(--u-primary-color, #1976D2));
+    color: var(--app-logo-color, var(--u-primary-txt-color, #FFFFFF));
+    font-size: var(--u-text-overline-size, 11px);
+    font-weight: var(--u-text-overline-weight, 700);
+    line-height: var(--u-text-overline-leading, 1.45);
+    white-space: nowrap;
+  }
   /* 로고를 감싼 링크 — 인라인 기준선 여백이 생기지 않게 로고 상자에 딱 맞춘다. */
   .logo-link {
     display: inline-flex;

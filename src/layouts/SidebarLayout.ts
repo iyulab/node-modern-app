@@ -500,7 +500,8 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     const strings = getLocaleStrings(this.locale || undefined);
     const open = this.state === 'mobile-open';
     const hidden = menu ? summarizeCounts(hiddenLinks([...main, ...footer], links).map(link => this.linkCount(link))) : undefined;
-    const current = links.filter(link => this.isMatchedLink(link.pattern || link.href));
+    const area = ({ mobileBar, pattern, href }: SidebarLinkConfig) => (typeof mobileBar === 'object' && mobileBar.pattern) || pattern || href;
+    const current = links.filter(link => this.isMatchedLink(area(link)));
     return html`
       <nav class="mobile-bar" part="mobile-bar" aria-label=${strings.mobileBar}>
         ${repeat(links, link => link.href, link => this.renderMobileBarLink(link, current.includes(link), open))}
@@ -768,7 +769,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
       //   전부터 1em 상자를 예약하게 되자(components 1.46.0) 보이지 않는 24px 상자가 됐다.
       if (!logo) return nothing;
       return html`
-        <u-link class="logo-link" aria-label=${name}>
+        <u-link class="logo-link" part="logo" aria-label=${name}>
           <u-icon class="logo"
             .name="${logo}"
             .fallback=${DEFAULT_NAV_ICON}
@@ -778,7 +779,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     }
     if (typeof logo === 'object' && 'icon' in logo) {
       return html`
-        <u-link class="logo-link" aria-label=${name}>
+        <u-link class="logo-link" part="logo" aria-label=${name}>
           <u-icon class="logo"
             .lib=${logo.lib}
             .name="${logo.icon}"
@@ -787,10 +788,21 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
         </u-link>
       `;
     }
+    if (typeof logo === 'object' && 'text' in logo) {
+      // 보이는 글자가 이름에 들어 있어야 한다(WCAG 2.5.3) — 제목이 품고 있으면 제목만, 아니면 앞에 붙인다.
+      const title = this.config?.title ?? '';
+      return html`
+        <u-link class="logo-link" part="logo" .href=${logo.href} aria-label=${title.includes(logo.text) ? title : `${logo.text} ${title}`.trim()}>
+          <span class="logo-text">${logo.text}</span>
+        </u-link>
+      `;
+    }
     if (typeof logo === 'function') {
       const content = logo(this.state);
+      // 이 상태에는 로고를 두지 않겠다는 뜻 — 링크까지 그리지 않는다. 빈 링크는 보이지 않는 채 Tab 순서에 남는다.
+      if (content === undefined || content === null || content === nothing || content === '') return nothing;
       return html`
-        <u-link class="logo-link" aria-label=${name}>
+        <u-link class="logo-link" part="logo" aria-label=${name}>
           <span class="logo">
             <!-- html-sink: documented HTML contract — a logo function returns markup the developer writes -->
             ${typeof content === 'string' ? unsafeHTML(content) : content}
@@ -799,7 +811,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
       `;
     }
     return html`
-      <u-link class="logo-link" .href=${logo.href} aria-label=${logo.alt ? nothing : name}>
+      <u-link class="logo-link" part="logo" .href=${logo.href} aria-label=${logo.alt ? nothing : name}>
         <img class="logo"
           src="${logo.src}"
           alt="${logo.alt ?? ''}"

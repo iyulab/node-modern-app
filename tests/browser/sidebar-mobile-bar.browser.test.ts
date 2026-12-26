@@ -92,6 +92,21 @@ describe('SidebarLayout — 하단 막대', () => {
     expect(hidden.checkVisibility({ visibilityProperty: true })).toBe(true);
   });
 
+  it('막대의 pattern 은 막대만 넓힌다 — 메뉴는 그 화면의 줄이 현재다', async () => {
+    const status = link('Status', { mobileBar: { pattern: '/(status|purchases)' } });
+    const before = location.href;
+    history.replaceState(null, '', '/purchases');
+    try {
+      const el = await mount({ main: [status, link('Tasks', { mobileBar: true }), link('Purchases'), link('Stock')] });
+      expect(cells(el).map((c) => c.getAttribute('aria-current'))).toEqual(['page', null]);
+      expect($(el, '.bar-menu .bar-cell')!.classList.contains('current')).toBe(false);
+      const rows = [...el.shadowRoot!.querySelectorAll('u-sidebar-link')] as (HTMLElement & { selected: boolean; href: string })[];
+      expect(rows.filter((r) => r.selected).map((r) => r.href)).toEqual(['/purchases']);
+    } finally {
+      history.replaceState(null, '', before);
+    }
+  });
+
   it('현재 화면의 칸이 aria-current 를 갖고, 막대 밖의 화면이면 메뉴 칸이 강조된다', async () => {
     const before = location.pathname + location.search;
     try {

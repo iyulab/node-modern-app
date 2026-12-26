@@ -1,4 +1,4 @@
-import type { TemplateResult } from "lit";
+import type { nothing, TemplateResult } from "lit";
 import type { DirectiveResult } from "lit/directive.js";
 import type { RouteContext } from "@iyulab/router";
 import type { BrowserStorageOptions } from "@iyulab/components/utilities/browser-storage";
@@ -63,8 +63,21 @@ export interface SidebarLogoImage {
   href?: string;
 }
 
-/** 커스텀 로고 렌더 함수. `SidebarHtmlConfig.render`와 동일한 반환 타입 */
-export type SidebarLogoRenderer = (state: SidebarState) => TemplateResult<1> | HTMLElement | string;
+/**
+ * A text mark — two or three letters in a square of the brand colour, for a product without a drawn logo. It follows the
+ * theme and the dark theme; the two colours can be set with `--app-logo-bg` and `--app-logo-color`.
+ */
+export interface SidebarLogoText {
+  text: string;
+  /** Where a click goes. Home without it. */
+  href?: string;
+}
+
+/**
+ * A function that draws the logo for a state of the sidebar. Return `''`, `null`, `undefined` or lit's `nothing` for a state that
+ * shows no logo — then there is no link either.
+ */
+export type SidebarLogoRenderer = (state: SidebarState) => TemplateResult<1> | HTMLElement | string | typeof nothing | null | undefined;
 
 /**
  * 등록된 아이콘 라이브러리의 아이콘 로고 — 메뉴 항목과 같은 `icon` + `lib` 짝.
@@ -76,8 +89,8 @@ export interface SidebarLogoIcon {
   lib?: string;
 }
 
-/** 최상단 앱 로고 설정: 아이콘명(문자열, 기존 동작) | 라이브러리 아이콘 | 이미지 | 커스텀 렌더 함수 */
-export type SidebarLogoConfig = string | SidebarLogoIcon | SidebarLogoImage | SidebarLogoRenderer;
+/** 최상단 앱 로고 설정: 아이콘명(문자열, 기존 동작) | 라이브러리 아이콘 | 글자 | 이미지 | 커스텀 렌더 함수 */
+export type SidebarLogoConfig = string | SidebarLogoIcon | SidebarLogoText | SidebarLogoImage | SidebarLogoRenderer;
 
 /** One entry of a `type: 'menu'` popup. */
 export interface SidebarMenuItemConfig extends SidebarPermissionGuard {
@@ -132,7 +145,7 @@ export type SidebarItem = (
 /** 사이드바 레이아웃 전체 설정 */
 export interface SidebarLayoutConfig {
   type: 'sidebar';
-  /** 최상단 앱 로고: 아이콘명(문자열) | 이미지({src,alt,href}) | 커스텀 렌더 함수 */
+  /** 최상단 앱 로고: 아이콘명(문자열) | 아이콘({icon,lib}) | 글자({text,href}) | 이미지({src,alt,href}) | 커스텀 렌더 함수 */
   logo?: SidebarLogoConfig;
   /** 앱 제목 */
   title?: string;

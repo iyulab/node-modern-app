@@ -30,8 +30,10 @@ async function openMobile(): Promise<SidebarLayout> {
   await el.updateComplete;
   el.state = 'mobile-open';
   await el.updateComplete;
-  // 머리 줄 높이를 잰 뒤 패널 위치가 전환(320ms)을 마칠 때까지.
-  await new Promise((r) => setTimeout(r, 450));
+  // 머리 줄 높이를 잰 뒤 패널이 제자리에 설 때까지 — 고정 시간은 붐비는 기계에서 전환보다 짧다.
+  await new Promise((r) => setTimeout(r, 100));
+  const panel = el.shadowRoot!.querySelector('.sidebar')!;
+  await Promise.all(panel.getAnimations().map((a) => a.finished.catch(() => {})));
   return el;
 }
 

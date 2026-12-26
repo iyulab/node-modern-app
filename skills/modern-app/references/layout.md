@@ -7,7 +7,7 @@ interface SidebarLayoutConfig {
   type: 'sidebar';
 
   /** Icon name (string) | icon from a registered library ({ icon, lib? }) | image ({ src, alt?, href? }) | custom render function. Click navigates to `/` by default, or `href` if given (image variant). */
-  logo?: string | { icon: string; lib?: string } | { src: string; alt?: string; href?: string } | ((state: SidebarState) => TemplateResult<1> | HTMLElement | string);
+  logo?: string | { icon: string; lib?: string } | { text: string; href?: string } | { src: string; alt?: string; href?: string } | ((state: SidebarState) => TemplateResult<1> | HTMLElement | string | null | undefined);
 
   /** Application title displayed beside the logo. */
   title?: string;
@@ -87,7 +87,7 @@ interface SidebarLinkConfig {
   /** How urgent the count is: 'neutral' (default) a quiet number, 'warning' | 'negative' a filled pill. */
   countTone?: 'neutral' | 'warning' | 'negative';
   /** Stand in the bottom bar on a phone (`{ label, icon, lib }` — a shorter name and an icon there); `false` keeps the link out of the automatic pick. */
-  mobileBar?: boolean | { label?: string | DirectiveResult; icon?: string; lib?: string };
+  mobileBar?: boolean | { label?: string | DirectiveResult; icon?: string; lib?: string; pattern?: string | URLPattern };
   styles?: StyleMap<'host' | 'base' | 'icon' | 'label' | 'count'>;
 }
 ```
@@ -378,6 +378,7 @@ Parts available for `styles` overrides on the root layout:
 | `mobile-bar` | Bottom bar shown on mobile |
 | `sidebar` | Sidebar panel |
 | `sidebar-header` | Logo + title area |
+| `logo` | The link around the logo, in the sidebar and in the mobile header |
 | `sidebar-main` | Scrollable main nav area |
 | `sidebar-footer` | Pinned footer area |
 | `main` | Main content area (the scroll container) |
@@ -646,6 +647,9 @@ layout: { type: 'sidebar', mobileBar: true, main: [ /* … */ ] }
   ```
 
   `mobileBar: false` on a link keeps it out of the automatic pick.
+- **A cell can stand for a wider area than its menu row.** `mobileBar: { pattern: '/(overview|work|purchases)' }` keeps the
+  cell current on every address the pattern matches, while the menu still marks the row of the screen itself. Without it
+  the cell follows the link's own `pattern`, or its `href`.
 - **One declaration.** Icon, count (`app.setNavCount`), count tone, permission and current-page matching are those of the
   menu item. Links inside a `group` usually have no icon of their own; give them one for the
   bar with `mobileBar: { icon: "folder", lib: "lucide" }` — without any, the cell shows the default navigation icon.

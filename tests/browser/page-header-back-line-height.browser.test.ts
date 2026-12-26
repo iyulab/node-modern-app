@@ -63,9 +63,9 @@ describe('u-page-header «뒤로» — 줄 높이가 큰 머리 뒤의 좁은 �
     expect(back(document.querySelector('u-page-header')!).getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
   });
 
-  it('누를 면을 키우는 일이 배치를 움직이지 않는다 — 좁은 머리의 줄 상자 높이는 그대로다', async () => {
+  it('누를 면을 키우는 일이 배치를 움직이지 않는다 — 제목 옆에 선 «뒤로» 는 머리 높이를 바꾸지 않는다', async () => {
     document.body.innerHTML = `
-      <div id="tight" style="line-height:1.2;font-size:14px"><u-page-header title="Tight" back="#b"></u-page-header></div>`;
+      <div id="tight" style="line-height:1.2;font-size:14px"><u-page-header title="Tight" back="#b" style="--page-header-fold:200px"></u-page-header></div>`;
     await settle();
     const host = document.querySelector('u-page-header')!;
     const base = host.shadowRoot!.querySelector('.base') as HTMLElement;

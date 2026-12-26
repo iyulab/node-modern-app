@@ -122,9 +122,16 @@ export const styles = css`
     display: none;
   }
 
-  .back {
-    flex: 0 0 auto;
+  /* 넓으면 제목 왼쪽에 자기 폭으로, 액션이 접히는 폭(.actions 와 같은 임계)보다 좁으면 눈썹글 · 제목 위에 자기 줄로 선다 —
+     휴대폰에서 링크가 제목 옆 한 칸을 차지하면 제목과 부제가 그만큼 좁아지고 안쪽에서 시작한다. 줄을 채우는 것은 이 감싸개이고
+     링크 자신은 글만큼만 누른다. */
+  .back-line {
+    flex: 0 1 calc((var(--page-header-fold, 640px) - 100%) * 999);
+    min-width: fit-content;
     align-self: center;
+    display: flex;
+  }
+  .back {
     font-size: var(--u-text-label-size, 13px);
     font-weight: var(--u-text-label-weight, 600);
     color: var(--u-link-txt-color, #1565C0);
@@ -134,7 +141,7 @@ export const styles = css`
        «처음 그린 요소의 줄 높이» 로 붙잡아, 줄 높이가 큰 머리가 먼저 그려진 뒤의 좁은 머리는 패딩 0 으로 남는다 — «뒤로» 가
        줄 상자 높이(15.6px)로 줄어 24px 하한을 어긴다(실제 Safari 27 에서 확인). 고정 패딩(4px)도 안 된다: line-height:
        normal 의 높이는 글꼴 메트릭이 정해 17px(→25)도 15px(→23)도 된다. 줄 높이와 무관한 최소 높이만 둘 다 피한다.
-       배치는 움직이지 않는다 — «뒤로» 는 .base 의 가운데 정렬된 flex 항목이고 줄 높이는 제목 줄(.title)이 정한다. */
+       배치는 움직이지 않는다 — «뒤로» 의 줄은 .base 의 가운데 정렬된 flex 항목이고 줄 높이는 제목 줄(.title)이 정한다. */
     display: inline-flex;
     align-items: center;
     /* 호스트 하한(--u-target-size)이 있으면 24px 대신 그 값까지 — 폭도 그 값 이상. */

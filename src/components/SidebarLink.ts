@@ -68,8 +68,12 @@ export interface SidebarLinkConfig extends SidebarPermissionGuard {
    * the first links of the menu. `true` — or `{ label, icon, lib }` with a shorter name and an icon for the narrow cell — chooses: once one
    * link is chosen, only chosen links stand in the bar, in menu order, up to four beside the menu button. `false`
    * keeps a link out of the automatic pick. Has no effect until the layout turns the bar on (`mobileBar: true`).
+   *
+   * `pattern` is the area the cell stands for, when that is wider than the menu row: on an address it matches the cell is
+   * the current one, while the menu still marks the row of that screen. Without it the cell follows the link's own
+   * `pattern`, or its `href`.
    */
-  mobileBar?: boolean | { label?: string | DirectiveResult; icon?: string; lib?: string };
+  mobileBar?: boolean | { label?: string | DirectiveResult; icon?: string; lib?: string; pattern?: string | URLPattern };
 }
 
 /** 사이드바 건수의 톤 — `neutral` 조용한 숫자 · `warning`·`negative` 채운 알약(밀린 일). */

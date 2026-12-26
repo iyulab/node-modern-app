@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { nothing } from 'lit';
 import '@iyulab/components/styles/tokens.css';
 import { IconRegistry } from '@iyulab/components/utilities/icons';
 import '../../src/layouts/SidebarLayout.js';
 import type { SidebarLayout } from '../../src/layouts/SidebarLayout.js';
-import type { SidebarLayoutConfig } from '../../src/layouts/SidebarLayout.types';
+import type { SidebarLayoutConfig, SidebarLogoRenderer } from '../../src/layouts/SidebarLayout.types';
 
 /**
  * 사이드바 브랜드 — 제목 아래 부제, 등록 라이브러리의 아이콘 로고.
@@ -65,6 +66,38 @@ describe('SidebarLayout — 브랜드', () => {
   it('NEGATIVE: 부제를 주지 않으면 요소를 두지 않는다', async () => {
     const el = await mount({ title: 'App' });
     expect(el.shadowRoot!.querySelector('.subtitle')).toBeNull();
+  });
+
+  it('로고 { text } 는 브랜드색 네모 안의 글자이고, 이름에 그 글자가 들어 있다', async () => {
+    for (const [state, header] of [['default', '.sidebar-header'], ['slim', '.sidebar-header'], ['mobile', '.mobile-header']] as const) {
+      const el = await mount({ title: 'Plant', logo: { text: 'MES', href: '/start' } }, state);
+      const link = el.shadowRoot!.querySelector<HTMLElement & { href: string }>(`${header} [part="logo"]`)!;
+      const mark = link.querySelector<HTMLElement>('.logo-text')!;
+      const box = mark.getBoundingClientRect();
+      expect([mark.textContent, link.getAttribute('aria-label'), link.href, Math.round(box.height)], state).toEqual(['MES', 'MES Plant', '/start', 24]);
+      expect(box.width, state).toBeGreaterThanOrEqual(24);
+      expect(box.width, state).toBeLessThanOrEqual(40);
+      expect(mark.scrollWidth, state).toBeLessThanOrEqual(mark.clientWidth);
+      const probe = document.createElement('i');
+      probe.style.background = 'var(--u-primary-color)';
+      host.append(probe);
+      expect(getComputedStyle(mark).backgroundColor).toBe(getComputedStyle(probe).backgroundColor);
+      el.remove();
+    }
+    const named = await mount({ title: 'MES Plant', logo: { text: 'MES' } });
+    expect(named.shadowRoot!.querySelector('.sidebar-header [part="logo"]')!.getAttribute('aria-label')).toBe('MES Plant');
+  });
+
+  it('로고 함수가 아무것도 주지 않은 상태에는 링크도 없다', async () => {
+    for (const empty of ['', null, undefined, nothing] as ReturnType<SidebarLogoRenderer>[]) {
+      const logo: SidebarLogoRenderer = (state) => (state === 'mobile' ? empty : 'A');
+      const phone = await mount({ title: 'App', logo }, 'mobile');
+      expect(phone.shadowRoot!.querySelectorAll('.logo-link').length).toBe(0);
+      phone.state = 'default';
+      await phone.updateComplete;
+      expect(phone.shadowRoot!.querySelector('.sidebar-header .logo-link')!.textContent!.trim()).toBe('A');
+      phone.remove();
+    }
   });
 
   it('로고 { icon, lib } 는 그 라이브러리에서 아이콘을 찾는다', async () => {

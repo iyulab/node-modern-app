@@ -4,6 +4,10 @@
 
 ### Added
 
+- **A text logo.** `logo: { text: 'MES' }` draws two or three letters in a square of the brand colour, in the open sidebar, the slim rail and
+  the mobile header; `--app-logo-bg` and `--app-logo-color` set its colours. The link around any logo is `::part(logo)`.
+- **A cell of the bottom bar can stand for a wider area than its menu row.** `mobileBar: { pattern }` on a sidebar link decides
+  where the cell is current; the menu keeps following the link's own `pattern` or `href`.
 - **`u-attention-list`: `--attention-warning-count-color`** colours the count of a `warning` line in `appearance="lead"`. Not set, the count
   keeps the text colour, as before.
 - **A sidebar menu can show which of its entries is in force.** `checked` on an entry of a `type: 'menu'` item (a role, a
@@ -14,6 +18,11 @@
 
 ### Fixed
 
+- **`<u-page-header>`: in a narrow header the back link has its own line above the title.** It took a column beside the title, so on
+  a phone the title and the subtitle lost that width and started indented. It moves below the width at which the actions drop
+  under the title (`--page-header-fold`, 640px); a wide header is unchanged. `::part(back)` rules made for this can go.
+- **A logo function that returns nothing for a state draws no link there.** An empty link named after the app stayed in the
+  tab order.
 - **`<u-master-detail-layout>`: the detail pane's footer is on screen before the page is scrolled.** The pane's height limit
   was the one it has once it sticks to the top, so under a page header or tabs its last part — the footer with the main
   action — began below the visible area. The limit now follows where the pane starts, while scrolling and when the content

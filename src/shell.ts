@@ -31,6 +31,7 @@ export type {
   SidebarLayoutConfig,
   SidebarItem,
   SidebarLogoConfig,
+  SidebarLogoText,
   SidebarLogoIcon,
   SidebarLinkConfig,
   SidebarSectionConfig,

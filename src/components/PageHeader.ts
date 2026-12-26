@@ -127,7 +127,7 @@ export class PageHeader extends StyledElement<ElementParts> {
     return html`
       <div class="base" part="base">
         ${this.back
-          ? html`<a class="back" part="back" href=${this.back}>${this.backLabel || strings.back}</a>`
+          ? html`<span class="back-line"><a class="back" part="back" href=${this.back}>${this.backLabel || strings.back}</a></span>`
           : nothing}
         <div class="heading" part="heading">
           <div class="eyebrow ${this.eyebrow || this.hasEyebrow ? '' : 'empty'}" part="eyebrow">

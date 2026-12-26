@@ -98,6 +98,8 @@ optional** — when unset it derives from a role token, so an app that only sets
 |---|---|---|
 | `--app-sidebar-bg` | `--u-bg-color-raised` | Sidebar background |
 | `--app-sidebar-fg` | `--u-txt-color` | Sidebar text and icons |
+| `--app-logo-bg` | `--u-primary-color` | Square of a text logo (`logo: { text }`) |
+| `--app-logo-color` | `--u-primary-txt-color` | Letters of a text logo |
 | `--app-sidebar-active-bg` | `--u-primary-color` | Active menu background |
 | `--app-sidebar-active-fg` | `--u-txt-color-inverse` | Active menu text |
 | `--app-sidebar-group-active-fg` | `color-mix(--app-sidebar-active-bg 85%, black)` | Text of a group header whose group holds the active menu. It sits on the panel, not on the active background — a theme with a light active background sets it to its ink color, or the default derives a near-invisible color |
