@@ -310,6 +310,7 @@ interface RouteContext {
   pathname: string;
   params: Record<string, string | undefined>;
   query: URLSearchParams;
+  pageQuery: URLSearchParams;      // hash mode: the query before `#`; otherwise the same as `query`
 
   /** Hash portion of the URL, if present (e.g. `#top`). */
   hash?: string;

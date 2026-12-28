@@ -14,7 +14,8 @@
   workspace) draws a check mark at the chosen one; with a `@iyulab/components` whose menu items keep the role written on them it is also
   said to a screen reader (`menuitemradio`, `aria-checked`).
 - **`app.navigate(path, options)` takes the router's navigation options.** `{ keepScroll: true }` writes a filter or a sort of
-  the same screen to the address without sending the reader back to the top; `{ replace: true }` replaces the current entry.
+  the same screen to the address without sending the reader back to the top; `{ pageQuery: { key: value } }` changes the query before `#` in hash mode;
+  `{ replace: true }` replaces the current entry.
 
 ### Fixed
 

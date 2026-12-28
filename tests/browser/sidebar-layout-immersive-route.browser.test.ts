@@ -16,7 +16,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function context(metadata: Record<string, unknown> = {}): RouteContext {
   return {
     href: 'https://example.com/board', origin: 'https://example.com', basepath: '/',
-    path: '/board', pathname: '/board', params: {}, query: new URLSearchParams(),
+    path: '/board', pathname: '/board', params: {}, query: new URLSearchParams(), pageQuery: new URLSearchParams(),
     progress: () => {}, metadata,
     navigation: { type: 'push', entryKey: 'test' },
   } as RouteContext;

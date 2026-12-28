@@ -19,7 +19,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function context(pathname = '/next'): RouteContext {
   return {
     href: `https://example.com${pathname}`, origin: 'https://example.com', basepath: '/',
-    path: pathname, pathname, params: {}, query: new URLSearchParams(),
+    path: pathname, pathname, params: {}, query: new URLSearchParams(), pageQuery: new URLSearchParams(),
     progress: () => {}, metadata: {},
     navigation: { type: 'push', entryKey: 'test' },
   } as RouteContext;

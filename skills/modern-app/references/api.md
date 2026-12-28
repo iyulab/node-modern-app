@@ -248,6 +248,7 @@ interface RouteContext {
 
   /** Parsed query string. `query.get('key')` returns `string | null`. */
   query: URLSearchParams;
+  pageQuery: URLSearchParams;      // hash mode: the query before `#`; otherwise the same as `query`
 
   /** Hash portion of the URL, if present. */
   hash?: string;

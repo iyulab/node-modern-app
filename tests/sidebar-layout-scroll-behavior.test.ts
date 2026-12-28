@@ -32,7 +32,7 @@ function fakeContext(pathname = '/detail'): RouteContext {
     path: pathname,
     pathname,
     params: {},
-    query: new URLSearchParams(),
+    query: new URLSearchParams(), pageQuery: new URLSearchParams(),
     progress: () => {},
     metadata: {},
     navigation: { type: 'push', entryKey: 'test' },
