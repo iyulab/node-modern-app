@@ -507,6 +507,35 @@ export const styles = css`
     z-index: 2;
   }
 
+  /* 접힌 레일에서 뜨는 묶음의 링크 목록 — 사이드바의 면과 글자색을 그대로 쓴다. */
+  .group-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-sizing: border-box;
+    min-width: 200px;
+    max-width: min(320px, calc(100vw - 80px));
+    max-height: calc(100dvh - 16px);
+    padding: 8px;
+    overflow-y: auto;
+    color: var(--app-sidebar-fg, var(--u-txt-color, #212121));
+    background: var(--app-sidebar-bg, var(--u-bg-color-raised, #FAFAFA));
+    border: 1px solid var(--u-border-color, #E0E0E0);
+    border-radius: var(--app-sidebar-item-radius, 8px);
+    box-shadow: 0 4px 16px var(--u-shadow-color-normal, rgba(0, 0, 0, 0.12));
+  }
+  /* 항목의 «transition: all» 은 물려받는 visibility 까지 옮겨, 목록이 뜬 첫 순간 링크가 아직 숨은 것이라 포커스를 못 받는다. */
+  .group-list u-sidebar-link {
+    transition-property: color, background-color;
+  }
+  .group-list-title {
+    padding: 4px 12px;
+    font-size: var(--u-text-caption-size, 12px);
+    line-height: var(--u-text-caption-leading, 1.5);
+    color: var(--u-txt-color-weak, #616161);
+    overflow-wrap: anywhere;
+  }
+
   /* Backdrop for modal mode */
   .backdrop {
     position: absolute;

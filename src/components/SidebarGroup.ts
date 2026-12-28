@@ -6,7 +6,7 @@ import '@iyulab/components/icon';
 import { DEFAULT_NAV_ICON } from '../internals/nav-icon.js';
 import { countMarkStyles, renderCountMark, type NavCountSummary } from '../internals/navCount.js';
 import { StyledElement, StyleMap } from '../internals/StyledElement.js';
-import { SidebarLink, type SidebarLinkConfig } from './SidebarLink.js';
+import type { SidebarLinkConfig } from './SidebarLink.js';
 import type { SidebarPermissionGuard } from '../layouts/SidebarPermission.js';
 import { styles } from './SidebarGroup.styles.js';
 
@@ -15,6 +15,11 @@ type ElementParts = 'host' | 'header' | 'icon' | 'label' | 'caret' | 'items' | '
 /** 그룹: 하위 링크들 묶음 */
 export interface SidebarGroupConfig extends SidebarPermissionGuard {
   type: 'group';
+  /**
+   * A name of the group that stays the same — not the label, which changes with the language. With it and the layout's `store`
+   * the user's folding of this group is kept across reloads. Unique in the menu.
+   */
+  key?: string;
   /** 기본 접힘 상태 */
   collapsed?: boolean;
   icon: string;
@@ -47,8 +52,17 @@ export class SidebarGroup extends StyledElement<ElementParts> {
   /** 안의 링크들의 건수를 합친 것 — 링크가 숨은 동안(묶음이 접혔거나 사이드바가 접혔을 때)만 머리에 보인다. 셸이 준다. */
   @property({ attribute: false }) summary?: NavCountSummary;
 
-  /** 현재 화면 때문에 스스로 펼친 상태인가 — 사용자가 머리를 누르면 그 뒤로는 사용자의 상태다. */
-  private openedForCurrent = false;
+  /**
+   * 현재 화면이 없을 때의 접힘 — 설정이나 남겨 둔 선택. 셸이 준다. `collapsed` 는 지금 보이는 상태라, 현재 화면 때문에 스스로
+   * 펼친 동안은 둘이 다르다. 사용자가 머리를 누르면 둘 다 그 선택이 된다.
+   */
+  @property({ attribute: false }) folded?: boolean;
+  /** 접힌 레일에서 이 묶음의 링크 목록이 떠 있는가 — 머리의 `aria-expanded`. 셸이 준다. */
+  @property({ attribute: false }) listOpen = false;
+  /** 사용자가 접거나 폈을 때 셸에 알린다 — 스스로 펼친 것은 알리지 않는다. */
+  @property({ attribute: false }) onFold?: (collapsed: boolean) => void;
+
+  private foldedByUser = false;
 
   /**
    * 현재 화면을 품은 묶음은 펼친다 — 접힌 채면 «지금 어디인가» 가 메뉴에 보이지 않는다.
@@ -56,14 +70,16 @@ export class SidebarGroup extends StyledElement<ElementParts> {
    * 사용자가 연 묶음 · 사용자가 다시 접은 묶음은 건드리지 않는다.
    */
   protected willUpdate(changed: PropertyValues<this>) {
-    if (!changed.has('selected')) return;
-    if (this.selected && this.collapsed) {
-      this.collapsed = false;
-      this.openedForCurrent = true;
-    } else if (!this.selected && this.openedForCurrent) {
-      this.collapsed = true;
-      this.openedForCurrent = false;
+    this.folded ??= this.collapsed;
+    if (changed.has('selected') || (changed.has('folded') && !this.foldedByUser)) {
+      this.collapsed = this.folded && !this.selected;
     }
+    this.foldedByUser = false;
+  }
+
+  /** 포커스는 안쪽 머리 버튼으로 — 레일의 링크 목록을 닫을 때 셸이 이것으로 되돌린다. */
+  override focus(options?: FocusOptions): void {
+    this.renderRoot.querySelector<HTMLButtonElement>('button')?.focus(options);
   }
 
   render() {
@@ -79,7 +95,7 @@ export class SidebarGroup extends StyledElement<ElementParts> {
       <button part="header"
         ?compact=${this.compact}
         ?selected=${this.selected}
-        aria-expanded=${this.compact ? nothing : String(!this.collapsed)}
+        aria-expanded=${String(this.compact ? this.listOpen : !this.collapsed)}
         @click=${this.handleButtonClick}>
         <!--
           ⚠ ?hidden 을 걸지 않는다. 접힌 상태에서는 라벨과 캐럿이 모두 숨으므로,
@@ -110,16 +126,12 @@ export class SidebarGroup extends StyledElement<ElementParts> {
     `;
   }
 
-  /** 버튼 클릭 핸들러 */
+  /** 접힌 레일에서는 셸의 팝오버가 이 누름을 받아 링크 목록을 띄운다. */
   private handleButtonClick = (_: MouseEvent) => {
-    if (this.compact) {
-      const slink = this.shadowRoot?.querySelector('slot')?.assignedElements({ flatten: true })
-        .find(el => el instanceof SidebarLink) as SidebarLink | undefined;
-      const ulink = slink?.renderRoot.querySelector('u-link') as HTMLElement | undefined;
-      ulink?.click(); 
-    } else {
-      this.collapsed = !this.collapsed;
-      this.openedForCurrent = false;
-    }
+    if (this.compact) return;
+    this.collapsed = !this.collapsed;
+    this.folded = this.collapsed;
+    this.foldedByUser = true;
+    this.onFold?.(this.collapsed);
   }
 }

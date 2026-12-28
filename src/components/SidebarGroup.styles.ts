@@ -117,6 +117,8 @@ export const styles = css`
     margin-top: 0;
     height: 0;
     opacity: 0;
+    /* 접힌 링크는 Tab 순서와 접근성 트리에서도 빠진다 — 높이와 투명도만으로는 남는다. */
+    visibility: hidden;
   }
 
   /*

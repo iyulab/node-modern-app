@@ -45,7 +45,7 @@ export interface SidebarIconsConfig {
 }
 
 /** 사이드바 레이아웃 컴포넌트의 요소(part) 타입 */
-export type SidebarParts = 'host' | 'mobile-header' | 'mobile-actions' | 'actions' | 'title-badge' | 'mobile-bar' | 'sidebar' | 'sidebar-header' | 'sidebar-main' | 'sidebar-footer' | 'main' | 'main-content' | 'progress' | 'overlay' | 'overlay-close';
+export type SidebarParts = 'host' | 'mobile-header' | 'mobile-actions' | 'actions' | 'title-badge' | 'mobile-bar' | 'sidebar' | 'sidebar-header' | 'sidebar-main' | 'sidebar-footer' | 'group-list' | 'main' | 'main-content' | 'progress' | 'overlay' | 'overlay-close';
 
 /** 사이드바 상태 타입 */
 export type SidebarState = 'default' | 'slim' | 'modal' | 'mobile' | 'mobile-open';
@@ -228,8 +228,8 @@ export interface SidebarLayoutConfig {
   /**
    * Where the user's choice to collapse or expand the sidebar is kept, so it is still there after a reload — the same
    * options as `theme.store`. Only the choice made on a wide screen is kept; the states the width decides (icons on a
-   * medium screen, the phone panel) are not. `false` or unset keeps it until the page is left. Has no effect with
-   * `slim: false`.
+   * medium screen, the phone panel) are not. Groups that have a `key` keep the user's folding here too, also with
+   * `slim: false`. `false` or unset keeps both until the page is left.
    * @default false
    */
   store?: false | BrowserStorageOptions;

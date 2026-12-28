@@ -6,7 +6,8 @@ import { repeat } from 'lit/directives/repeat.js';
 import '../components/SidebarSection';
 import '../components/SidebarGroup';
 import '../components/SidebarLink';
-import type { SidebarCountTone, SidebarLinkConfig } from '../components/SidebarLink';
+import type { SidebarCountTone, SidebarLink, SidebarLinkConfig } from '../components/SidebarLink';
+import type { SidebarGroupConfig } from '../components/SidebarGroup';
 import '../components/SidebarButton';
 import '@iyulab/components/icon';
 import '@iyulab/components/button';
@@ -29,7 +30,7 @@ import { DEFAULT_NAV_ICON } from '../internals/nav-icon.js';
 import { StyledElement } from '../internals/StyledElement.js';
 import { slotHasContent } from '../internals/slotted.js';
 import type { SidebarItem, SidebarLayoutConfig, SidebarMenuConfig, SidebarState, SidebarParts } from './SidebarLayout.types';
-import type { SidebarButton, SidebarButtonConfig } from '../components/SidebarButton';
+import type { SidebarButtonConfig } from '../components/SidebarButton';
 import { filterSidebarItems } from './filterSidebarItems.js';
 import { hiddenLinks, planMobileBar } from './mobileBar.js';
 import { countMark, countMarkStyles, renderCountMark, summarizeCounts } from '../internals/navCount.js';
@@ -48,6 +49,8 @@ const VIEWPORT_INSET = { top: '--u-viewport-inset-top', bottom: '--u-viewport-in
 type ViewportEdge = keyof typeof VIEWPORT_INSET;
 /** `config.store` 에 넓은 폭의 선택을 두는 이름(앞에 `prefix` 가 붙는다). */
 const SIDEBAR_STORE_KEY = 'sidebar';
+/** `config.store` 에 묶음마다의 접힘을 두는 이름 — `{ [group.key]: collapsed }`. */
+const SIDEBAR_GROUPS_STORE_KEY = 'sidebar-groups';
 
 /**
  * 해당 요소가 키 입력을 소비하는 편집/입력 컨트롤인지 판정한다.
@@ -92,6 +95,18 @@ function isMainTheScrollTarget(path: readonly EventTarget[], main: HTMLElement):
     if (node === main) break;
   }
   return true;
+}
+
+/** 남겨 둔 묶음의 접힘 — 다른 것이 쓴 값은 없는 것으로 읽는다. */
+function parseGroupFolds(saved: string | null): Record<string, boolean> {
+  if (!saved) return {};
+  try {
+    const value: unknown = JSON.parse(saved);
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+    return Object.fromEntries(Object.entries(value).filter(([, fold]) => typeof fold === 'boolean'));
+  } catch {
+    return {};
+  }
 }
 
 /** 실제로 포커스를 쥔 요소 — `document.activeElement` 는 섀도 호스트에서 멈춘다. */
@@ -173,10 +188,10 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
 
   /** overlay 슬롯 배정 상태 — CSS `:has()`로는 알 수 없다(`internals/slotted.ts` 참조). */
   @state() private hasOverlay = false;
-  /** 열린 `type: 'menu'` 팝업의 트리거 id — 트리거의 `aria-expanded` 가 읽는다. */
+  /** 열린 팝업(`type: 'menu'` · 접힌 레일의 묶음 목록)의 트리거 id — 트리거의 `aria-expanded` 가 읽는다. */
   @state() private openMenu: string | null = null;
-  /** `type: 'menu'` 항목마다 고정된 트리거 id — 팝오버의 `for` 가 같은 섀도 루트 안에서 찾는다. */
-  private readonly menuIds = new WeakMap<SidebarMenuConfig, string>();
+  /** 팝업을 여는 항목마다 고정된 트리거 id — 팝오버의 `for` 가 같은 섀도 루트 안에서 찾는다. */
+  private readonly menuIds = new WeakMap<SidebarMenuConfig | SidebarGroupConfig, string>();
   private static menuSeq = 0;
   /** notice 슬롯 배정 상태 — 비었으면 스택 자체가 자리를 차지하지 않는다. */
   @state() private hasNotice = false;
@@ -561,15 +576,8 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
    * 거의 다 차지해 옆에 자리가 없으므로 아래로, 그 밖에는 사이드바 옆으로.
    */
   private renderMenu(item: SidebarMenuConfig) {
-    let id = this.menuIds.get(item);
-    if (!id) {
-      id = `u-sidebar-menu-${++SidebarLayout.menuSeq}`;
-      this.menuIds.set(item, id);
-    }
-    const menuId = id;
-    // 서브메뉴는 사이드바의 «끝 쪽» 으로 열린다 — 사이드바가 오른쪽에 서는 RTL 에서는 왼쪽(floating-ui 의 side 는 물리 방향이다).
-    const rtl = getComputedStyle(this).direction === 'rtl';
-    const placement = this.state === 'mobile' || this.state === 'mobile-open' ? 'bottom-start' : rtl ? 'left-start' : 'right-start';
+    const menuId = this.menuId(item);
+    const placement = this.state === 'mobile' || this.state === 'mobile-open' ? 'bottom-start' : this.besidePlacement();
     return html`
       <u-sidebar-button
         id=${menuId}
@@ -598,6 +606,60 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     `;
   }
 
+  private menuId(item: SidebarMenuConfig | SidebarGroupConfig): string {
+    let id = this.menuIds.get(item);
+    if (!id) {
+      id = `u-sidebar-menu-${++SidebarLayout.menuSeq}`;
+      this.menuIds.set(item, id);
+    }
+    return id;
+  }
+
+  /** 사이드바의 «끝 쪽» — 사이드바가 오른쪽에 서는 RTL 에서는 왼쪽(floating-ui 의 side 는 물리 방향이다). */
+  private besidePlacement(): 'left-start' | 'right-start' {
+    return getComputedStyle(this).direction === 'rtl' ? 'left-start' : 'right-start';
+  }
+
+  /**
+   * 접힌 레일의 묶음 — 머리를 누르면 그 묶음의 링크들이 옆에 뜬다. `role="menu"` 가 아니라 링크의 목록이다: 새 탭으로 열기 ·
+   * 주소 복사 · 현재 화면 표시가 펼친 사이드바와 같다. DOM 에서 머리 바로 뒤라 Tab 순서도 이어진다.
+   */
+  private renderGroupList(item: SidebarGroupConfig, menuId: string) {
+    return html`
+      <u-popover class="group-popover" for="#${menuId}" placement=${this.besidePlacement()} .offset=${12} shift
+        @show=${(e: Event) => { this.openMenu = menuId; void this.focusGroupList(e.currentTarget as HTMLElement & { updateComplete: Promise<unknown> }); }}
+        @hide=${(e: Event) => this.handleMenuHide(e, menuId)}
+        @focusout=${this.handleGroupListFocusOut}
+        @click=${this.handleGroupListClick}>
+        <div class="group-list" part="group-list" role="group" aria-labelledby="${menuId}-title">
+          <div class="group-list-title" id="${menuId}-title">${item.label}</div>
+          ${repeat(item.items, (_, idx) => idx, (link) => this.renderLink(link, false))}
+        </div>
+      </u-popover>
+    `;
+  }
+
+  /** 열린 목록의 현재 화면(없으면 첫 링크)으로 포커스를 옮긴다 — `show` 는 열리기 직전에 온다. */
+  private async focusGroupList(popover: HTMLElement & { updateComplete: Promise<unknown> }): Promise<void> {
+    await Promise.resolve();
+    await popover.updateComplete;
+    const link = popover.querySelector<SidebarLink>('u-sidebar-link[selected]') ?? popover.querySelector<SidebarLink>('u-sidebar-link');
+    link?.focus();
+  }
+
+  /** 포커스가 목록 밖으로 나가면 닫는다 — 떠 있는 목록이 다음 포커스 자리를 덮지 않게. */
+  private handleGroupListFocusOut = (e: FocusEvent) => {
+    const popover = e.currentTarget as HTMLElement & { hide(): Promise<boolean> };
+    const to = e.relatedTarget as Node | null;
+    if (to && !popover.contains(to) && !(to instanceof HTMLElement && to.id === popover.getAttribute('for')?.slice(1))) void popover.hide();
+  };
+
+  /** 링크로 옮겨 가면 닫는다 — 새 탭으로 여는 누름은 목록을 남긴다. 지금 화면의 링크는 `route-begin` 이 오지 않아 여기서 닫는다. */
+  private handleGroupListClick = (e: MouseEvent) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || !(e.target instanceof Element) || !e.target.closest('u-sidebar-link')) return;
+    void (e.currentTarget as HTMLElement & { hide(): Promise<boolean> }).hide();
+  };
+
   /** 항목을 고르면 그 동작을 부르고 닫는다 — 포커스는 닫힘 처리(`handleMenuHide`)가 트리거로 되돌린다. */
   private handleMenuPick(e: CustomEvent<{ value: string }>, item: SidebarMenuConfig) {
     const entry = item.items[Number(e.detail.value)];
@@ -616,7 +678,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     const popover = e.currentTarget as HTMLElement;
     const active = deepActiveElement();
     if (active && composedContains(popover, active)) {
-      this.shadowRoot?.querySelector<SidebarButton>(`#${menuId}`)?.focus();
+      this.shadowRoot?.querySelector<HTMLElement>(`#${menuId}`)?.focus();
     }
   }
 
@@ -647,24 +709,7 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     } else if(item.type === 'menu') {
       return this.renderMenu(item);
     } else if(item.type === 'link') {
-      const selected = this.isMatchedLink(item.pattern || item.href);
-      const { count, tone } = this.linkCount(item);
-      return html`
-        <u-sidebar-link
-          ?compact=${this.state === 'slim'}
-          ?selected=${selected}
-          .icon="${item.icon}"
-          .lib="${item.lib}"
-          .label="${item.label}"
-          .href="${item.href}"
-          .pattern="${item.pattern}"
-          .navigate="${item.navigate}"
-          .target="${item.target}"
-          .count=${count}
-          .countTone=${tone}
-          .styles="${item.styles}"
-        ></u-sidebar-link>
-      `;
+      return this.renderLink(item, this.state === 'slim');
     } else if(item.type === 'section') {
       return html`
         <u-sidebar-section
@@ -679,31 +724,51 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
       `;
     } else if(item.type === 'group') {
       const selected = item.items.some(i => this.isMatchedLink(i.pattern || i.href));
-      // `.collapsed=` 는 프로퍼티 바인딩이어야 한다 — `SidebarGroup.collapsed` 의 클래스
-      // 기본값은 true 이고, `?collapsed=${false}` 같은 불리언 속성 지시자는 값이 false 일 때
-      // 속성을 아예 안 붙이므로 attributeChangedCallback 이 불리지 않아 기본값 true 가 그대로
-      // 남는다(따옴표 제거만으로는 해소되지 않는 자리다). 미지정(`undefined`)
-      // 시 폴백은 `SidebarGroupConfig.collapsed` 문서("기본 접힘 상태")와 일치하도록 true —
-      // 이 값을 false 로 바꾸면 지금까지 늘 접힌 채로 렌더되던(quote 결함이 우연히 만들어 온)
-      // 기존 소비자 화면이 전부 펼쳐진 채로 바뀌는 하위호환 파괴가 된다.
+      const slim = this.state === 'slim';
+      const menuId = this.menuId(item);
+      const kept = item.key === undefined ? undefined : this.groupFolds[item.key];
       return html`
         <u-sidebar-group
-          ?compact=${this.state === 'slim'}
+          id=${menuId}
+          ?compact=${slim}
           ?selected=${selected}
-          .collapsed=${item.collapsed ?? true}
+          .folded=${kept ?? item.collapsed ?? true}
+          .listOpen=${this.openMenu === menuId}
+          .onFold=${(collapsed: boolean) => this.keepGroupFold(item, collapsed)}
           .summary=${summarizeCounts(item.items.map(link => this.linkCount(link)))}
           .icon="${item.icon}"
           .lib="${item.lib}"
           .label="${item.label}"
           .styles="${item.styles}">
-          ${repeat(item.items,
+          ${slim ? nothing : repeat(item.items,
             (_, idx) => idx,
             (subItem) => this.renderItem(subItem))}
         </u-sidebar-group>
+        ${slim ? this.renderGroupList(item, menuId) : nothing}
       `;
     } else {
       return nothing;
     }
+  }
+
+  private renderLink(item: SidebarLinkConfig, compact: boolean) {
+    const { count, tone } = this.linkCount(item);
+    return html`
+      <u-sidebar-link
+        ?compact=${compact}
+        ?selected=${this.isMatchedLink(item.pattern || item.href)}
+        .icon="${item.icon}"
+        .lib="${item.lib}"
+        .label="${item.label}"
+        .href="${item.href}"
+        .pattern="${item.pattern}"
+        .navigate="${item.navigate}"
+        .target="${item.target}"
+        .count=${count}
+        .countTone=${tone}
+        .styles="${item.styles}"
+      ></u-sidebar-link>
+    `;
   }
 
   /** 현재 경로와 패턴 매칭 여부 확인 */
@@ -844,13 +909,24 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
   private storage?: BrowserStorage;
   /** 지금 `storage` 를 만든 옵션 — 설정 객체가 같은 저장 위치로 다시 오면(언어 바꿈 등) 다시 읽지 않는다. */
   private storeSignature?: string;
+  /** 사용자가 접거나 편 묶음(`key` 를 가진 것만) — 값은 접힘. 지금 메뉴에 없는 묶음(권한)의 것도 남겨 둔다. */
+  @state() private groupFolds: Record<string, boolean> = {};
+  /** 남겨 둔 접힘을 다 읽은 때 — 그 전에 쓰면 아직 못 읽은 것을 지운다. */
+  private groupFoldsRead: Promise<void> = Promise.resolve();
+
+  private keepGroupFold(item: SidebarGroupConfig, collapsed: boolean): void {
+    if (item.key === undefined) return;
+    this.groupFolds = { ...this.groupFolds, [item.key]: collapsed };
+    const storage = this.storage;
+    if (storage) void this.groupFoldsRead.then(() => storage.set(SIDEBAR_GROUPS_STORE_KEY, JSON.stringify(this.groupFolds)));
+  }
 
   /**
    * `config.store` 를 잇고 남겨 둔 선택을 되살린다. `localStorage` 읽기는 마이크로태스크 안에서 끝나므로 첫 그림 전에
    * 자리를 잡는다. 읽는 사이에 사용자가 이미 골랐으면 그 선택이 이긴다.
    */
   private connectStore(): void {
-    const options = this.config?.slim === false ? undefined : this.config?.store || undefined;
+    const options = this.config?.store || undefined;
     const signature = options && JSON.stringify(options);
     if (signature === this.storeSignature) return;
     this.storeSignature = signature;
@@ -864,9 +940,12 @@ export class SidebarLayout extends StyledElement<SidebarParts> {
     }
     const storage = this.storage;
     void storage.get(SIDEBAR_STORE_KEY).then((saved) => {
-      if (storage !== this.storage || this.wideChoice || (saved !== 'slim' && saved !== 'default')) return;
+      if (storage !== this.storage || this.config?.slim === false || this.wideChoice || (saved !== 'slim' && saved !== 'default')) return;
       this.wideChoice = saved;
       if ((this.screenSize ?? app.screen) === 'large') this.state = saved;
+    });
+    this.groupFoldsRead = storage.get(SIDEBAR_GROUPS_STORE_KEY).then((saved) => {
+      if (storage === this.storage) this.groupFolds = { ...parseGroupFolds(saved), ...this.groupFolds };
     });
   }
 

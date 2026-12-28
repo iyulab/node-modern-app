@@ -126,7 +126,12 @@ export class SidebarLink extends StyledElement<ElementParts> {
 
   connectedCallback() {
     super.connectedCallback();
-    this.nested = this.parentElement?.localName === 'u-sidebar-group';
+    this.nested = this.parentElement?.matches('u-sidebar-group, .group-list') ?? false;
+  }
+
+  /** 포커스는 안쪽 링크로 — 호스트는 포커스를 받지 않는다. */
+  override focus(options?: FocusOptions): void {
+    this.renderRoot.querySelector('u-link')?.shadowRoot?.querySelector('a')?.focus(options);
   }
 
   render() {

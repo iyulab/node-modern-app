@@ -151,6 +151,8 @@ interface SidebarGroupConfig {
   lib?: string;
   label: string | DirectiveResult;
   items: SidebarLinkConfig[];
+  /** A name that stays the same whatever the language — with the layout's `store`, the user's folding of this group is kept. */
+  key?: string;
   /** Start collapsed. Default: true */
   collapsed?: boolean;
   styles?: StyleMap<'host' | 'header' | 'icon' | 'label' | 'caret' | 'items'>;
@@ -171,6 +173,12 @@ Example:
   ],
 }
 ```
+
+The group that holds the current screen is always open while the user is there, unless they fold it; it returns to its own
+state when they leave.
+
+While the sidebar shows icons only, pressing the group's icon opens a list of its links beside it (`::part(group-list)`),
+with the group's name above them. Focus moves to the current screen's link, or the first; Escape returns it to the icon.
 
 ---
 
@@ -757,6 +765,8 @@ layout: {
 - Only what the user chose on a wide screen is kept. The medium and phone states follow the width, as before.
 - With `localStorage` the first picture is already collapsed. `type: 'cookie'` is read later, so the first frame may
   show the sidebar expanded.
+- A group with a `key` keeps the user's folding too (`my-app-sidebar-groups`), also with `slim: false`. A group that opened
+  by itself for the current screen is not recorded. Without a `key` a group starts as its `collapsed` says.
 - Use a `prefix` when several apps share one origin.
 
 Default breakpoints: `[768, 1024]` px.

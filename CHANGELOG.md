@@ -4,6 +4,8 @@
 
 ### Added
 
+- **A sidebar group keeps the user's folding.** Give the group a `key` and, with `layout.store` on, it opens after a reload the way the
+  user left it. A group that opened by itself because it holds the current screen is not recorded.
 - **A text logo.** `logo: { text: 'MES' }` draws two or three letters in a square of the brand colour, in the open sidebar, the slim rail and
   the mobile header; `--app-logo-bg` and `--app-logo-color` set its colours. The link around any logo is `::part(logo)`.
 - **A cell of the bottom bar can stand for a wider area than its menu row.** `mobileBar: { pattern }` on a sidebar link decides
@@ -17,8 +19,14 @@
   the same screen to the address without sending the reader back to the top; `{ pageQuery: { key: value } }` changes the query before `#` in hash mode;
   `{ replace: true }` replaces the current entry.
 
+### Changed
+
+- **In the icons-only sidebar, a group's icon opens a list of its links** beside it. It went to the group's first link, and the
+  others could only be reached after expanding the sidebar. The list is `::part(group-list)`.
+
 ### Fixed
 
+- **The links of a folded sidebar group are out of the Tab order.** They were invisible but still took the focus, one by one.
 - **`<u-page-header>`: in a narrow header the back link has its own line above the title.** It took a column beside the title, so on
   a phone the title and the subtitle lost that width and started indented. It moves below the width at which the actions drop
   under the title (`--page-header-fold`, 640px); a wide header is unchanged. `::part(back)` rules made for this can go.
