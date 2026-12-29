@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.74.0] - 2026-12-30
 
 ### Added
 
@@ -13,14 +13,14 @@
 - **`u-attention-list`: `--attention-warning-count-color`** colours the count of a `warning` line in `appearance="lead"`. Not set, the count
   keeps the text colour, as before.
 - **A sidebar menu can show which of its entries is in force.** `checked` on an entry of a `type: 'menu'` item (a role, a
-  workspace) draws a check mark at the chosen one; with a `@iyulab/components` whose menu items keep the role written on them it is also
-  said to a screen reader (`menuitemradio`, `aria-checked`).
+  workspace) draws a check mark at the chosen one, and it is said to a screen reader (`menuitemradio`, `aria-checked`).
 - **`app.navigate(path, options)` takes the router's navigation options.** `{ keepScroll: true }` writes a filter or a sort of
   the same screen to the address without sending the reader back to the top; `{ pageQuery: { key: value } }` changes the query before `#` in hash mode;
   `{ replace: true }` replaces the current entry.
 
 ### Changed
 
+- Requires `@iyulab/components` 4.2.0 and `@iyulab/router` 0.29.0.
 - **In the icons-only sidebar, a group's icon opens a list of its links** beside it. It went to the group's first link, and the
   others could only be reached after expanding the sidebar. The list is `::part(group-list)`.
 
