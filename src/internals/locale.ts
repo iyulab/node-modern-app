@@ -91,6 +91,10 @@ export interface ModernAppLocaleStrings {
   /** Decision list — opens a settled line again. */
   decisionUndo: string;
 
+  /** Inline edit — puts a changed value back, and the value it had, read out with the new one. */
+  inlineEditRevert: string;
+  inlineEditWas: (value: string) => string;
+
   /** Command palette (`app.load({ commands })`) — the sidebar «Find» button, the field, and its two built-in groups. */
   commandFind: string;
   commandPlaceholder: string;
@@ -135,6 +139,8 @@ const EN_TABLE: Record<ModernAppMessageKey, string> = {
   wizardNext: 'Next',
   wizardStepAnnouncement: 'Step {index} of {total}: {label}',
   decisionUndo: 'Undo',
+  inlineEditRevert: 'Revert',
+  inlineEditWas: 'was {value}',
   commandFind: 'Find',
   commandPlaceholder: 'Find a screen or record…',
   commandScreens: 'Screens',
@@ -180,6 +186,8 @@ modernAppLocale.register('ko', {
   wizardNext: '다음',
   wizardStepAnnouncement: '{total}단계 중 {index}단계: {label}',
   decisionUndo: '되돌리기',
+  inlineEditRevert: '되돌리기',
+  inlineEditWas: '바꾸기 전 {value}',
   commandFind: '찾기',
   commandPlaceholder: '화면이나 기록 찾기…',
   commandScreens: '화면',
@@ -198,7 +206,7 @@ function text(lang: string | undefined, key: ModernAppMessageKey, params?: Recor
  * Resolve every chrome string for a language tag (empty → the active `Locale`).
  */
 export function getLocaleStrings(lang?: string): ModernAppLocaleStrings {
-  const t = (key: Exclude<ModernAppMessageKey, 'wizardStepAnnouncement'>) => text(lang, key);
+  const t = (key: Exclude<ModernAppMessageKey, 'wizardStepAnnouncement' | 'inlineEditWas'>) => text(lang, key);
   return {
     back: t('back'),
     subtitleMore: t('subtitleMore'),
@@ -230,6 +238,8 @@ export function getLocaleStrings(lang?: string): ModernAppLocaleStrings {
     wizardNext: t('wizardNext'),
     wizardStepAnnouncement: (index, total, label) => text(lang, 'wizardStepAnnouncement', { index, total, label }),
     decisionUndo: t('decisionUndo'),
+    inlineEditRevert: t('inlineEditRevert'),
+    inlineEditWas: (value) => text(lang, 'inlineEditWas', { value }),
     commandFind: t('commandFind'),
     commandPlaceholder: t('commandPlaceholder'),
     commandScreens: t('commandScreens'),
@@ -240,7 +250,8 @@ export function getLocaleStrings(lang?: string): ModernAppLocaleStrings {
 /** The English defaults — for tests and reference. */
 export function getDefaultLocale(): ModernAppLocaleStrings {
   return {
-    ...(EN_TABLE as Omit<Record<ModernAppMessageKey, string>, 'wizardStepAnnouncement'>),
+    ...(EN_TABLE as Omit<Record<ModernAppMessageKey, string>, 'wizardStepAnnouncement' | 'inlineEditWas'>),
     wizardStepAnnouncement: (index, total, label) => `Step ${index} of ${total}: ${label}`,
+    inlineEditWas: (value) => `was ${value}`,
   };
 }

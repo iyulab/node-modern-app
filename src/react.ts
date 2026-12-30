@@ -238,6 +238,15 @@ declare module 'react' {
         label?: string;
         selected?: number;
       };
+      'u-inline-edit': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
+        label?: string;
+        value?: string;
+        placeholder?: string;
+        was?: string;
+        invalid?: string;
+        readonly?: boolean;
+        editing?: boolean;
+      };
       'u-timeline-item': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
         heading?: string;
         datetime?: string;

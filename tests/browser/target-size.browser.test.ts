@@ -319,6 +319,11 @@ const FIXTURES: Record<string, Fixture | Fixture[]> = {
     },
     targets: () => inShadow(document.querySelector('u-decision-list')!, '.head, .option'),
   },
+  'u-inline-edit': {
+    // 값 단추 — 되돌리기는 형제 `u-button`, 입력은 앱의 것이라 거기 게이트가 잰다.
+    html: '<u-inline-edit label="Terms" value="0"></u-inline-edit>',
+    targets: () => inShadow(document.querySelector('u-inline-edit')!, 'button.value'),
+  },
   'u-stage-flow': {
     // `href` 를 가진 단계는 단계 전체가 링크 하나(`a.stage`)다 — 치수(막대 · 숫자 · 라벨 묶음)를 이 패키지가 정한다.
     html: '<u-stage-flow></u-stage-flow>',
@@ -597,7 +602,7 @@ describe('WCAG 2.2 SC 2.5.8 — 타깃 크기(최소) 게이트', () => {
       expect(
         `판정 ${Object.keys(FIXTURES).length}(${states}상태) · 미판정 ${unjudged.length}(${unjudged.join(' ')})` +
         ` · 대상아님 ${NOT_A_TARGET.size} · 인라인예외 ${INLINE_PROSE.size}`,
-      ).toBe('판정 8(13상태) · 미판정 0() · 대상아님 11 · 인라인예외 0');
+      ).toBe('판정 9(14상태) · 미판정 0() · 대상아님 11 · 인라인예외 0');
     });
 
     it('규칙 표에 «등록되지 않은» 이름이 남아 있지 않다 (표가 낡지 않게)', () => {
