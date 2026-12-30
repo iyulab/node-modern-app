@@ -131,6 +131,7 @@ export class SidebarLink extends StyledElement<ElementParts> {
 
   /** 포커스는 안쪽 링크로 — 호스트는 포커스를 받지 않는다. */
   override focus(options?: FocusOptions): void {
+    super.focus(options); // 대기 중인 렌더(방금 붙었으면 첫 렌더)를 끝낸다 — 초점 받을 것이 그때 생긴다.
     this.renderRoot.querySelector('u-link')?.shadowRoot?.querySelector('a')?.focus(options);
   }
 

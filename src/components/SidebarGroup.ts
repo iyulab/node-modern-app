@@ -79,6 +79,7 @@ export class SidebarGroup extends StyledElement<ElementParts> {
 
   /** 포커스는 안쪽 머리 버튼으로 — 레일의 링크 목록을 닫을 때 셸이 이것으로 되돌린다. */
   override focus(options?: FocusOptions): void {
+    super.focus(options); // 대기 중인 렌더(방금 붙었으면 첫 렌더)를 끝낸다 — 초점 받을 것이 그때 생긴다.
     this.renderRoot.querySelector<HTMLButtonElement>('button')?.focus(options);
   }
 

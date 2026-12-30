@@ -16,6 +16,11 @@
 
 - **Runtime dependency ranges follow the current releases** (`i18next` `^27.2.17`). No behaviour change.
 
+### Fixed
+
+- **`focus()` works on an element that was just added**, as it does on a native one (`u-inline-edit`, the sidebar buttons, links and groups). It waited for nothing and did nothing,
+  without an error, until the first render had made the control inside. Needs `@iyulab/components` of the same release.
+
 ## [0.74.0] - 2026-12-30
 
 ### Added

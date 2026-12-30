@@ -113,7 +113,8 @@ export class InlineEdit extends StyledElement<ElementParts> {
   }
 
   /** 값 단추에, 고치는 중이면 입력에 초점을 준다. */
-  public focus(options?: FocusOptions): void {
+  public override focus(options?: FocusOptions): void {
+    super.focus(options); // 대기 중인 렌더(방금 붙었으면 첫 렌더)를 끝낸다 — 초점 받을 것이 그때 생긴다.
     if (this.editing) { this.entered = false; void this.enter(); } else this.renderRoot.querySelector<HTMLElement>('button.value')?.focus(options);
   }
 
