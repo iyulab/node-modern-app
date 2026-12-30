@@ -307,6 +307,18 @@ const navItem = (tag: string, part: string): Fixture[] => [
 
 /** 실제로 재는 것 — 대표 픽스처와 그 안의 타깃. 상태가 여럿이면 배열. */
 const FIXTURES: Record<string, Fixture | Fixture[]> = {
+  'u-decision-list': {
+    // 줄의 제목 단추와 답 단추 — 되돌리기 · 딸린 행동은 형제 `u-button` 이라 거기 게이트가 잰다.
+    html: '<u-decision-list></u-decision-list>',
+    prepare: async (host) => {
+      const list = host as HTMLElement & { items: unknown; selected: number; updateComplete: Promise<unknown> };
+      list.items = [{ title: 'No such department', options: [{ label: 'Use People' }, { label: 'Leave out' }] }, { title: 'Two readings' }];
+      list.selected = 0;
+      await list.updateComplete;
+      if (inShadow(list, '.option').length !== 2) throw new Error('답이 렌더되지 않았다');
+    },
+    targets: () => inShadow(document.querySelector('u-decision-list')!, '.head, .option'),
+  },
   'u-stage-flow': {
     // `href` 를 가진 단계는 단계 전체가 링크 하나(`a.stage`)다 — 치수(막대 · 숫자 · 라벨 묶음)를 이 패키지가 정한다.
     html: '<u-stage-flow></u-stage-flow>',
@@ -585,7 +597,7 @@ describe('WCAG 2.2 SC 2.5.8 — 타깃 크기(최소) 게이트', () => {
       expect(
         `판정 ${Object.keys(FIXTURES).length}(${states}상태) · 미판정 ${unjudged.length}(${unjudged.join(' ')})` +
         ` · 대상아님 ${NOT_A_TARGET.size} · 인라인예외 ${INLINE_PROSE.size}`,
-      ).toBe('판정 7(12상태) · 미판정 0() · 대상아님 11 · 인라인예외 0');
+      ).toBe('판정 8(13상태) · 미판정 0() · 대상아님 11 · 인라인예외 0');
     });
 
     it('규칙 표에 «등록되지 않은» 이름이 남아 있지 않다 (표가 낡지 않게)', () => {

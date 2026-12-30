@@ -88,6 +88,9 @@ export interface ModernAppLocaleStrings {
   /** Wizard — live-region announcement read out on every step change. */
   wizardStepAnnouncement: (index: number, total: number, label: string) => string;
 
+  /** Decision list — opens a settled line again. */
+  decisionUndo: string;
+
   /** Command palette (`app.load({ commands })`) — the sidebar «Find» button, the field, and its two built-in groups. */
   commandFind: string;
   commandPlaceholder: string;
@@ -131,6 +134,7 @@ const EN_TABLE: Record<ModernAppMessageKey, string> = {
   wizardBack: 'Back',
   wizardNext: 'Next',
   wizardStepAnnouncement: 'Step {index} of {total}: {label}',
+  decisionUndo: 'Undo',
   commandFind: 'Find',
   commandPlaceholder: 'Find a screen or record…',
   commandScreens: 'Screens',
@@ -175,6 +179,7 @@ modernAppLocale.register('ko', {
   wizardBack: '이전',
   wizardNext: '다음',
   wizardStepAnnouncement: '{total}단계 중 {index}단계: {label}',
+  decisionUndo: '되돌리기',
   commandFind: '찾기',
   commandPlaceholder: '화면이나 기록 찾기…',
   commandScreens: '화면',
@@ -224,6 +229,7 @@ export function getLocaleStrings(lang?: string): ModernAppLocaleStrings {
     wizardBack: t('wizardBack'),
     wizardNext: t('wizardNext'),
     wizardStepAnnouncement: (index, total, label) => text(lang, 'wizardStepAnnouncement', { index, total, label }),
+    decisionUndo: t('decisionUndo'),
     commandFind: t('commandFind'),
     commandPlaceholder: t('commandPlaceholder'),
     commandScreens: t('commandScreens'),

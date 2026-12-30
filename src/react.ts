@@ -234,6 +234,10 @@ declare module 'react' {
         selected?: number;
         'stack-below'?: number | string;
       };
+      'u-decision-list': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
+        label?: string;
+        selected?: number;
+      };
       'u-timeline-item': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
         heading?: string;
         datetime?: string;

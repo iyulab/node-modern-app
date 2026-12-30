@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`u-decision-list`** — questions only a person can settle, grouped by cause: rows an import could not read, deposits that match
+  nothing, records that overlap. The selected line opens with the reason and its answers (`1`–`9` pick one); a settled line folds to
+  how it was settled, with Undo. It holds no answers itself: `item-choose` and `item-undo` tell the app, which sets `settled` on the item.
+
 ### Changed
 
 - **Runtime dependency ranges follow the current releases** (`i18next` `^27.2.17`). No behaviour change.

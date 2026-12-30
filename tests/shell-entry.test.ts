@@ -8,7 +8,7 @@ describe('the /app entry', () => {
     expect(shell.app).toBe(shell.default);
     expect(customElements.get('u-empty-state')).toBeDefined();
     const parts = ['u-page-header', 'u-group-box', 'u-info-section', 'u-info-field', 'u-timeline', 'u-action-bar',
-      'u-master-detail-layout', 'u-side-panel', 'u-wizard', 'u-stage-flow', 'u-attention-list'];
+      'u-master-detail-layout', 'u-side-panel', 'u-wizard', 'u-stage-flow', 'u-attention-list', 'u-decision-list'];
     expect(parts.filter((tag) => customElements.get(tag))).toEqual([]);
     const root = await import('../src/index.js');
     expect(parts.filter((tag) => !customElements.get(tag))).toEqual([]);

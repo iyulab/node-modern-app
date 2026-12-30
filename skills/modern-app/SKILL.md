@@ -300,6 +300,7 @@ re-assembled per screen — that is where a product stops looking like one produ
 - [`u-timeline`](./references/components/timeline.md) — Status or activity history: what happened, and when
 - [`u-stage-flow`](./references/components/stage-flow.md) — How many records wait at each stage of a process, as bars on one scale, with the stuck stage called out
 - [`u-attention-list`](./references/components/attention-list.md) — What is waiting on a person, one line each: urgency, what and why, how many, and the action that goes to it
+- [`u-decision-list`](./references/components/decision-list.md) — Questions only a person can settle, one line per cause: why, the answers in the line with number keys, how it was settled, and undo
 
 ---
 

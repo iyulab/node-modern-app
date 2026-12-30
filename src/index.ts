@@ -24,6 +24,8 @@ export { StageFlow } from './components/StageFlow.js';
 export type { StageFlowItem, StageFlowTone, StageFlowDescriptionPlacement } from './components/StageFlow.js';
 export { AttentionList } from './components/AttentionList.js';
 export type { AttentionItem, AttentionTone } from './components/AttentionList.js';
+export { DecisionList } from './components/DecisionList.js';
+export type { DecisionItem, DecisionOption, DecisionItemDetail, DecisionChooseDetail } from './components/DecisionList.js';
 export type { WizardStep, WizardStepState, WizardStepChangeDetail, WizardEventMap } from './components/Wizard.js';
 
 // Screen-level keys with the typing guards written once.
