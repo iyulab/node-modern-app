@@ -152,9 +152,48 @@ export const styles = css`
     justify-self: start;
   }
 
+  /* 다 펴 둔 모양 — 물음이 왼쪽, 답이 오른쪽. 곁에 설 자리가 없으면 답이 아래로 넘어간다. 고르는 줄이 없으니 줄은 눌리지 않는다. */
+  :host([appearance="open"]) .item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--u-space-sm, 8px) var(--u-space-xl, 20px);
+  }
+  :host([appearance="open"]) .item:hover {
+    background: none;
+  }
+  :host([appearance="open"]) .text {
+    flex: 1 1 20rem;
+    min-width: 0;
+  }
+  :host([appearance="open"]) .measure {
+    margin-inline-start: var(--u-space-sm, 8px);
+  }
+  :host([appearance="open"]) .description {
+    max-inline-size: 62ch;
+  }
+  :host([appearance="open"]) .options {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+  }
+  :host([appearance="open"]) .option {
+    justify-content: center;
+    text-align: center;
+  }
+  :host([appearance="open"]) .settled {
+    flex: 1 1 100%;
+    color: var(--u-txt-color, #212121);
+  }
+  :host([appearance="open"]) .settled u-icon {
+    color: var(--u-success-color-strong, #1B5E20);
+  }
+
   /* 손가락으로 누르는 화면 — 숫자 키가 없고, 답은 손가락 크기다. */
   @media (hover: none) and (pointer: coarse) {
     kbd { display: none; }
     .option { min-block-size: max(2.75rem, var(--u-target-size, 0px)); }
+    :host([appearance="open"]) .options { flex: 1 1 100%; }
+    :host([appearance="open"]) .option { flex: 1 1 auto; }
   }
 `;

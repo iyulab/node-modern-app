@@ -236,6 +236,7 @@ declare module 'react' {
       };
       'u-decision-list': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
         label?: string;
+        appearance?: 'focus' | 'open';
         selected?: number;
       };
       'u-inline-edit': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {

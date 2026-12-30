@@ -5,6 +5,7 @@ import '@iyulab/components/icon';
 
 import { StyledElement } from '../internals/StyledElement.js';
 import { getLocaleStrings } from '../internals/locale.js';
+import { enumeratedValues } from '@iyulab/components/utilities/enumerated';
 import { styles } from './DecisionList.styles.js';
 
 type ElementParts = 'host' | 'base' | 'item' | 'title' | 'measure' | 'description' | 'options' | 'option' | 'settled' | 'action';
@@ -35,6 +36,9 @@ export interface DecisionItem {
   action?: string;
 }
 
+/** 모양 — `focus`: 고른 줄 하나가 답을 펼친다(기본) · `open`: 줄마다 답이 곁에 다 펴져 있고, 고르는 줄이 없다. */
+export type DecisionListAppearance = 'focus' | 'open';
+
 /** 줄에서 난 일의 내용. */
 export interface DecisionItemDetail {
   /** 줄의 자리(0부터). */
@@ -54,6 +58,8 @@ export interface DecisionChooseDetail extends DecisionItemDetail {
  * 가져오기의 틀린 줄, 맞지 않는 입금, 겹치는 기록처럼 «같은 까닭이면 같은 답» 인 일에 쓴다. 고른 줄이 근거와 답을 펼치고,
  * 정한 줄은 어떻게 정했는지 한 마디와 «되돌리기» 로 접힌다. 요소는 답을 들고 있지 않는다 — `item-choose` 를 받은 앱이
  * 그 줄에 `settled` 를 적고 다음에 고를 줄을 `selected` 로 준다.
+ *
+ * 물음이 몇 안 되고 서로 다르면 `appearance="open"` — 답이 물음 곁에 늘 서 있고, 정한 줄은 어떻게 정했는지 한 마디만 남는다.
  *
  * 기다리는 일로 «가는» 목록은 `u-attention-list` 다.
  *
@@ -86,15 +92,25 @@ export interface DecisionChooseDetail extends DecisionItemDetail {
 export class DecisionList extends StyledElement<ElementParts> {
   static styles = [super.styles, styles];
 
+  /** 목록 밖의 값은 조용히 기본 모양이 된다 — 개발 모드에서 한 번 알린다(`UElement.enumerated`). */
+  static override enumerated = {
+    ...super.enumerated,
+    appearance: enumeratedValues<DecisionListAppearance>()(['focus', 'open']),
+  };
+
   /** 정할 것들. 속성으로만 준다. */
   @property({ attribute: false }) items: DecisionItem[] = [];
   /** 목록의 접근 가능한 이름. */
   @property({ type: String }) label = '';
   /** 고른 줄의 자리(0부터). 없으면 `-1`. */
   @property({ type: Number }) selected = -1;
+  /** 모양. `open` 은 물음이 몇 안 될 때 — 줄마다 답이 다 펴져 있고 `selected` 와 숫자 키를 쓰지 않는다. */
+  @property({ type: String, reflect: true }) appearance: DecisionListAppearance = 'focus';
 
   /** 다시 그리기 직전에 초점이 어느 줄 안에 있었는가 — 답 단추는 정하는 순간 사라지므로 초점을 고른 줄로 옮긴다. */
   private heldFocus = false;
+  /** 마지막으로 답하거나 되돌린 줄 — `open` 에서 사라진 단추의 초점이 갈 곳을 여기서부터 찾는다. */
+  private touched = 0;
 
   protected willUpdate(): void {
     this.heldFocus = Boolean((this.renderRoot as ShadowRoot | undefined)?.activeElement);
@@ -102,11 +118,31 @@ export class DecisionList extends StyledElement<ElementParts> {
 
   protected updated(changed: PropertyValues<this>): void {
     super.updated(changed);
+    if (this.appearance === 'open') {
+      const stop = this.heldFocus && this.focusIsLoose() ? this.nextStop() : null;
+      // 되돌리기는 방금 생긴 요소라 제 그림을 마친 뒤에야 초점을 받는다.
+      if (stop) void Promise.resolve((stop as HTMLElement & { updateComplete?: Promise<unknown> }).updateComplete).then(() => { if (this.focusIsLoose()) stop.focus(); });
+      return;
+    }
     const head = this.renderRoot.querySelector<HTMLElement>('.head[tabindex="0"]');
     if (this.heldFocus && !(this.renderRoot as ShadowRoot).activeElement) head?.focus();
     // 바깥(단축키)에서 고른 줄도 보이는 자리로 — 처음 그릴 때는 화면을 움직이지 않는다.
     const was = changed.get('selected');
     if (was !== undefined && was >= 0 && this.selected >= 0) head?.closest('.item')?.scrollIntoView({ block: 'nearest' });
+  }
+
+  /** 사라진 단추의 초점이 아직 아무 데도 없는가 — 그사이 앱이 다음 할 일(제 단추)로 옮겼으면 빼앗지 않는다. */
+  private focusIsLoose(): boolean {
+    const at = (this.getRootNode() as Document | ShadowRoot).activeElement;
+    return !(this.renderRoot as ShadowRoot).activeElement && (!at || at === this || at === document.body);
+  }
+
+  /** `open` 에서 누른 단추가 사라진 뒤의 자리 — 그 줄이 다시 열렸으면 그 답, 아니면 다음 열린 물음의 답, 다 정했으면 그 줄의 되돌리기. */
+  private nextStop(): HTMLElement | null {
+    const lines = [...this.renderRoot.querySelectorAll('.item')];
+    const from = [...lines.slice(this.touched), ...lines.slice(0, this.touched)];
+    return from.find((line) => line.querySelector('.option'))?.querySelector<HTMLElement>('.option')
+      ?? lines[this.touched]?.querySelector<HTMLElement>('.undo') ?? null;
   }
 
   private detail(index: number): { detail: DecisionItemDetail; cancelable: false } {
@@ -122,11 +158,18 @@ export class DecisionList extends StyledElement<ElementParts> {
   private choose(index: number, option: number): void {
     const item = this.items?.[index];
     if (!item || item.settled !== undefined || !item.options?.[option]) return;
+    this.touched = index;
     this.fire<DecisionChooseDetail>('item-choose', { detail: { index, item, option }, cancelable: false });
+  }
+
+  private undo(index: number): void {
+    this.touched = index;
+    this.fire<DecisionItemDetail>('item-undo', this.detail(index));
   }
 
   /** 화살표 · Home · End 는 줄을 옮기고(제목에 초점이 있을 때), 숫자는 고른 줄의 답을 고른다. */
   private onKey = (event: KeyboardEvent): void => {
+    if (this.appearance === 'open') return;
     if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
     if (/^[1-9]$/.test(event.key) && this.items?.[this.selected]?.options?.[Number(event.key) - 1] && this.items[this.selected].settled === undefined) {
       event.preventDefault();
@@ -160,7 +203,7 @@ export class DecisionList extends StyledElement<ElementParts> {
           <div class="settled" part="settled">
             <u-icon lib="internal" name="check" aria-hidden="true"></u-icon><span>${item.settled}</span>
             ${item.final ? nothing : html`<u-button class="undo" appearance="link" size="sm" aria-label=${`${getLocaleStrings().decisionUndo} — ${item.title}`}
-              @click=${() => this.fire<DecisionItemDetail>('item-undo', this.detail(index))}>${getLocaleStrings().decisionUndo}</u-button>`}
+              @click=${() => this.undo(index)}>${getLocaleStrings().decisionUndo}</u-button>`}
           </div>`
         : item.description ? html`<p class="description" part="description">${item.description}</p>` : nothing}
         ${on && !settled && item.options?.length ? html`
@@ -177,10 +220,41 @@ export class DecisionList extends StyledElement<ElementParts> {
     `;
   }
 
+  /** `open` 의 한 줄 — 물음과 까닭 곁에 답이 서고, 정한 줄은 그 한 마디와 «고치기» 만 남는다. */
+  private renderOpenItem(item: DecisionItem, index: number) {
+    const action = item.action ? html`<u-button class="action" part="action" appearance="link" size="sm" @click=${() => this.fire<DecisionItemDetail>('item-action', this.detail(index))}>${item.action}</u-button>` : nothing;
+    if (item.settled !== undefined) return html`
+      <li class="item" part="item" data-settled>
+        <div class="settled" part="settled">
+          <u-icon lib="internal" name="check" aria-hidden="true"></u-icon><span>${item.settled}</span>
+          ${item.final ? nothing : html`<u-button class="undo" appearance="link" size="sm" aria-label=${`${getLocaleStrings().decisionChange} — ${item.title}`}
+            @click=${() => this.undo(index)}>${getLocaleStrings().decisionChange}</u-button>`}
+        </div>${action}
+      </li>`;
+    return html`
+      <li class="item" part="item">
+        <div class="text">
+          <span class="title" part="title">${item.title}</span>
+          ${item.measure ? html`<span class="measure" part="measure">${item.measure}</span>` : nothing}
+          ${item.description ? html`<p class="description" part="description" id=${`why-${index}`}>${item.description}</p>` : nothing}
+          ${action}
+        </div>
+        ${item.options?.length ? html`
+          <div class="options" part="options" role="group" aria-label=${item.title} aria-describedby=${item.description ? `why-${index}` : nothing}>
+            ${item.options.map((option, k) => html`
+              <button class="option" part="option" type="button" @click=${() => this.choose(index, k)}>
+                <span class="option-label">${option.label}</span>
+                ${option.note ? html`<span class="note">${option.note}</span>` : nothing}
+              </button>`)}
+          </div>` : nothing}
+      </li>`;
+  }
+
   render() {
+    const open = this.appearance === 'open';
     return html`
       <ul class="base" part="base" aria-label=${this.label || nothing} @keydown=${this.onKey}>
-        ${(this.items ?? []).map((item, index) => this.renderItem(item, index))}
+        ${(this.items ?? []).map((item, index) => (open ? this.renderOpenItem(item, index) : this.renderItem(item, index)))}
       </ul>
     `;
   }

@@ -25,7 +25,7 @@ export type { StageFlowItem, StageFlowTone, StageFlowDescriptionPlacement } from
 export { AttentionList } from './components/AttentionList.js';
 export type { AttentionItem, AttentionTone } from './components/AttentionList.js';
 export { DecisionList } from './components/DecisionList.js';
-export type { DecisionItem, DecisionOption, DecisionItemDetail, DecisionChooseDetail } from './components/DecisionList.js';
+export type { DecisionItem, DecisionOption, DecisionItemDetail, DecisionChooseDetail, DecisionListAppearance } from './components/DecisionList.js';
 export { InlineEdit } from './components/InlineEdit.js';
 export type { InlineEditEventMap } from './components/InlineEdit.js';
 export type { WizardStep, WizardStepState, WizardStepChangeDetail, WizardEventMap } from './components/Wizard.js';

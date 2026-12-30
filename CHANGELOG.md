@@ -7,6 +7,7 @@
 - **`u-decision-list`** — questions only a person can settle, grouped by cause: rows an import could not read, deposits that match
   nothing, records that overlap. The selected line opens with the reason and its answers (`1`–`9` pick one); a settled line folds to
   how it was settled, with Undo. It holds no answers itself: `item-choose` and `item-undo` tell the app, which sets `settled` on the item.
+  With `appearance="open"` every question keeps its answers beside it, for a handful that have nothing to do with each other.
 - **`u-inline-edit`** — one line of a settings or master-data page: label, value, note. The value reads as text and becomes the editor
   you slot in when it is pressed; Enter or leaving the line settles it, Escape gives up, and focus comes back to the value. With `was`
   the line shows the old value struck through beside the new one, with Revert, until the page saves.

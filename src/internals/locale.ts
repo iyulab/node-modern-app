@@ -90,6 +90,8 @@ export interface ModernAppLocaleStrings {
 
   /** Decision list — opens a settled line again. */
   decisionUndo: string;
+  /** Decision list, `appearance="open"` — asks the settled question again. */
+  decisionChange: string;
 
   /** Inline edit — puts a changed value back, and the value it had, read out with the new one. */
   inlineEditRevert: string;
@@ -139,6 +141,7 @@ const EN_TABLE: Record<ModernAppMessageKey, string> = {
   wizardNext: 'Next',
   wizardStepAnnouncement: 'Step {index} of {total}: {label}',
   decisionUndo: 'Undo',
+  decisionChange: 'Change',
   inlineEditRevert: 'Revert',
   inlineEditWas: 'was {value}',
   commandFind: 'Find',
@@ -186,6 +189,7 @@ modernAppLocale.register('ko', {
   wizardNext: '다음',
   wizardStepAnnouncement: '{total}단계 중 {index}단계: {label}',
   decisionUndo: '되돌리기',
+  decisionChange: '고치기',
   inlineEditRevert: '되돌리기',
   inlineEditWas: '바꾸기 전 {value}',
   commandFind: '찾기',
@@ -238,6 +242,7 @@ export function getLocaleStrings(lang?: string): ModernAppLocaleStrings {
     wizardNext: t('wizardNext'),
     wizardStepAnnouncement: (index, total, label) => text(lang, 'wizardStepAnnouncement', { index, total, label }),
     decisionUndo: t('decisionUndo'),
+    decisionChange: t('decisionChange'),
     inlineEditRevert: t('inlineEditRevert'),
     inlineEditWas: (value) => text(lang, 'inlineEditWas', { value }),
     commandFind: t('commandFind'),

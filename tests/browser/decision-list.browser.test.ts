@@ -100,4 +100,58 @@ describe('u-decision-list', () => {
     expect(all(el, '.head').map((h) => h.getAttribute('aria-current'))).toEqual(['true', null, null]);
     expect(all(el, '.head').map((h) => h.tabIndex)).toEqual([0, -1, -1]);
   });
+
+  describe('appearance="open"', () => {
+    const settle = (el: DecisionList) => {
+      el.addEventListener('item-choose', (e) => { el.items = el.items.map((x, i) => (i === e.detail.index ? { ...x, settled: 'Done' } : x)); });
+      el.addEventListener('item-undo', (e) => { el.items = el.items.map((x, i) => (i === e.detail.index ? ITEMS()[0] : x)); });
+    };
+
+    it('shows the answers of every open question, and only the outcome of a settled one', async () => {
+      const el = await mount({ appearance: 'open' });
+      expect(all(el, '.item').map((l) => l.querySelectorAll('.option').length)).toEqual([2, 2, 0]);
+      expect(all(el, '.head, kbd')).toHaveLength(0);
+      expect(all(el, '.item')[2].textContent).not.toContain('IDs already taken');
+      expect(all(el, '.undo')[0].getAttribute('aria-label')).toBe('Change — IDs already taken');
+      await userEvent.click(all(el, '.option')[3]);
+      expect(log).toEqual(['choose 1.1 Dates read two ways']);
+      await userEvent.keyboard('1');
+      expect(log).toHaveLength(1); // no selected line, so a number answers nothing
+    });
+
+    it('puts the answers beside the text, and below it where they do not fit', async () => {
+      const el = await mount({ appearance: 'open' });
+      const line = () => { const l = all(el, '.item')[0]; return [l.querySelector('.text')!, l.querySelector('.options')!].map((x) => x.getBoundingClientRect()); };
+      el.parentElement!.style.width = '900px';
+      let [text, options] = line();
+      expect(options.left).toBeGreaterThanOrEqual(text.right);
+      el.parentElement!.style.width = '360px';
+      [text, options] = line();
+      expect(options.top).toBeGreaterThanOrEqual(text.bottom);
+    });
+
+    it('leaves focus where the app put it after the last answer', async () => {
+      const el = await mount({ appearance: 'open', items: ITEMS().slice(0, 1) });
+      settle(el);
+      const next = document.querySelector<HTMLElement>('#before')!;
+      el.addEventListener('item-choose', () => void el.updateComplete.then(() => next.focus()));
+      all(el, '.option')[0].focus();
+      await userEvent.keyboard('{Enter}');
+      await el.updateComplete;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      expect(document.activeElement).toBe(next);
+    });
+
+    it('moves focus to the next open question, then to Change, and back to the answers of the one opened again', async () => {
+      const el = await mount({ appearance: 'open' });
+      settle(el);
+      all(el, '.option')[2].focus();
+      await userEvent.keyboard('{Enter}');
+      await expect.poll(() => el.shadowRoot!.activeElement?.textContent).toContain('Use People');
+      await userEvent.keyboard('{Enter}');
+      await expect.poll(() => el.shadowRoot!.activeElement).toBe(all(el, '.undo')[0]);
+      await userEvent.keyboard('{Enter}');
+      await expect.poll(() => el.shadowRoot!.activeElement).toBe(all(el, '.option')[0]);
+    });
+  });
 });

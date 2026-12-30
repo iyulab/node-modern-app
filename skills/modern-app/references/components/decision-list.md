@@ -26,6 +26,23 @@ on `item-undo`, take `settled` off. Put the answer you recommend first, and say 
 selected line while focus is anywhere in the list. An answer's button is gone once it is chosen; focus moves to the
 selected line. When `selected` changes from outside, the line is scrolled into view.
 
+### Every question open
+
+With a handful of questions that have nothing to do with each other, set `appearance="open"`: each line keeps its answers beside
+the text, and a settled line is only how it was settled, with Change. There is no selected line and there are no number keys; `selected` is not
+used. Where the answers do not fit beside the text they go below it.
+
+```html
+<u-decision-list appearance="open" label="Boxes to look at" .items=${[
+  { title: 'BX-0417 has a file out on loan', description: 'The box cannot go without it.',
+    options: [{ label: 'Keep the box back' }, { label: 'Ask for the file' }] },
+  { title: 'BX-0424 was never scanned', settled: 'BX-0424 goes to scanning first' },
+]}></u-decision-list>
+```
+
+After an answer, focus goes to the first answer of the next open question; when none is left, to Change in the line just settled. When the
+next step is a button of your own, move focus there after `await list.updateComplete`.
+
 ## Properties
 
 | Property | Type | Default | Description |
@@ -33,6 +50,7 @@ selected line. When `selected` changes from outside, the line is scrolled into v
 | `items` | `DecisionItem[]` | `[]` | The questions. Property only |
 | `label` | `string` | `''` | Accessible name of the list |
 | `selected` | `number` | `-1` | Index of the selected line |
+| `appearance` | `'focus'\|'open'` | `'focus'` | `focus` opens the selected line; `open` keeps the answers of every line beside its text |
 
 ### `DecisionItem`
 
@@ -41,7 +59,7 @@ selected line. When `selected` changes from outside, the line is scrolled into v
 | `title` | `string` | What is in the way |
 | `description` | `string` | Why, and what the recommended answer rests on. Not drawn once settled |
 | `measure` | `string` | How much hangs on it ("9 rows"), at the end of the title |
-| `options` | `DecisionOption[]` | The answers `{ label, note? }`, the recommended one first. Drawn in the selected line only; `note` says what the answer leads to |
+| `options` | `DecisionOption[]` | The answers `{ label, note? }`, the recommended one first. Drawn in the selected line only (in every line with `appearance="open"`); `note` says what the answer leads to |
 | `settled` | `string` | How it was settled ("HR is now People"). The line folds to this |
 | `final` | `boolean` | It can no longer be undone — no Undo |
 | `action` | `string` | An action of the line's own ("See the 9 rows"); pressing it fires `item-action` |
