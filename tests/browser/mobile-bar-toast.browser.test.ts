@@ -62,7 +62,7 @@ describe('bottom bar and toasts', () => {
 
   it('the height is taken back when the bar is gone: a full-screen route, then unload', async () => {
     const el = await load(SCREEN);
-    expect(inset()).toBe(`${bar(el).getBoundingClientRect().height}px`);
+    await expect.poll(inset).toBe(`${bar(el).getBoundingClientRect().height}px`);
     app.navigate('/full');
     await settle(150);
     expect(inset()).toBe('');
