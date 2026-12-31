@@ -19,16 +19,18 @@ export const styles = css`
     /* 자기 폭(420px 미만)으로 접힌다 — 두 무리가 각자 한 줄을 차지하고 **주 액션이 위로** 온다.
        ⚠주 액션을 아래에 두면 위험 액션이 엄지 위치에 온다. 순서는 wrap-reverse 가 뒤집는다: 첫 줄(위험)이
        아래, 다음 줄(주)이 위. 한 줄일 때는 그대로 «위험 왼쪽 · 주 오른쪽» 이다.
-       임계는 크기 containment(@container)가 아니라 두 무리의 flex-basis 가 건다(«Holy Albatross» — u-group-box
+       임계는 크기 containment(@container)가 아니라 두 무리의 최소 폭이 건다(«Holy Albatross» — u-group-box
        머리말 주석의 근거와 같다). */
     flex-wrap: wrap-reverse;
   }
 
-  /* 넓으면 basis 0 → 최소 폭(fit-content = 내용 폭)으로, 좁으면 basis 가 매우 커져 각자 한 줄을 채운다. */
+  /* 넓으면 내용 폭으로, 좁으면 최소 폭이 100% 가 되어 각자 한 줄을 채운다. fit-content 를 쓰지 않는 까닭은 u-page-header 와 같다. */
   .danger,
   .main {
-    flex: 0 1 calc((420px - 100%) * 999);
-    min-width: fit-content;
+    flex: 0 1 auto;
+    min-width: min(100%, calc((420px - 100%) * 999));
+    max-width: 100%;
+    flex-wrap: wrap;
   }
 
   /* 위험 액션(삭제 등)은 **왼쪽 끝**, 주 액션은 오른쪽 끝.

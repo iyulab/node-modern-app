@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import '@iyulab/components/styles/tokens.css';
 import '../../src/components/PageHeader.js';
+import '../../src/components/ActionBar.js';
 import type { PageHeader } from '../../src/components/PageHeader.js';
 
 /**
@@ -52,6 +53,35 @@ describe('u-page-header — where the actions fold', () => {
     await new Promise((r) => setTimeout(r, 80));
     expect(el.querySelector('button')!.getBoundingClientRect().top).toBeGreaterThanOrEqual(el.shadowRoot!.querySelector('h1')!.getBoundingClientRect().bottom - 1);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+  });
+});
+
+describe('actions wider than the place', () => {
+  const settle = async (tag: string) => {
+    await (document.querySelector(tag) as PageHeader).updateComplete;
+    await new Promise((r) => setTimeout(r, 80));
+  };
+  /** How far the boxes run past the end of the element that holds them. */
+  const past = (tag: string, sel: string) => Math.max(...[...document.querySelectorAll(sel)].map((e) => e.getBoundingClientRect().right)) - document.querySelector(tag)!.getBoundingClientRect().right;
+  const box = (width: number) => `<i class="box" style="display:inline-block;inline-size:${width}px;block-size:30px"></i>`;
+
+  it('a row that fills the header shrinks with it instead of keeping the width of its content', async () => {
+    document.body.innerHTML = `<div style="inline-size: 360px"><u-page-header title="Orders"><div slot="actions" style="display:flex;gap:10px;inline-size:100%"><span class="box" style="flex:1;min-inline-size:0"><i style="display:block;inline-size:260px;max-inline-size:100%"></i></span><i class="box" style="flex:none;inline-size:120px;block-size:30px"></i></div></u-page-header></div>`;
+    await settle('u-page-header');
+    expect(past('u-page-header', '.box')).toBeLessThanOrEqual(0.5);
+  });
+
+  it('buttons that do not fit on one line go to the next', async () => {
+    document.body.innerHTML = `<div style="inline-size: 360px"><u-page-header title="Orders">${`<b slot="actions">${box(150)}</b>`.repeat(3)}</u-page-header></div>`;
+    await settle('u-page-header');
+    expect(past('u-page-header', '.box')).toBeLessThanOrEqual(0.5);
+    expect(new Set([...document.querySelectorAll('.box')].map((e) => Math.round(e.getBoundingClientRect().top))).size).toBe(2);
+  });
+
+  it('u-action-bar does the same', async () => {
+    document.body.innerHTML = `<div style="inline-size: 360px"><u-action-bar>${`<b>${box(150)}</b>`.repeat(3)}</u-action-bar></div>`;
+    await settle('u-action-bar');
+    expect(past('u-action-bar', '.box')).toBeLessThanOrEqual(0.5);
   });
 });
 

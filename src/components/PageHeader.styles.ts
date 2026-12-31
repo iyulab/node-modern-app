@@ -23,9 +23,10 @@ export const styles = css`
      접히고, 넓은 본문을 가진 좁은 화면에서는 접히지 않는다. 그 판단을 크기 containment(@container)가 아니라
      제목의 flex-basis 임계가 한다(«Holy Albatross» — u-group-box 머리말 주석의 근거와 같다: containment 가
      Chromium 에서 같은 커밋의 재배치 뒤 상자를 접힌 채 남겼다).
-     ★임계는 **액션** 의 flex-basis 가 건다 — 제목에 걸면 같은 줄의 «뒤로» 링크와 제목이 갈라진다. 넓으면 basis 가
-     음수(→ 0)라 액션은 최소 폭(fit-content = 내용 폭)으로 제목 오른쪽에 서고, 좁으면 basis 가 매우 커져 혼자 한
-     줄을 채운다(내용은 왼쪽부터). */
+     ★임계는 **액션** 의 최소 폭이 건다 — 제목에 걸면 같은 줄의 «뒤로» 링크와 제목이 갈라진다. 넓으면 그 값이
+     음수(→ 0)라 액션은 내용 폭으로 제목 오른쪽에 서고, 좁으면 100% 가 되어 혼자 한 줄을 채운다(내용은 왼쪽부터).
+     🔴최소 폭에 fit-content 를 쓰지 않는다 — 이 자리에서 그것은 내용의 한 줄 폭이라, 단추 둘과 찾기 칸처럼 화면보다
+     넓은 내용이 줄지도 접히지도 못하고 머리 밖으로 나갔다. */
   /* 🔴**기준 폭(flex-basis)은 0 이다 — auto 가 아니다.** auto 는 내용의 한 줄 최대 폭(max-content)이라 부제가
      본문 폭보다 길면 제목 하나가 줄을 다 채워, 위 .base 의 flex-wrap 이 «축소» 보다 먼저 «줄바꿈» 으로 액션을
      아래로 떨어뜨린다(부제 80자는 오른쪽 위, 129자는 부제 아래 왼쪽 — 같은 앱 같은 폭에서 단추 자리가 갈렸다).
@@ -126,8 +127,9 @@ export const styles = css`
      휴대폰에서 링크가 제목 옆 한 칸을 차지하면 제목과 부제가 그만큼 좁아지고 안쪽에서 시작한다. 줄을 채우는 것은 이 감싸개이고
      링크 자신은 글만큼만 누른다. */
   .back-line {
-    flex: 0 1 calc((var(--page-header-fold, 640px) - 100%) * 999);
-    min-width: fit-content;
+    flex: 0 1 auto;
+    min-width: min(100%, calc((var(--page-header-fold, 640px) - 100%) * 999));
+    max-width: 100%;
     align-self: center;
     display: flex;
   }
@@ -175,9 +177,11 @@ export const styles = css`
   .actions {
     /* 접히는 폭은 토큰으로 옮길 수 있다 — 제목과 동작이 한 줄에 들어가는 가장 좁은 폭을 준다(동작이 하나뿐인 화면).
        그 폭 위에서는 제목이 줄어들 뿐 동작은 내려가지 않으므로, 너무 작게 주면 제목이 눌린다. */
-    flex: 0 1 calc((var(--page-header-fold, 640px) - 100%) * 999);
-    min-width: fit-content;
+    flex: 0 1 auto;
+    min-width: min(100%, calc((var(--page-header-fold, 640px) - 100%) * 999));
+    max-width: 100%;
     display: flex;
+    flex-wrap: wrap; /* 줄보다 넓으면 다음 줄로 — 넓을 때는 내용 폭이라 접힐 일이 없다 */
     align-items: center;
     gap: var(--u-space-sm, 8px);
   }

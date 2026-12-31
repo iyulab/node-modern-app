@@ -20,6 +20,9 @@
 
 - **`focus()` works on an element that was just added**, as it does on a native one (`u-inline-edit`, the sidebar buttons, links and groups). It waited for nothing and did nothing,
   without an error, until the first render had made the control inside. Needs `@iyulab/components` of the same release.
+- **`u-page-header` and `u-action-bar`: actions wider than a narrow place no longer run past its edge.** On their own row they were
+  held at the width of their content, so a search field beside a button was cut off at the side of a phone. They now shrink
+  to the row, and buttons that still do not fit go to the next line. Nothing changes where they fit.
 
 ## [0.74.0] - 2026-12-30
 
